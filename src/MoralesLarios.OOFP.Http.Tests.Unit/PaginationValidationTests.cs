@@ -15,6 +15,18 @@ public class PaginationValidationTests
         Assert.True(IsValid(pageRequest));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(-5, -1)]
+    public void PageRequest_ValoresMenoresQueUno_SeNormalizanAUno(int pageNumber, int pageSize)
+    {
+        var pageRequest = new PageRequest(pageNumber, pageSize);
+
+        Assert.Equal(1, pageRequest.PageNumber);
+        Assert.Equal(1, pageRequest.PageSize);
+        Assert.True(IsValid(pageRequest));
+    }
+
     [Fact]
     public void PagedResult_AcceptsAnEmptyResultAndRejectsNegativeTotalCount()
     {

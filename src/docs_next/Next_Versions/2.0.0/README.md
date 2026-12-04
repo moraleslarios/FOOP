@@ -58,6 +58,14 @@ Auditoría (2026-11-12) de `Temas Pendientes/` contra el código y plan para lo 
 
 El [plan maestro](Pendientes/general_old_version/03-Plan-Maestro.md) ordena estas seis junto a las siete anteriores.
 
+### 2.2 Estudios de viabilidad · pendientes de decisión
+
+| Estudio | Pregunta |
+| --- | --- |
+| [`MlResult<T>` basado en *unions* de C# 15](Pendientes/MlResult-Union-CSharp15/README.md) | Coste, tareas, ventajas e inconvenientes de migrar a una *union* o a una jerarquía `closed` (opciones A, B y C; con prototipo ejecutado en SDK 11.0.100) |
+
+No son épicas comprometidas ni suman al cómputo de épicas pendientes.
+
 ---
 
 ## 3. Realizados · trabajo ya implementado

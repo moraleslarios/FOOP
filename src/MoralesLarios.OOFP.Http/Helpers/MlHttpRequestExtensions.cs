@@ -22,7 +22,7 @@ public static partial class MlHttpRequestExtensions
     public static MlResult<HttpClient> AddHeader(this HttpClient client, MemberName headerKey, string headerValue)
     {
         var result = EnsureFp.NotNull(client, $"{nameof(client)} cannot be null if we want to set information in the header. ")
-                                .TryExecSelfIfValid(_ => client.DefaultRequestHeaders.Add(headerKey, headerValue))
+                                .TryTapIfValid(_ => client.DefaultRequestHeaders.Add(headerKey, headerValue))
                                 .Map(_ => client);
         return result;
     }
@@ -50,7 +50,7 @@ public static partial class MlHttpRequestExtensions
     public static MlResult<HttpClient> AddIntHeader(this HttpClient client, MemberName headerKey, int headerValue)
     {
         var result = EnsureFp.NotNull(client, $"{nameof(client)} cannot be null if we want to set information in the header. ")
-                                .TryExecSelfIfValid( _ => client.DefaultRequestHeaders.Add(headerKey, headerValue.ToString()))
+                                .TryTapIfValid( _ => client.DefaultRequestHeaders.Add(headerKey, headerValue.ToString()))
                                 .Map(_ => client);
         return result;
     }
@@ -143,7 +143,7 @@ public static partial class MlHttpRequestExtensions
     {
         var result =                                      EnsureFp.NotNull(request, $"{nameof(headerKey)} cannot be null if we want to set information in the header. ")
                                 .Bind              ( _ => EnsureFp.NotNull(headerValue, $"{nameof(headerValue)} cannot be null if we want to set information in the header. "))
-                                .TryExecSelfIfValid( _ => request.Headers.Add(headerKey, headerValue))
+                                .TryTapIfValid( _ => request.Headers.Add(headerKey, headerValue))
                                 .Map               ( _ => request);
         return result;
     }
@@ -168,7 +168,7 @@ public static partial class MlHttpRequestExtensions
     public static MlResult<HttpRequestMessage> TrySetHeaders(this HttpRequestMessage request, Dictionary<string, string> headerKeyValues)
     {
         var result = EnsureFp.NotNull(request, $"{nameof(headerKeyValues)} cannot be null if we want to set information in the header. ")
-                                .TryExecSelfIfValid( _ =>
+                                .TryTapIfValid( _ =>
                                                         {
                                                             foreach (var kvp in headerKeyValues)
                                                             {
@@ -199,7 +199,7 @@ public static partial class MlHttpRequestExtensions
     public static MlResult<HttpRequestMessage> AddIntHeader(this HttpRequestMessage request, MemberName headerKey, int headerValue)
     {
         var result = EnsureFp.NotNull(request, $"{nameof(request)} cannot be null if we want to set information in the header. ")
-                                .TryExecSelfIfValid( _ => request.Headers.Add(headerKey, headerValue.ToString(CultureInfo.InvariantCulture)))
+                                .TryTapIfValid( _ => request.Headers.Add(headerKey, headerValue.ToString(CultureInfo.InvariantCulture)))
                                 .Map               ( _ => request);
         return result;
     }

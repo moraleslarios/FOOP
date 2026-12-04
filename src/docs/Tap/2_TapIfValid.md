@@ -1,10 +1,10 @@
-﻿# ExecSelfIfValid — Efectos secundarios solo en la rama válida
+# TapIfValid — Efectos secundarios solo en la rama válida
 
 ## Índice
 1. [Introducción](#introducción)
 2. [Firmas reales](#firmas-reales)
 3. [Variantes asíncronas](#variantes-asíncronas)
-4. [`TryExecSelfIfValid` — cuando el efecto puede lanzar](#tryexecselfifvalid--cuando-el-efecto-puede-lanzar)
+4. [`TryTapIfValid` — cuando el efecto puede lanzar](#trytapifvalid--cuando-el-efecto-puede-lanzar)
 5. [Ejemplos Prácticos](#ejemplos-prácticos)
 6. [Mejores Prácticas](#mejores-prácticas)
 7. [Comparación con las demás variantes](#comparación-con-las-demás-variantes)
@@ -15,16 +15,16 @@
 
 ## Introducción
 
-`ExecSelfIfValid` ejecuta una acción **únicamente si el resultado es válido** y devuelve **el mismo
+`TapIfValid` ejecuta una acción **únicamente si el resultado es válido** y devuelve **el mismo
 `MlResult<T>`** que recibió, intacto. Si el resultado es fallido, la acción **no se ejecuta** y el
 fallo se propaga sin cambios.
 
-Es la variante de `ExecSelf` que más se usa, porque el caso típico es: «cuando esto salga bien,
+Es la variante de `Tap` que más se usa, porque el caso típico es: «cuando esto salga bien,
 además quiero registrar / publicar / cachear algo».
 
 ```csharp
 MlResult<Usuario> resultado = ObtenerUsuario(id)
-    .ExecSelfIfValid(u => _log.LogInformation("Usuario {Id} recuperado", u.Id));
+    .TapIfValid(u => _log.LogInformation("Usuario {Id} recuperado", u.Id));
 
 // Si ObtenerUsuario falló, el log NO se escribe y `resultado` sigue fallido.
 ```
@@ -38,15 +38,15 @@ if (r.IsSuccess) _log.LogInformation("Usuario recuperado");   // ¿y el valor? V
 
 // ✅ Encadenable y con el valor ya desempaquetado.
 var r = ObtenerUsuario(id)
-    .ExecSelfIfValid(u => _log.LogInformation("Usuario {Nombre} recuperado", u.Nombre));
+    .TapIfValid(u => _log.LogInformation("Usuario {Nombre} recuperado", u.Nombre));
 ```
 
 > ⚠️ **Nota sobre `MlErrorDetails`.** Solo expone `Errors` (`IEnumerable<MlError>`) y `Details`
 > (`Dictionary<string, object>`). **No existen** `AllErrors`, `FirstErrorMessage`, `Exception` ni
 > `HasValue`. Para consultar los errores usa `GetErrorMessages()`, `GetErrorsSummary()`,
 > `Errors.First().Message`, `GetException()` o `GetMetadataValue<T>()`.
-> (`ExecSelfIfValid` no recibe los errores; esta nota aplica a las variantes hermanas
-> [`3_ExecSelfIfFail.md`](3_ExecSelfIfFail.md).)
+> (`TapIfValid` no recibe los errores; esta nota aplica a las variantes hermanas
+> [`3_TapIfFail.md`](3_TapIfFail.md).)
 
 ---
 
@@ -54,15 +54,15 @@ var r = ObtenerUsuario(id)
 
 ```csharp
 // Síncrono
-public static MlResult<T> ExecSelfIfValid<T>(this MlResult<T> source,
+public static MlResult<T> TapIfValid<T>(this MlResult<T> source,
                                              Action<T>        actionValid)
 
 // Con captura de excepciones
-public static MlResult<T> TryExecSelfIfValid<T>(this MlResult<T>        source,
+public static MlResult<T> TryTapIfValid<T>(this MlResult<T>        source,
                                                Action<T>               actionValid,
                                                Func<Exception, string> errorMessageBuilder)
 
-public static MlResult<T> TryExecSelfIfValid<T>(this MlResult<T> source,
+public static MlResult<T> TryTapIfValid<T>(this MlResult<T> source,
                                                Action<T>        actionValid,
                                                string           exceptionAditionalMessage = null!)
 ```
@@ -73,8 +73,8 @@ public static MlResult<T> TryExecSelfIfValid<T>(this MlResult<T> source,
 | --- | :---: | --- |
 | Válido | Sí | El mismo `MlResult<T>` |
 | Fallido | No | El mismo `MlResult<T>` (con sus errores) |
-| Válido y `actionValid` lanza (`ExecSelfIfValid`) | Sí | La excepción **sube** |
-| Válido y `actionValid` lanza (`TryExecSelfIfValid`) | Sí | `MlResult<T>` **fallido**, con la excepción en `Details["Ex"]` |
+| Válido y `actionValid` lanza (`TapIfValid`) | Sí | La excepción **sube** |
+| Válido y `actionValid` lanza (`TryTapIfValid`) | Sí | `MlResult<T>` **fallido**, con la excepción en `Details["Ex"]` |
 
 ---
 
@@ -85,30 +85,30 @@ intermedios:
 
 | Fuente | Delegado | Método |
 | --- | --- | --- |
-| `MlResult<T>` | `Action<T>` | `ExecSelfIfValid` |
-| `MlResult<T>` | `Func<T, Task>` | `ExecSelfIfValidAsync` |
-| `Task<MlResult<T>>` | `Action<T>` | `ExecSelfIfValidAsync` |
-| `Task<MlResult<T>>` | `Func<T, Task>` | `ExecSelfIfValidAsync` |
+| `MlResult<T>` | `Action<T>` | `TapIfValid` |
+| `MlResult<T>` | `Func<T, Task>` | `TapIfValidAsync` |
+| `Task<MlResult<T>>` | `Action<T>` | `TapIfValidAsync` |
+| `Task<MlResult<T>>` | `Func<T, Task>` | `TapIfValidAsync` |
 
 ```csharp
 var resultado = await ObtenerPedidoAsync(id)
-    .ExecSelfIfValidAsync(async p => await _bus.PublicarAsync(new PedidoLeido(p.Id)))
+    .TapIfValidAsync(async p => await _bus.PublicarAsync(new PedidoLeido(p.Id)))
     .BindAsync(p => ValidarAsync(p));
 ```
 
-Las variantes `TryExecSelfIfValidAsync` cubren esas mismas cuatro combinaciones × las dos formas de
+Las variantes `TryTapIfValidAsync` cubren esas mismas cuatro combinaciones × las dos formas de
 indicar el mensaje de error (`Func<Exception, string>` o `string`).
 
 ---
 
-## `TryExecSelfIfValid` — cuando el efecto puede lanzar
+## `TryTapIfValid` — cuando el efecto puede lanzar
 
 Un log en memoria no falla, pero **publicar en una cola, escribir en caché o llamar a un servicio
-externo sí**. Ahí es donde entra `TryExecSelfIfValid`:
+externo sí**. Ahí es donde entra `TryTapIfValid`:
 
 ```csharp
 MlResult<Pedido> resultado = GuardarPedido(pedido)
-    .TryExecSelfIfValid(
+    .TryTapIfValid(
         p  => _colaExterna.Publicar(p),                    // Puede lanzar
         ex => $"El pedido se guardó pero no se pudo publicar en la cola: {ex.Message}");
 ```
@@ -119,8 +119,8 @@ MlResult<Pedido> resultado = GuardarPedido(pedido)
 >
 > | El efecto secundario es… | Usa |
 > | --- | --- |
-> | Informativo (log, métrica) y su fallo es irrelevante | `ExecSelfIfValid` |
-> | Necesario para la corrección (evento de dominio, invalidar caché) | `TryExecSelfIfValid` |
+> | Informativo (log, métrica) y su fallo es irrelevante | `TapIfValid` |
+> | Necesario para la corrección (evento de dominio, invalidar caché) | `TryTapIfValid` |
 
 Si omites `errorMessageBuilder` y `exceptionAditionalMessage`, se usa el mensaje por defecto
 `DEFAULT_EX_ERROR_MESSAGE(ex)` de `Helpers/Constants.cs`.
@@ -141,14 +141,14 @@ public class RepositorioClientes
         => ConsultarBaseDatosAsync(id)
 
             // Solo si se encontró: lo guardamos en caché y lo trazamos.
-            .ExecSelfIfValidAsync(async c =>
+            .TapIfValidAsync(async c =>
             {
                 await _cache.GuardarAsync($"cliente:{c.Id}", c, TimeSpan.FromMinutes(10));
                 _log.LogDebug("Cliente {Id} cacheado", c.Id);
             })
 
             // Si no se encontró, esto sí se ejecuta (variante hermana).
-            .ExecSelfIfFailAsync(errores =>
+            .TapIfFailAsync(errores =>
                 _log.LogInformation("Cliente {Id} no encontrado: {E}",
                                     id, errores.GetErrorsSummary()));
 }
@@ -163,12 +163,12 @@ public Task<MlResult<Pedido>> ConfirmarAsync(Guid pedidoId)
         .BindAsync(p => MarcarConfirmadoAsync(p))
 
         // El evento es parte del contrato: si falla, queremos saberlo.
-        .TryExecSelfIfValidAsync(
+        .TryTapIfValidAsync(
             async p => await _bus.PublicarAsync(new PedidoConfirmado(p.Id, p.Importe)),
             ex => $"El pedido se confirmó pero el evento no se publicó: {ex.Message}")
 
         // La métrica es informativa: su fallo no debe romper nada.
-        .ExecSelfIfValidAsync(p => _metricas.Incrementar("pedidos.confirmados"));
+        .TapIfValidAsync(p => _metricas.Incrementar("pedidos.confirmados"));
 ```
 
 ### Ejemplo 3: Medir la duración de una tubería
@@ -179,46 +179,46 @@ public async Task<MlResult<Informe>> GenerarInformeAsync(Peticion peticion)
     var cronometro = Stopwatch.StartNew();
 
     return await CargarDatosAsync(peticion)
-        .ExecSelfIfValidAsync(d => _log.LogDebug(
+        .TapIfValidAsync(d => _log.LogDebug(
             "Datos cargados ({Filas} filas) en {Ms} ms", d.Filas.Count, cronometro.ElapsedMilliseconds))
 
         .BindAsync(d => CalcularAsync(d))
-        .ExecSelfIfValidAsync(_ => _log.LogDebug(
+        .TapIfValidAsync(_ => _log.LogDebug(
             "Cálculos terminados en {Ms} ms", cronometro.ElapsedMilliseconds))
 
         .BindAsync(c => RenderizarAsync(c))
-        .ExecSelfIfValidAsync(inf => _metricas.Registrar(
+        .TapIfValidAsync(inf => _metricas.Registrar(
             "informe.generado", cronometro.ElapsedMilliseconds));
 }
 ```
 
-Cada `ExecSelfIfValidAsync` marca un **hito** de la tubería. Si alguno de los `BindAsync` falla, los
-`ExecSelfIfValidAsync` posteriores simplemente no se ejecutan: no hace falta ni un `if`.
+Cada `TapIfValidAsync` marca un **hito** de la tubería. Si alguno de los `BindAsync` falla, los
+`TapIfValidAsync` posteriores simplemente no se ejecutan: no hace falta ni un `if`.
 
 ### Ejemplo 4: Encadenar varios efectos independientes
 
 ```csharp
 var resultado = await RegistrarUsuarioAsync(dto)
-    .ExecSelfIfValidAsync(async u => await _email.EnviarBienvenidaAsync(u.Email))
-    .ExecSelfIfValidAsync(async u => await _crm.CrearContactoAsync(u))
-    .ExecSelfIfValidAsync(     u  => _metricas.Incrementar("usuarios.registrados"));
+    .TapIfValidAsync(async u => await _email.EnviarBienvenidaAsync(u.Email))
+    .TapIfValidAsync(async u => await _crm.CrearContactoAsync(u))
+    .TapIfValidAsync(     u  => _metricas.Incrementar("usuarios.registrados"));
 ```
 
 Los tres se ejecutan en orden y **ninguno** modifica el resultado. Si prefieres que el fallo del
-email sí cuente como error, cambia ese eslabón por `TryExecSelfIfValidAsync`.
+email sí cuente como error, cambia ese eslabón por `TryTapIfValidAsync`.
 
 ---
 
 ## Mejores Prácticas
 
-### 1. Usa `ExecSelfIfValid` en lugar de `ExecSelf` con un `if`
+### 1. Usa `TapIfValid` en lugar de `Tap` con un `if`
 
 ```csharp
 // ❌
-resultado.ExecSelf(r => { if (r.IsSuccess) Notificar(); });
+resultado.Tap(r => { if (r.IsSuccess) Notificar(); });
 
 // ✅
-resultado.ExecSelfIfValid(v => Notificar(v));
+resultado.TapIfValid(v => Notificar(v));
 ```
 
 ### 2. Un efecto por llamada
@@ -229,11 +229,11 @@ permite decidir individualmente cuál necesita `Try*`.
 ### 3. No transformes dentro del delegado
 
 Si el delegado necesita **devolver** algo, la operación correcta es `Map` (transformar) o `Bind`
-(transformar pudiendo fallar), no `ExecSelfIfValid`.
+(transformar pudiendo fallar), no `TapIfValid`.
 
 ### 4. No accedas a `Value` directamente
 
-`MlResult<T>.Value` es `internal protected` a propósito. `ExecSelfIfValid` es precisamente uno de los
+`MlResult<T>.Value` es `internal protected` a propósito. `TapIfValid` es precisamente uno de los
 mecanismos previstos para trabajar con el valor de forma segura; los otros son `Map`, `Bind` y
 `Match`.
 
@@ -243,33 +243,33 @@ mecanismos previstos para trabajar con el valor de forma segura; los otros son `
 
 | Método | Se ejecuta si… | El delegado recibe |
 | --- | --- | --- |
-| `ExecSelf` (2 delegados) | Siempre (una rama u otra) | `T` / `MlErrorDetails` |
-| `ExecSelf` (1 delegado) | Siempre | `MlResult<T>` completo |
-| **`ExecSelfIfValid`** | **Solo si es válido** | **`T`** |
-| `ExecSelfIfFail` | Solo si es fallido | `MlErrorDetails` |
-| `ExecSelfIf` | El predicado se cumple | `T` |
-| `ExecSelfIfFailWithValue` | Fallido y hay valor adjunto | `MlErrorDetails`, `TValue` |
-| `ExecSelfIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` |
-| `ExecSelfIfFailWithoutException` | Fallido y **sin** excepción | `MlErrorDetails` |
+| `Tap` (2 delegados) | Siempre (una rama u otra) | `T` / `MlErrorDetails` |
+| `Tap` (1 delegado) | Siempre | `MlResult<T>` completo |
+| **`TapIfValid`** | **Solo si es válido** | **`T`** |
+| `TapIfFail` | Solo si es fallido | `MlErrorDetails` |
+| `TapIf` | El predicado se cumple | `T` |
+| `TapIfFailWithValue` | Fallido y hay valor adjunto | `MlErrorDetails`, `TValue` |
+| `TapIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` |
+| `TapIfFailWithoutException` | Fallido y **sin** excepción | `MlErrorDetails` |
 
 ---
 
 ## Resumen
 
-- `ExecSelfIfValid` ejecuta una acción **solo cuando el resultado es válido** y devuelve el mismo
+- `TapIfValid` ejecuta una acción **solo cuando el resultado es válido** y devuelve el mismo
   `MlResult<T>` sin modificarlo.
 - Si el resultado es fallido, la acción se omite y el fallo se propaga: no necesitas ningún `if`.
-- `TryExecSelfIfValid` captura las excepciones del delegado y las convierte en un fallo del
+- `TryTapIfValid` captura las excepciones del delegado y las convierte en un fallo del
   `MlResult`, guardando la excepción en `Details["Ex"]`.
 - Existen las cuatro combinaciones asíncronas (fuente sync/async × delegado sync/async).
 - Es la forma idiomática de trabajar con el valor sin acceder a `Value`, que es `internal protected`.
 
 ## Ver también
 
-- [`1_ExecSelf.md`](1_ExecSelf.md) — la familia completa y su visión general.
-- [`3_ExecSelfIfFail.md`](3_ExecSelfIfFail.md) — el simétrico para la rama fallida.
-- [`4_ExecSelfIfFailWithValue.md`](4_ExecSelfIfFailWithValue.md) — recuperar el valor adjunto al fallo.
-- [`5_ExecSelfIfFailWithException.md`](5_ExecSelfIfFailWithException.md) — fallos con excepción.
-- [`6_ExecSelfIfFailWithoutException.md`](6_ExecSelfIfFailWithoutException.md) — fallos de negocio puros.
-- [`../Types/MlResultExecSelfExtensions.md`](../core-types/MlResultExecSelfExtensions.md) — referencia completa con el recuento de sobrecargas.
+- [`1_Tap.md`](1_Tap.md) — la familia completa y su visión general.
+- [`3_TapIfFail.md`](3_TapIfFail.md) — el simétrico para la rama fallida.
+- [`4_TapIfFailWithValue.md`](4_TapIfFailWithValue.md) — recuperar el valor adjunto al fallo.
+- [`5_TapIfFailWithException.md`](5_TapIfFailWithException.md) — fallos con excepción.
+- [`6_TapIfFailWithoutException.md`](6_TapIfFailWithoutException.md) — fallos de negocio puros.
+- [`../Types/MlResultTapExtensions.md`](../core-types/MlResultTapExtensions.md) — referencia completa con el recuento de sobrecargas.
 - [`../Map/1_Map.md`](../Map/1_Map.md) y [`../Bind/3_Bind.md`](../Bind/3_Bind.md) — cuando sí quieres transformar.

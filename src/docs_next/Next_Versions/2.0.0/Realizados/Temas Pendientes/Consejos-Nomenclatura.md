@@ -1,4 +1,4 @@
-﻿# Consejos de nomenclatura para MoralesLarios.OOFP
+# Consejos de nomenclatura para MoralesLarios.OOFP
 
 > **Aviso historico:** propuesta redactada antes de 2.0.0; las decisiones vigentes estan en las epicas actuales.
 > Consulta el [plan de renombrados 2.0.0](Plan-Renombrados-2.0.0.md) y las [epicas vigentes](../../Pendientes/README.md).
@@ -243,7 +243,7 @@ lee en los primeros cinco minutos.
 | `EmptyToFailed` | `FailIfEmpty` | 🔴 El nombre actual se lee «convierte lo vacío en fallido», pero el método recibe una **colección** y decide. `FailIf…` deja el predicado delante, igual que `EnsureFp.That`. |
 | `NullToFailed` | `FailIfNull` | 🔴 Ídem. |
 | `BoolToResult` | `ToMlResult` (o `FailIfFalse`) | 🔴 `…ToResult` es correcto salvo que el tipo no se llama `Result`, se llama `MlResult`: el nombre miente ligeramente sobre el tipo de retorno. |
-| `Do` | `Tap` | 🔴 `Do` no dice si el valor sigue fluyendo. `Tap` (o el `ExecSelf` que ya usa la propia biblioteca) sí. **Peor aún: hoy conviven `Do` y `ExecSelf` para la misma idea**; hay que quedarse con uno. |
+| `Do` | `Tap` | 🔴 `Do` no dice si el valor sigue fluyendo. `Tap` sí. **Peor aún: hoy conviven `Do` y `Tap` para la misma idea**; hay que quedarse con uno. |
 | `Combine` | `Merge` o `CombineAll` | 🔴 Con dos resultados «combine» está bien; con N conviene indicar que agrega **todos** los errores y no cortocircuita. |
 | `EnsureFp.That` | *(mantener)* | ✅ Es la primitiva y el nombre es idiomático (igual que en xUnit/Shouldly). |
 | `MlResultBucles.FusionFailErros` | `MergeFailureErrors` | 🔴 Ver Nivel 1: además de la errata, `Fusion` no es un verbo inglés. |

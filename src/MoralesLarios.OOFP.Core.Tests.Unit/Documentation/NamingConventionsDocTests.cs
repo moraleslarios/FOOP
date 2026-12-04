@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -20,7 +20,7 @@ public class NamingConventionsDocTests
         "T:MoralesLarios.OOFP.Helpers.EnsureFp",
         "T:MoralesLarios.OOFP.Types.MlResultBindExtensions",
         "T:MoralesLarios.OOFP.Types.MlResultConversions",
-        "T:MoralesLarios.OOFP.Types.MlResultExecSelfExtensions",
+        "T:MoralesLarios.OOFP.Types.MlResultTapExtensions",
         "T:MoralesLarios.OOFP.Types.MlResultMapExtensions",
         "T:MoralesLarios.OOFP.Types.MlResultMatchExtensions"
     ];

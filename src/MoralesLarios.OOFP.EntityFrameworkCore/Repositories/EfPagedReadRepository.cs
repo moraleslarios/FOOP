@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -48,10 +48,10 @@ public class EfPagedReadRepository<TEntity, TContext>(TContext dbContext) : EfRe
 
 
     /// <inheritdoc/>
-    public virtual MlResult<PagedResult<TEntity>> TryGetDataPagination(PageRequest              paginationInfo,
-                                                                          SortDirection                     orderBy           = SortDirection.Ascending,
-                                                                          Expression<Func<TEntity, object>>? orderByField    = null,
-                                                                          Expression<Func<TEntity, bool>>?   filter          = null)
+    public virtual MlResult<PagedResult<TEntity>> TryGetDataPagination(PageRequest                       paginationInfo,
+                                                                         Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                         SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                         Expression<Func<TEntity, object>>? orderByField = null)
     {
         var result = EnsureFp.NotNull(paginationInfo, nameof(paginationInfo))
                                 .Bind(paginationInfo => TryQueryPage(paginationInfo.PageNumber,
@@ -63,11 +63,11 @@ public class EfPagedReadRepository<TEntity, TContext>(TContext dbContext) : EfRe
     }
 
     /// <inheritdoc/>
-    public virtual async Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest              paginationInfo,
-                                                                                          SortDirection                     orderBy      = SortDirection.Ascending,
-                                                                                          Expression<Func<TEntity, object>>? orderByField = null,
-                                                                                          Expression<Func<TEntity, bool>>?   filter       = null,
-                                                                                          CancellationToken ct                     = default!)
+    public virtual async Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest                       paginationInfo,
+                                                                                         Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                                         SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                                         Expression<Func<TEntity, object>>? orderByField = null,
+                                                                                         CancellationToken                  ct           = default!)
     {
         var result = await EnsureFp.NotNullAsync(paginationInfo, nameof(paginationInfo))
                                     .BindAsync(paginationInfo => TryGetInternalDataAsync(paginationInfo.PageNumber,

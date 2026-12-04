@@ -31,7 +31,7 @@ error viaja como **dato estructurado** (`MlErrorDetails`) hasta el borde de la a
 Sobre esa base común se construyen capas independientes: value objects validados, validación
 declarativa, IO seguro, repositorios EF Core, servicios de aplicación, traducción a
 `IActionResult`, controladores REST genéricos, caché y clientes HTTP tipados. Todas hablan el
-mismo idioma, con las mismas convenciones de nombres (`Bind*`, `Map*`, `Match*`, `ExecSelf*`,
+mismo idioma, con las mismas convenciones de nombres (`Bind*`, `Map*`, `Match*`, `Tap*`,
 `Try*`, `*Async`), de modo que aprender una familia sirve para todas.
 
 ---
@@ -59,7 +59,7 @@ Todos ellos tienen su propio `README.md` con documentación detallada.
 
 | Proyecto | Propósito |
 |---|---|
-| [**MoralesLarios.FOOP**](MoralesLarios.OOFP.Core/README.md) *(assembly `MoralesLarios.OOFP`)* | Corazón del ecosistema: `MlResult<T>`, `MlErrorDetails`, `EnsureFp` y las familias de extensiones `Bind`, `Map`, `Match`, `ExecSelf`, `Several`, `Transformations` y `Bucles`. **Es el único proyecto que hay que conocer de verdad.** |
+| [**MoralesLarios.FOOP**](MoralesLarios.OOFP.Core/README.md) *(assembly `MoralesLarios.OOFP`)* | Corazón del ecosistema: `MlResult<T>`, `MlErrorDetails`, `EnsureFp` y las familias de extensiones `Bind`, `Map`, `Match`, `Tap`, `Several`, `Transformations` y `Bucles`. **Es el único proyecto que hay que conocer de verdad.** |
 | [**MoralesLarios.OOFP.Shared**](MoralesLarios.OOFP.Shared/README.md) | Tipos compartidos de bajo nivel y soporte de paginación. |
 | [**MoralesLarios.OOFP.Shared**](./MoralesLarios.OOFP.Shared/README.md) | Constantes compartidas entre proyectos, **sin ninguna dependencia**. Evita que dos capas se pongan de acuerdo mediante literales duplicados. |
 

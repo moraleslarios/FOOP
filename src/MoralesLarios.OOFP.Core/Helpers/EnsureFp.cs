@@ -16,10 +16,11 @@ namespace MoralesLarios.OOFP.Helpers;
 /// <c>TryGetValue</c> de la BCL. Si necesita la forma de la BCL, use
 /// <c>MlResult{T}.TryGetValue</c> o <c>MlResult{T}.TryGetErrors</c>.
 /// <para>
-/// <b>Semántica del sufijo <c>Async</c></b> · una parte de los miembros <c>*Async</c> no realiza
-/// ninguna operación asíncrona: devuelve una tarea <b>ya completada</b> y el sufijo existe
-/// únicamente para permitir iniciar una cadena que continúa con combinadores asíncronos. Estos
-/// miembros no admiten cancelación.
+/// <b>Semántica del sufijo <c>Async</c></b> · las contrapartes de reglas síncronas ejecutan la
+/// validación en el hilo actual y devuelven una tarea <b>ya completada</b>; sirven para encadenar
+/// con combinadores asíncronos y no admiten cancelación. Las sobrecargas que reciben una fuente
+/// <see cref="Task{TResult}"/> o un predicado asíncrono sí esperan operaciones asíncronas y pueden
+/// aceptar un token de cancelación.
 /// </para>
 /// </remarks>
 public static partial class EnsureFp

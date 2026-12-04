@@ -1,9 +1,9 @@
 ﻿namespace MoralesLarios.OOFP.Core.Tests.Unit.Types;
 
 /// <summary>
-/// Tests que demuestran los arreglos aplicados sobre MlResultExecSelfExtensions.
+/// Tests que demuestran los arreglos aplicados sobre MlResultTapExtensions.
 /// </summary>
-public class MlResultExecSelfFixesTests
+public class MlResultTapFixesTests
 {
 
     #region Helpers
@@ -25,17 +25,17 @@ public class MlResultExecSelfFixesTests
     #endregion
 
 
-    #region ExecSelfIfFailWithoutExceptionAsync - paridad con la version sincrona
+    #region TapIfFailWithoutExceptionAsync - paridad con la version sincrona
 
 
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_sourceFailWithoutException_ExecuteActionFail()
+    public async Task TapIfFailWithoutExceptionAsync_sourceFailWithoutException_ExecuteActionFail()
     {
         var partialResult = FailWithoutException();
 
         var internalResult = 0;
 
-        var result = await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        var result = await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             internalResult += 1;
 
@@ -48,13 +48,13 @@ public class MlResultExecSelfFixesTests
 
 
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_sourceFailWithException_NotExecuteActionFail()
+    public async Task TapIfFailWithoutExceptionAsync_sourceFailWithException_NotExecuteActionFail()
     {
         var partialResult = FailWithException();
 
         var internalResult = 0;
 
-        var result = await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        var result = await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             internalResult += 1;
 
@@ -67,13 +67,13 @@ public class MlResultExecSelfFixesTests
 
 
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_sourceValid_NotExecuteActionFail()
+    public async Task TapIfFailWithoutExceptionAsync_sourceValid_NotExecuteActionFail()
     {
         MlResult<int> partialResult = 1;
 
         var internalResult = 0;
 
-        var result = await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        var result = await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             internalResult += 1;
 
@@ -92,16 +92,16 @@ public class MlResultExecSelfFixesTests
     /// en lugar del 'errorsDetails' original que recibe la version sincrona.
     /// </summary>
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_ShouldReceiveSameErrorsDetailsThanSyncVersion()
+    public async Task TapIfFailWithoutExceptionAsync_ShouldReceiveSameErrorsDetailsThanSyncVersion()
     {
         var partialResult = FailWithoutException();
 
         MlErrorDetails syncErrors  = null!;
         MlErrorDetails asyncErrors = null!;
 
-        partialResult.ExecSelfIfFailWithoutException(errorsDetails => syncErrors = errorsDetails);
+        partialResult.TapIfFailWithoutException(errorsDetails => syncErrors = errorsDetails);
 
-        await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             asyncErrors = errorsDetails;
 
@@ -123,13 +123,13 @@ public class MlResultExecSelfFixesTests
     /// La accion no debe recibir el error sintetico de clave inexistente.
     /// </summary>
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_ShouldNotReceiveMissingKeySyntheticError()
+    public async Task TapIfFailWithoutExceptionAsync_ShouldNotReceiveMissingKeySyntheticError()
     {
         var partialResult = FailWithoutException();
 
         MlErrorDetails asyncErrors = null!;
 
-        await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             asyncErrors = errorsDetails;
 
@@ -149,13 +149,13 @@ public class MlResultExecSelfFixesTests
 
 
     [Fact]
-    public async Task ExecSelfIfFailWithoutExceptionAsync_TaskSource_ShouldReceiveOriginalErrorsDetails()
+    public async Task TapIfFailWithoutExceptionAsync_TaskSource_ShouldReceiveOriginalErrorsDetails()
     {
         var partialResult = FailWithoutException().ToAsync();
 
         MlErrorDetails asyncErrors = null!;
 
-        var result = await partialResult.ExecSelfIfFailWithoutExceptionAsync(async errorsDetails =>
+        var result = await partialResult.TapIfFailWithoutExceptionAsync(async errorsDetails =>
         {
             asyncErrors = errorsDetails;
 

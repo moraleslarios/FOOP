@@ -1,4 +1,4 @@
-﻿# MlResult MatchAll - Ejecución Incondicional con Transformación
+# MlResult MatchAll - Ejecución Incondicional con Transformación
 
 > ⚠️ **Aviso importante sobre los nombres.** En el código fuente existe una región llamada
 > `#region MatchAll` dentro de `Types/MlResultMatchExtensions.cs`, pero **no existe ningún método público
@@ -15,7 +15,7 @@
 5. [Métodos TryMatchAll - Captura de Excepciones](#métodos-trymatchall---captura-de-excepciones)
 6. [Ejemplos Prácticos](#ejemplos-prácticos)
 7. [Mejores Prácticas](#mejores-prácticas)
-8. [Comparación con Match y ExecSelf](#comparación-con-match-y-execself)
+8. [Comparación con Match y Tap](#comparación-con-match-y-tap)
 
 ---
 
@@ -71,7 +71,7 @@ conversión implícita del tipo.
 2. **Ignora la Entrada**: no recibe el valor ni los errores del `MlResult<T>` original.
 3. **Nuevo Contexto**: genera un `MlResult<TResult>` completamente nuevo.
 4. **Reset de Estado**: los errores previos **se pierden**. Si los necesitas, regístralos antes con
-   `ExecSelfIfFail` o consérvalos con `MergeErrorsDetailsIfFail`.
+   `TapIfFail` o consérvalos con `MergeErrorsDetailsIfFail`.
 5. **Transformación Total**: cambia tanto el tipo como el contexto del resultado.
 
 > ⚠️ El punto 4 es el riesgo principal: si usas esta sobrecarga en medio de una tubería, **enmascaras
@@ -110,7 +110,7 @@ MlResult<string> cierre = resultado.Match(() => "Proceso finalizado");
 ```csharp
 MlResult<Acuse> acuse = await _importador.ImportarAsync(fichero)
         // Dejamos rastro del fallo ANTES de perderlo.
-        .ExecSelfIfFailAsync(er => _log.LogWarning("Importación fallida: {E}",
+        .TapIfFailAsync(er => _log.LogWarning("Importación fallida: {E}",
                                                   er.GetErrorsSummary()))
         // Y cerramos siempre igual: el cliente recibe un acuse de recepción.
         .MatchAsync(() => new Acuse(fichero.Nombre, _reloj.Ahora));
@@ -236,8 +236,8 @@ public class ServicioPedidos
         => await ProcesarAsync(dto)
 
             // 1. Antes de perder el contexto, registramos qué pasó realmente.
-            .ExecSelfIfValidAsync(p  => _log.LogInformation("Pedido {Id} procesado", p.Id))
-            .ExecSelfIfFailAsync (er => _log.LogWarning("Pedido rechazado: {E}",
+            .TapIfValidAsync(p  => _log.LogInformation("Pedido {Id} procesado", p.Id))
+            .TapIfFailAsync (er => _log.LogWarning("Pedido rechazado: {E}",
                                                        er.GetErrorsSummary()))
 
             // 2. Sea cual sea el estado, creamos SIEMPRE el registro de auditoría
@@ -250,7 +250,7 @@ public class ServicioPedidos
 
 Puntos a observar:
 
-- `ExecSelf*` **no cambia** el resultado: solo observa. Es el sitio correcto para el log.
+- `Tap*` **no cambia** el resultado: solo observa. Es el sitio correcto para el log.
 - La sobrecarga *match-all* de `TryMatch` **descarta** el `Pedido` y devuelve un `Guid`.
 - Si la auditoría falla, el resultado final es `Fail` con la excepción en `Details["Ex"]`.
 
@@ -261,7 +261,7 @@ public Task<MlResult<InformeLote>> EjecutarLoteAsync(IEnumerable<Factura> factur
     facturas.TraverseAsync(_emisor.EmitirAsync)      // Task<MlResult<IEnumerable<Emision>>>
 
         // Guardamos el detalle del fallo por si el informe lo necesita.
-        .ExecSelfIfFailAsync(er => _incidencias.Anotar(er.GetErrorsSummary()))
+        .TapIfFailAsync(er => _incidencias.Anotar(er.GetErrorsSummary()))
 
         // El informe se genera SIEMPRE: si el lote falló, describe el fallo.
         .MatchAsync(async () => await _informes.GenerarCierreLoteAsync(_reloj.Ahora));
@@ -287,7 +287,7 @@ public async Task<MlResult<int>> SincronizarYLimpiarAsync()
     return await _sincronizador.SincronizarAsync()
 
         // Nos interesa saberlo, pero no debe impedir la limpieza.
-        .ExecSelfIfFailAsync(er => _log.LogError("Sincronización fallida: {E}",
+        .TapIfFailAsync(er => _log.LogError("Sincronización fallida: {E}",
                                                 er.GetErrorsSummary()))
 
         // Contexto nuevo: devolvemos el número de ficheros temporales eliminados,
@@ -322,10 +322,10 @@ MlResult<Acuse> conHistorial = resultado
 | --- | :---: | --- |
 | Cerrar un flujo con un acuse o informe único | ✅ | Es su caso natural. |
 | Liberar recursos / limpiar temporales | ✅ | Normalmente con `TryMatch`. |
-| Registrar una métrica de finalización | ✅ | Aunque `ExecSelf*` suele bastar. |
+| Registrar una métrica de finalización | ✅ | Aunque `Tap*` suele bastar. |
 | Necesitas el valor o los errores | ❌ | Usa la sobrecarga clásica de dos ramas. |
 | En medio de una tubería de negocio | ❌ | Enmascara los fallos anteriores. |
-| Solo quieres un efecto secundario | ❌ | Usa `ExecSelf*`, que no altera el resultado. |
+| Solo quieres un efecto secundario | ❌ | Usa `Tap*`, que no altera el resultado. |
 
 ### 2. Diferencia con la sobrecarga clásica de `Match`
 
@@ -362,11 +362,11 @@ var r2 = resultado.TryMatch(() => GenerarPdf(datos),
 ### 4. Registra antes de reiniciar
 
 Como la sobrecarga *match-all* de `Match` descarta los errores, **siempre** encadena antes un
-`ExecSelfIfFail` (o `ExecSelfIfFailAsync`) si el diagnóstico te importa.
+`TapIfFail` (o `TapIfFailAsync`) si el diagnóstico te importa.
 
 ---
 
-## Comparación con Match y ExecSelf
+## Comparación con Match y Tap
 
 ### Tabla Comparativa
 
@@ -377,9 +377,9 @@ Como la sobrecarga *match-all* de `Match` descarta los errores, **siempre** enca
 | `TryMatch(funcAll, …)` | Sí | No | No (los fusiona) | `MlResult<TResult>` | Sí |
 | `MapAlways(funcAlways)` | Sí | No | No | `MlResult<TResult>` | Sí |
 | `BindAlways(funcAlways)` | Sí | No | No | `MlResult<TResult>` | Sí |
-| `ExecSelf(...)` | Sí | Sí | Sí | El **mismo** `MlResult<T>` | **No** |
-| `ExecSelfIfValid` | Solo si válido | Sí | — | El mismo | **No** |
-| `ExecSelfIfFail` | Solo si fallido | — | Sí | El mismo | **No** |
+| `Tap(...)` | Sí | Sí | Sí | El **mismo** `MlResult<T>` | **No** |
+| `TapIfValid` | Solo si válido | Sí | — | El mismo | **No** |
+| `TapIfFail` | Solo si fallido | — | Sí | El mismo | **No** |
 
 > 📌 `Match(funcAll)`, `MapAlways(funcAlways)` y `BindAlways(funcAlways)` tienen implementaciones
 > prácticamente idénticas (`=> funcAlways();`). Elige el nombre que mejor exprese tu intención: `Match`
@@ -395,10 +395,10 @@ IActionResult http = resultado.Match(
     valid: p  => Ok(p.ToDto()),
     fail : er => BadRequest(er.GetErrorMessages()))
 
-// 2. Quiero registrar sin cambiar nada → ExecSelf.
+// 2. Quiero registrar sin cambiar nada → Tap.
 MlResult<Pedido> igual = resultado
-        .ExecSelfIfValid(p  => _log.LogInformation("OK {Id}", p.Id))
-        .ExecSelfIfFail (er => _log.LogWarning("KO {E}", er.GetErrorsSummary()))
+        .TapIfValid(p  => _log.LogInformation("OK {Id}", p.Id))
+        .TapIfFail (er => _log.LogWarning("KO {E}", er.GetErrorsSummary()))
 
 // 3. Quiero cerrar con un acuse común → match-all.
 MlResult<Acuse> acuse = resultado.Match(() => new Acuse(_reloj.Ahora));
@@ -415,12 +415,12 @@ MlResult<Acuse> acuse = resultado.Match(() => new Acuse(_reloj.Ahora));
   fallo si lo hubiera.
 - Su uso natural es el **cierre de un flujo**: acuses, informes, limpieza y auditoría.
 - Si necesitas el valor o los errores, usa la sobrecarga clásica de dos ramas.
-- Si solo quieres un efecto secundario, usa `ExecSelf*`.
+- Si solo quieres un efecto secundario, usa `Tap*`.
 
 ## Ver también
 
 - [`1_Match.md`](1_Match.md) — la sobrecarga clásica de dos ramas.
 - [`../Types/MlResultMatchExtensions.md`](../core-types/MlResultMatchExtensions.md) — referencia completa del archivo fuente.
-- [`../Types/MlResultExecSelfExtensions.md`](../core-types/MlResultExecSelfExtensions.md) — efectos secundarios sin alterar el resultado.
+- [`../Types/MlResultTapExtensions.md`](../core-types/MlResultTapExtensions.md) — efectos secundarios sin alterar el resultado.
 - [`../Map/8_MapAlways.md`](../Map/8_MapAlways.md) y [`../Bind/10_BindAlways.md`](../Bind/10_BindAlways.md) — operaciones incondicionales que continúan la tubería.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — recuperar la excepción guardada por `TryMatch`.

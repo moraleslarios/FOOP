@@ -1,4 +1,4 @@
-﻿# ExecSelfIfFailWithoutException — Efectos secundarios solo ante fallos de negocio
+﻿# TapIfFailWithoutException — Efectos secundarios solo ante fallos de negocio
 
 ## Índice
 1. [Introducción](#introducción)
@@ -16,15 +16,15 @@
 
 ## Introducción
 
-`ExecSelfIfFailWithoutException` es el **complemento exacto** de
-[`ExecSelfIfFailWithException`](5_ExecSelfIfFailWithException.md): ejecuta una acción solo cuando el
+`TapIfFailWithoutException` es el **complemento exacto** de
+[`TapIfFailWithException`](5_TapIfFailWithException.md): ejecuta una acción solo cuando el
 resultado es fallido **y no hay ninguna excepción** guardada en `Details["Ex"]`.
 
 Dicho de otro modo: se activa ante los **fallos de negocio**, esos que no son averías sino reglas que
 no se cumplen.
 
 ```csharp
-resultado.ExecSelfIfFailWithoutException(errores =>
+resultado.TapIfFailWithoutException(errores =>
     _log.LogWarning("Petición rechazada por reglas de negocio: {E}",
                     errores.GetErrorsSummary()));
 ```
@@ -34,8 +34,8 @@ un solo `if`:
 
 ```csharp
 resultado
-    .ExecSelfIfFailWithException(   (errores, ex) => _log.LogError(ex, "Avería técnica"))
-    .ExecSelfIfFailWithoutException( errores      => _log.LogWarning("Regla incumplida: {E}",
+    .TapIfFailWithException(   (errores, ex) => _log.LogError(ex, "Avería técnica"))
+    .TapIfFailWithoutException( errores      => _log.LogWarning("Regla incumplida: {E}",
                                                                     errores.GetErrorsSummary()));
 ```
 
@@ -72,7 +72,7 @@ avisos, métricas de negocio, mensajes de dominio.
 
 ```csharp
 // Síncrono
-public static MlResult<T> ExecSelfIfFailWithoutException<T>(
+public static MlResult<T> TapIfFailWithoutException<T>(
         this MlResult<T>         source,
         Action<MlErrorDetails>  actionFailWithoutException)
 ```
@@ -94,15 +94,15 @@ porque no hay excepción.
 
 | Fuente | Delegado | Método |
 | --- | --- | --- |
-| `MlResult<T>` | `Action<MlErrorDetails>` | `ExecSelfIfFailWithoutException` |
-| `MlResult<T>` | `Func<MlErrorDetails, Task>` | `ExecSelfIfFailWithoutExceptionAsync` |
-| `Task<MlResult<T>>` | `Action<MlErrorDetails>` | `ExecSelfIfFailWithoutExceptionAsync` |
-| `Task<MlResult<T>>` | `Func<MlErrorDetails, Task>` | `ExecSelfIfFailWithoutExceptionAsync` |
+| `MlResult<T>` | `Action<MlErrorDetails>` | `TapIfFailWithoutException` |
+| `MlResult<T>` | `Func<MlErrorDetails, Task>` | `TapIfFailWithoutExceptionAsync` |
+| `Task<MlResult<T>>` | `Action<MlErrorDetails>` | `TapIfFailWithoutExceptionAsync` |
+| `Task<MlResult<T>>` | `Func<MlErrorDetails, Task>` | `TapIfFailWithoutExceptionAsync` |
 
 ```csharp
 await ValidarSolicitudAsync(solicitud)
     .BindAsync(s => TramitarAsync(s))
-    .ExecSelfIfFailWithoutExceptionAsync(async errores =>
+    .TapIfFailWithoutExceptionAsync(async errores =>
         await _notificaciones.AvisarUsuarioAsync(solicitud.Email, errores.GetErrorMessages()));
 ```
 
@@ -112,23 +112,23 @@ await ValidarSolicitudAsync(solicitud)
 
 | Esperarías | Realidad |
 | --- | --- |
-| `TryExecSelfIfFailWithoutException` | **No existe**, ni síncrono ni asíncrono. |
+| `TryTapIfFailWithoutException` | **No existe**, ni síncrono ni asíncrono. |
 
-Esta familia solo tiene las variantes «normales»: `ExecSelfIfFailWithoutException` (1 sobrecarga
-síncrona) y `ExecSelfIfFailWithoutExceptionAsync` (4 sobrecargas).
+Esta familia solo tiene las variantes «normales»: `TapIfFailWithoutException` (1 sobrecarga
+síncrona) y `TapIfFailWithoutExceptionAsync` (4 sobrecargas).
 
 Si tu efecto secundario **puede lanzar** y quieres capturarlo, tienes dos alternativas:
 
 ```csharp
 // Opción A: protege el delegado a mano.
-.ExecSelfIfFailWithoutException(errores =>
+.TapIfFailWithoutException(errores =>
 {
     try   { _cola.Publicar(new SolicitudRechazada(errores.GetErrorMessages())); }
     catch (Exception ex) { _log.LogError(ex, "No se pudo publicar el rechazo"); }
 });
 
-// Opción B: usa TryExecSelfFail y filtra dentro con GetException.
-.TryExecSelfFail(
+// Opción B: usa TryTapFail y filtra dentro con GetException.
+.TryTapFail(
     errores =>
     {
         var esNegocio = errores.GetException().Match(valid: _ => false, fail: _ => true);
@@ -156,7 +156,7 @@ public class ServicioSolicitudes
             .BindAsync(s => RegistrarAsync(s))
 
             // Fallo de negocio: el usuario puede arreglarlo → se lo contamos.
-            .ExecSelfIfFailWithoutExceptionAsync(async errores =>
+            .TapIfFailWithoutExceptionAsync(async errores =>
             {
                 _log.LogInformation("Solicitud de {Email} rechazada: {E}",
                                     dto.Email, errores.GetErrorsSummary());
@@ -167,7 +167,7 @@ public class ServicioSolicitudes
             })
 
             // Fallo técnico: el usuario no puede hacer nada → avisamos al equipo.
-            .ExecSelfIfFailWithExceptionAsync(async (errores, ex) =>
+            .TapIfFailWithExceptionAsync(async (errores, ex) =>
             {
                 _log.LogError(ex, "Error técnico tramitando la solicitud de {Email}", dto.Email);
                 await _alertas.EnviarAsync($"Tramitación caída: {ex.Message}");
@@ -194,7 +194,7 @@ public MlResult<Descuento> AplicarCupon(Carrito carrito, string cupon)
 
         // Contamos por qué se rechazan los cupones. Un SqlException no es un motivo de negocio
         // y quedaría fuera de esta métrica automáticamente.
-        .ExecSelfIfFailWithoutException(errores =>
+        .TapIfFailWithoutException(errores =>
         {
             foreach (var motivo in errores.GetErrorMessages())
                 _metricas.Incrementar("cupones.rechazados", ("motivo", Normalizar(motivo)));
@@ -219,7 +219,7 @@ public async Task<IActionResult> Crear(ClienteDto dto)
 
     return await resultado
         // Un solo sitio donde se registran los rechazos de formulario.
-        .ExecSelfIfFailWithoutExceptionAsync(errores =>
+        .TapIfFailWithoutExceptionAsync(errores =>
         {
             _log.LogInformation("Alta rechazada ({N} problemas): {E}",
                                 errores.Errors.Count(), errores.GetErrorsSummary());
@@ -251,7 +251,7 @@ private static MlResult<Cliente> ValidarAsync(ClienteDto dto)
 
 ## Mejores Prácticas
 
-### 1. Emparéjalo siempre con `ExecSelfIfFailWithException`
+### 1. Emparéjalo siempre con `TapIfFailWithException`
 
 Por separado son útiles; juntos son un *router* completo de fallos sin ramificaciones manuales.
 
@@ -267,7 +267,7 @@ respuesta al cliente.
 
 ### 4. Recuerda que no hay variante `Try*`
 
-Si el efecto puede lanzar, protégelo con `try/catch` dentro del delegado o usa `TryExecSelfFail`
+Si el efecto puede lanzar, protégelo con `try/catch` dentro del delegado o usa `TryTapFail`
 filtrando con `GetException()`.
 
 ### 5. Sigue sin recuperar el resultado
@@ -282,11 +282,11 @@ Para recuperar un fallo de negocio, usa
 
 | Método | Se ejecuta si… | El delegado recibe | ¿Existe `Try*`? |
 | --- | --- | --- | :---: |
-| `ExecSelfIfValid` | Es válido | `T` | Sí |
-| `ExecSelfIfFail` | Es fallido (siempre) | `MlErrorDetails` | Sí (`TryExecSelfFail`) |
-| `ExecSelfIfFailWithValue` | Fallido y hay `Details["Value"]` | `MlErrorDetails`, `TValue` | Sí |
-| `ExecSelfIfFailWithException` | Fallido y hay `Details["Ex"]` | `MlErrorDetails`, `Exception` | Sí |
-| **`ExecSelfIfFailWithoutException`** | **Fallido y sin `Details["Ex"]`** | **`MlErrorDetails`** | **No** |
+| `TapIfValid` | Es válido | `T` | Sí |
+| `TapIfFail` | Es fallido (siempre) | `MlErrorDetails` | Sí (`TryTapFail`) |
+| `TapIfFailWithValue` | Fallido y hay `Details["Value"]` | `MlErrorDetails`, `TValue` | Sí |
+| `TapIfFailWithException` | Fallido y hay `Details["Ex"]` | `MlErrorDetails`, `Exception` | Sí |
+| **`TapIfFailWithoutException`** | **Fallido y sin `Details["Ex"]`** | **`MlErrorDetails`** | **No** |
 | `MapIfFailWithoutException` | Fallido y sin excepción | `MlErrorDetails` | — (transforma) |
 | `BindIfFailWithoutException` | Fallido y sin excepción | `MlErrorDetails` | — (transforma) |
 
@@ -294,23 +294,23 @@ Para recuperar un fallo de negocio, usa
 
 ## Resumen
 
-- `ExecSelfIfFailWithoutException` ejecuta una acción **solo ante fallos de negocio**: resultado
+- `TapIfFailWithoutException` ejecuta una acción **solo ante fallos de negocio**: resultado
   fallido **sin** excepción en `Details["Ex"]`.
 - El delegado recibe únicamente `MlErrorDetails`.
-- Es el complemento disjunto de `ExecSelfIfFailWithException`; juntos cubren todos los fallos.
+- Es el complemento disjunto de `TapIfFailWithException`; juntos cubren todos los fallos.
 - Los fallos sin excepción los generan `ToMlResultFail`, `MlResult.Fail(mensaje)`, `EnsureFp.*`,
   `MapEnsure`, `FailIfFalse` y `MergeErrorsIfExists`.
-- ⚠️ **No existe `TryExecSelfIfFailWithoutException`**: solo hay 1 sobrecarga síncrona y 4 asíncronas.
+- ⚠️ **No existe `TryTapIfFailWithoutException`**: solo hay 1 sobrecarga síncrona y 4 asíncronas.
 - No recupera el resultado: para eso están `MapIfFailWithoutException` y `BindIfFailWithoutException`.
 
 ## Ver también
 
-- [`1_ExecSelf.md`](1_ExecSelf.md) — visión general de la familia.
-- [`2_ExecSelfIfValid.md`](2_ExecSelfIfValid.md) — efectos en la rama válida.
-- [`3_ExecSelfIfFail.md`](3_ExecSelfIfFail.md) — efectos ante cualquier fallo.
-- [`4_ExecSelfIfFailWithValue.md`](4_ExecSelfIfFailWithValue.md) — el valor adjunto al fallo.
-- [`5_ExecSelfIfFailWithException.md`](5_ExecSelfIfFailWithException.md) — el complemento exacto de este documento.
+- [`1_Tap.md`](1_Tap.md) — visión general de la familia.
+- [`2_TapIfValid.md`](2_TapIfValid.md) — efectos en la rama válida.
+- [`3_TapIfFail.md`](3_TapIfFail.md) — efectos ante cualquier fallo.
+- [`4_TapIfFailWithValue.md`](4_TapIfFailWithValue.md) — el valor adjunto al fallo.
+- [`5_TapIfFailWithException.md`](5_TapIfFailWithException.md) — el complemento exacto de este documento.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — `MlError`, `MlErrorDetails` y las claves convencionales.
-- [`../Types/MlResultExecSelfExtensions.md`](../core-types/MlResultExecSelfExtensions.md) — referencia y recuento de sobrecargas.
+- [`../Types/MlResultTapExtensions.md`](../core-types/MlResultTapExtensions.md) — referencia y recuento de sobrecargas.
 - [`../EnsureFp/EnsureFp.md`](../EnsureFp/EnsureFp.md) — generar fallos de negocio sin excepciones.
 - [`../Bind/9_BindIfFailWithoutException.md`](../Bind/9_BindIfFailWithoutException.md) y [`../Map/7_MapIfFailWithoutException.md`](../Map/7_MapIfFailWithoutException.md) — cuando sí quieres recuperar.

@@ -1,4 +1,4 @@
-﻿# ExecSelfIfFailWithValue — Efectos secundarios con el valor que provocó el fallo
+﻿# TapIfFailWithValue — Efectos secundarios con el valor que provocó el fallo
 
 ## Índice
 1. [Introducción](#introducción)
@@ -16,12 +16,12 @@
 ## Introducción
 
 Cuando una operación falla, muchas veces el mensaje de error no basta: quieres saber **con qué datos
-de entrada** falló. `ExecSelfIfFailWithValue` resuelve exactamente eso: ejecuta una acción solo si el
+de entrada** falló. `TapIfFailWithValue` resuelve exactamente eso: ejecuta una acción solo si el
 resultado es fallido **y además hay un valor guardado en los detalles del error**, pasándote ese
 valor ya tipado.
 
 ```csharp
-resultado.ExecSelfIfFailWithValue<Resultado, LineaCsv>((errores, linea) =>
+resultado.TapIfFailWithValue<Resultado, LineaCsv>((errores, linea) =>
     _log.LogWarning("La línea {N} no se pudo importar: {E}",
                     linea.Numero, errores.GetErrorsSummary()));
 ```
@@ -39,7 +39,7 @@ ejecuta** y el resultado se propaga igual: no hay excepciones ni sorpresas.
 
 ## El requisito previo: `AddValueIfFail`
 
-`ExecSelfIfFailWithValue` **no adivina** el valor: alguien tiene que haberlo guardado antes. La
+`TapIfFailWithValue` **no adivina** el valor: alguien tiene que haberlo guardado antes. La
 forma habitual es `AddValueIfFail`, de `MlResultErrorDetailsExtensions`:
 
 ```csharp
@@ -52,7 +52,7 @@ public MlResult<Registro> ImportarLinea(LineaCsv linea)
         .AddValueIfFail(linea)
 
         // Y ahora ya podemos usarla en el efecto secundario.
-        .ExecSelfIfFailWithValue<Registro, LineaCsv>((errores, l) =>
+        .TapIfFailWithValue<Registro, LineaCsv>((errores, l) =>
             _rechazos.Add(new Rechazo(l.Numero, l.Texto, errores.GetErrorsSummary())));
 ```
 
@@ -61,7 +61,7 @@ public MlResult<Registro> ImportarLinea(LineaCsv linea)
 | Paso | Método | Qué hace |
 | --- | --- | --- |
 | 1 | `AddValueIfFail(valor)` | Guarda `valor` en `Details["Value"]` si el resultado es fallido |
-| 2 | `ExecSelfIfFailWithValue<T, TValue>(action)` | Ejecuta la acción con ese valor recuperado y tipado |
+| 2 | `TapIfFailWithValue<T, TValue>(action)` | Ejecuta la acción con ese valor recuperado y tipado |
 | — | `GetMetadataValue<TValue>()` | Alternativa manual: devuelve `MlResult<TValue>` |
 
 Otras formas de que la clave `"Value"` acabe rellena:
@@ -76,17 +76,17 @@ Otras formas de que la clave `"Value"` acabe rellena:
 
 ```csharp
 // Síncrono
-public static MlResult<T> ExecSelfIfFailWithValue<T, TValue>(
+public static MlResult<T> TapIfFailWithValue<T, TValue>(
         this MlResult<T>                 source,
         Action<MlErrorDetails, TValue>  actionFailWithValue)
 
 // Con captura de excepciones
-public static MlResult<T> TryExecSelfIfFailWithValue<T, TValue>(
+public static MlResult<T> TryTapIfFailWithValue<T, TValue>(
         this MlResult<T>                 source,
         Action<MlErrorDetails, TValue>  actionFailWithValue,
         Func<Exception, string>          errorMessageBuilder)
 
-public static MlResult<T> TryExecSelfIfFailWithValue<T, TValue>(
+public static MlResult<T> TryTapIfFailWithValue<T, TValue>(
         this MlResult<T>                 source,
         Action<MlErrorDetails, TValue>  actionFailWithValue,
         string                           exceptionAditionalMessage = null!)
@@ -102,10 +102,10 @@ argumento:
 
 ```csharp
 // ✅ Explícito
-.ExecSelfIfFailWithValue<Registro, LineaCsv>((errores, linea) => ...)
+.TapIfFailWithValue<Registro, LineaCsv>((errores, linea) => ...)
 
 // ⚠️ Con lambda tipada también compila, pero es menos legible
-.ExecSelfIfFailWithValue((MlErrorDetails errores, LineaCsv linea) => ...)
+.TapIfFailWithValue((MlErrorDetails errores, LineaCsv linea) => ...)
 ```
 
 **Comportamiento**:
@@ -125,18 +125,18 @@ Las cuatro combinaciones de fuente y delegado:
 
 | Fuente | Delegado | Método |
 | --- | --- | --- |
-| `MlResult<T>` | `Action<MlErrorDetails, TValue>` | `ExecSelfIfFailWithValue` |
-| `MlResult<T>` | `Func<MlErrorDetails, TValue, Task>` | `ExecSelfIfFailWithValueAsync` |
-| `Task<MlResult<T>>` | `Action<MlErrorDetails, TValue>` | `ExecSelfIfFailWithValueAsync` |
-| `Task<MlResult<T>>` | `Func<MlErrorDetails, TValue, Task>` | `ExecSelfIfFailWithValueAsync` |
+| `MlResult<T>` | `Action<MlErrorDetails, TValue>` | `TapIfFailWithValue` |
+| `MlResult<T>` | `Func<MlErrorDetails, TValue, Task>` | `TapIfFailWithValueAsync` |
+| `Task<MlResult<T>>` | `Action<MlErrorDetails, TValue>` | `TapIfFailWithValueAsync` |
+| `Task<MlResult<T>>` | `Func<MlErrorDetails, TValue, Task>` | `TapIfFailWithValueAsync` |
 
-Y sus equivalentes seguros `TryExecSelfIfFailWithValueAsync` (8 sobrecargas: 4 combinaciones × 2
+Y sus equivalentes seguros `TryTapIfFailWithValueAsync` (8 sobrecargas: 4 combinaciones × 2
 formas de mensaje de error).
 
 ```csharp
 await ProcesarPagoAsync(peticion)
     .AddValueIfFailAsync(peticion)
-    .ExecSelfIfFailWithValueAsync<Recibo, PeticionPago>(async (errores, p) =>
+    .TapIfFailWithValueAsync<Recibo, PeticionPago>(async (errores, p) =>
         await _colaReintentos.EncolarAsync(p, errores.GetErrorsSummary()));
 ```
 
@@ -158,8 +158,8 @@ public class ImportadorCsv
         foreach (var linea in lineas)
         {
             ProcesarLinea(linea)
-                .ExecSelfIfValid(r => correctos.Add(r))
-                .ExecSelfIfFailWithValue<Registro, LineaCsv>((errores, l) =>
+                .TapIfValid(r => correctos.Add(r))
+                .TapIfFailWithValue<Registro, LineaCsv>((errores, l) =>
                     _rechazos.Add(new LineaRechazada(
                         Numero  : l.Numero,
                         Original: l.Texto,
@@ -197,7 +197,7 @@ public Task<MlResult<Recibo>> CobrarAsync(PeticionCobro peticion)
         // Guardamos la petición completa para poder reintentarla tal cual.
         .AddValueIfFailAsync(peticion)
 
-        .ExecSelfIfFailWithValueAsync<Recibo, PeticionCobro>(async (errores, p) =>
+        .TapIfFailWithValueAsync<Recibo, PeticionCobro>(async (errores, p) =>
         {
             // Solo reintentamos los fallos técnicos, no los rechazos del banco.
             var esTecnico = errores.GetException()
@@ -223,7 +223,7 @@ public Task<MlResult<Usuario>> AutenticarAsync(Credenciales credenciales)
         .AddValueIfFailAsync(new IntentoAcceso(credenciales.Email, credenciales.Ip))
 
         // Escribir en la BD de seguridad puede fallar y queremos enterarnos.
-        .TryExecSelfIfFailWithValueAsync<Usuario, IntentoAcceso>(
+        .TryTapIfFailWithValueAsync<Usuario, IntentoAcceso>(
             async (errores, intento) =>
             {
                 await _seguridad.RegistrarIntentoFallidoAsync(intento.Email, intento.Ip);
@@ -242,7 +242,7 @@ public record IntentoAcceso(string Email, string Ip);
 Si solo necesitas el valor en un punto concreto, puedes leerlo directamente:
 
 ```csharp
-resultado.ExecSelfIfFail(errores =>
+resultado.TapIfFail(errores =>
 {
     var descripcion = errores.GetMetadataValue<LineaCsv>()
         .Match(valid: l  => $"línea {l.Numero}: «{l.Texto}»",
@@ -255,24 +255,24 @@ resultado.ExecSelfIfFail(errores =>
 
 | Enfoque | Cuándo usarlo |
 | --- | --- |
-| `ExecSelfIfFailWithValue<T, TValue>` | El efecto **solo tiene sentido** si hay valor adjunto |
-| `ExecSelfIfFail` + `GetMetadataValue<T>()` | El efecto se ejecuta siempre y el valor es **opcional** |
+| `TapIfFailWithValue<T, TValue>` | El efecto **solo tiene sentido** si hay valor adjunto |
+| `TapIfFail` + `GetMetadataValue<T>()` | El efecto se ejecuta siempre y el valor es **opcional** |
 
 ---
 
 ## Mejores Prácticas
 
-### 1. `AddValueIfFail` antes, `ExecSelfIfFailWithValue` después
+### 1. `AddValueIfFail` antes, `TapIfFailWithValue` después
 
 Sin el primero, el segundo nunca se ejecuta y el silencio es total (no hay error, simplemente no
 pasa nada). Es el fallo más habitual con esta familia.
 
 ```csharp
 // ❌ La acción nunca se ejecuta: nadie guardó el valor.
-Procesar(linea).ExecSelfIfFailWithValue<Registro, LineaCsv>((e, l) => ...);
+Procesar(linea).TapIfFailWithValue<Registro, LineaCsv>((e, l) => ...);
 
 // ✅
-Procesar(linea).AddValueIfFail(linea).ExecSelfIfFailWithValue<Registro, LineaCsv>((e, l) => ...);
+Procesar(linea).AddValueIfFail(linea).TapIfFailWithValue<Registro, LineaCsv>((e, l) => ...);
 ```
 
 ### 2. Adjunta el dato mínimo necesario
@@ -287,7 +287,7 @@ ejecuta. Mantén el mismo tipo en `AddValueIfFail` y en `TValue`.
 
 ### 4. Sigue sin recuperar el resultado
 
-Como el resto de `ExecSelf*`, esto **observa**. Si quieres reconstruir un valor a partir del dato
+Como el resto de `Tap*`, esto **observa**. Si quieres reconstruir un valor a partir del dato
 adjunto, usa `MapIfFailWithValue` o `BindIfFailWithValue`.
 
 ---
@@ -296,10 +296,10 @@ adjunto, usa `MapIfFailWithValue` o `BindIfFailWithValue`.
 
 | Método | Se ejecuta si… | El delegado recibe | ¿Cambia el resultado? |
 | --- | --- | --- | :---: |
-| `ExecSelfIfFail` | Es fallido | `MlErrorDetails` | No |
-| **`ExecSelfIfFailWithValue`** | **Fallido y hay `Details["Value"]` de tipo `TValue`** | **`MlErrorDetails`, `TValue`** | **No** |
-| `ExecSelfIfFailWithException` | Fallido y hay `Details["Ex"]` | `MlErrorDetails`, `Exception` | No |
-| `ExecSelfIfFailWithoutException` | Fallido y **sin** excepción | `MlErrorDetails` | No |
+| `TapIfFail` | Es fallido | `MlErrorDetails` | No |
+| **`TapIfFailWithValue`** | **Fallido y hay `Details["Value"]` de tipo `TValue`** | **`MlErrorDetails`, `TValue`** | **No** |
+| `TapIfFailWithException` | Fallido y hay `Details["Ex"]` | `MlErrorDetails`, `Exception` | No |
+| `TapIfFailWithoutException` | Fallido y **sin** excepción | `MlErrorDetails` | No |
 | `MapIfFailWithValue` | Fallido y hay valor adjunto | `MlErrorDetails`, `TValue` | **Sí**: devuelve un valor |
 | `BindIfFailWithValue` | Fallido y hay valor adjunto | `MlErrorDetails`, `TValue` | **Sí**: devuelve otro `MlResult` |
 
@@ -307,7 +307,7 @@ adjunto, usa `MapIfFailWithValue` o `BindIfFailWithValue`.
 
 ## Resumen
 
-- `ExecSelfIfFailWithValue` ejecuta una acción solo si el resultado es fallido **y** hay un valor del
+- `TapIfFailWithValue` ejecuta una acción solo si el resultado es fallido **y** hay un valor del
   tipo esperado en `Details["Value"]`.
 - Ese valor lo pone normalmente `AddValueIfFail`, y sin él la acción se omite en silencio.
 - La clave convencional es `"Value"` (`Constants.ValueMetadataKey`).
@@ -318,12 +318,12 @@ adjunto, usa `MapIfFailWithValue` o `BindIfFailWithValue`.
 
 ## Ver también
 
-- [`1_ExecSelf.md`](1_ExecSelf.md) — visión general de la familia.
-- [`2_ExecSelfIfValid.md`](2_ExecSelfIfValid.md) — efectos en la rama válida.
-- [`3_ExecSelfIfFail.md`](3_ExecSelfIfFail.md) — efectos en la rama fallida.
-- [`5_ExecSelfIfFailWithException.md`](5_ExecSelfIfFailWithException.md) — el equivalente con la excepción.
-- [`6_ExecSelfIfFailWithoutException.md`](6_ExecSelfIfFailWithoutException.md) — solo fallos de negocio.
+- [`1_Tap.md`](1_Tap.md) — visión general de la familia.
+- [`2_TapIfValid.md`](2_TapIfValid.md) — efectos en la rama válida.
+- [`3_TapIfFail.md`](3_TapIfFail.md) — efectos en la rama fallida.
+- [`5_TapIfFailWithException.md`](5_TapIfFailWithException.md) — el equivalente con la excepción.
+- [`6_TapIfFailWithoutException.md`](6_TapIfFailWithoutException.md) — solo fallos de negocio.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `AddValueIfFail`, `GetMetadataValue<T>`, `GetDetail<T>`.
-- [`../Types/MlResultExecSelfExtensions.md`](../core-types/MlResultExecSelfExtensions.md) — referencia y recuento de sobrecargas.
+- [`../Types/MlResultTapExtensions.md`](../core-types/MlResultTapExtensions.md) — referencia y recuento de sobrecargas.
 - [`../Bind/7_BindIfFailWithValue.md`](../Bind/7_BindIfFailWithValue.md) y [`../Map/5_MapIfFailWithValue.md`](../Map/5_MapIfFailWithValue.md) — cuando sí quieres recuperar.
 - [`../Types/MlResultCollections.md`](../core-types/MlResultCollections.md) — `TraverseSplit` para separar correctos y fallidos.

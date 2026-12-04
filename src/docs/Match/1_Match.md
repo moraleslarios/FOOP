@@ -487,12 +487,12 @@ public class ResultadoNotificacion
 | --- | --- | --- |
 | Continuar la tubería con otra operación que puede fallar | `Bind` | `MlResult<TResult>` |
 | Continuar la tubería transformando el valor (no falla) | `Map` | `MlResult<TResult>` |
-| Observar sin cambiar nada (log, métrica) | `ExecSelf*` | El mismo `MlResult<T>` |
+| Observar sin cambiar nada (log, métrica) | `Tap*` | El mismo `MlResult<T>` |
 | Recuperarte de un fallo con un valor alternativo | `MapIfFail` / `BindIfFail` | `MlResult<T>` |
 | **Salir** del mundo `MlResult` con un valor concreto | `Match` | `TResult` crudo |
 
 Regla práctica: **`Match` va al final**. Si aparece en medio de una tubería, casi siempre lo que
-querías era `Bind`, `Map`, `MapIfFail` o `ExecSelf*`.
+querías era `Bind`, `Map`, `MapIfFail` o `Tap*`.
 
 ### 2. Manejo de excepciones
 
@@ -538,7 +538,7 @@ tipo común (`IActionResult`, una interfaz propia, etc.).
 | `Bind` | `T` | `MlResult<TResult>` | Sí | No |
 | `Map` | `T` | `MlResult<TResult>` | Sí | No |
 | `MapIfFail` | `MlErrorDetails` | `MlResult<T>` | Sí | **Solo** si hay fallo |
-| `ExecSelf` | `T` o los errores | El mismo `MlResult<T>` | Sí | Según la variante |
+| `Tap` | `T` o los errores | El mismo `MlResult<T>` | Sí | Según la variante |
 | `Match(valid, fail)` | `T` **y** los errores | `TResult` **crudo** | **No** | Sí (rama `fail`) |
 | `TryMatch(valid, fail, …)` | `T` **y** los errores | `MlResult<TResult>` | Sí | Sí (rama `fail`) |
 | `Match(funcAll)` | Nada | `MlResult<TResult>` | Sí | Sí (ignora el estado) |
@@ -550,7 +550,7 @@ La misma necesidad, «obtener un pedido y devolver una respuesta HTTP», resuelt
 - Con `Bind`: encadenas otra operación que **también puede fallar** y sigues dentro de `MlResult`.
 - Con `Map`: transformas el pedido en un DTO y sigues dentro de `MlResult`.
 - Con `MapIfFail`: sustituyes el fallo por un pedido «vacío» y sigues dentro de `MlResult`.
-- Con `ExecSelfIfFail`: registras el error en el log y el resultado **no cambia**.
+- Con `TapIfFail`: registras el error en el log y el resultado **no cambia**.
 - Con `Match`: decides `Ok(...)` o `BadRequest(...)` y **sales** con un `IActionResult`.
 
 ---
@@ -576,4 +576,4 @@ La misma necesidad, «obtener un pedido y devolver una respuesta HTTP», resuelt
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException`, `GetMetadataValue<T>`, `GetDetail<T>`.
 - [`../Bind/3_Bind.md`](../Bind/3_Bind.md) — encadenar operaciones que pueden fallar.
 - [`../Map/1_Map.md`](../Map/1_Map.md) — transformar el valor sin salir de la tubería.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — efectos secundarios sin alterar el resultado.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — efectos secundarios sin alterar el resultado.

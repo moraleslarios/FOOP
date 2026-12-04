@@ -178,7 +178,7 @@ Es fácil confundir las herramientas que «actúan sobre el fallo». Esta tabla 
 | --- | --- | --- |
 | Intentar una alternativa que también puede fallar | **`BindIfFail`** | **Sí** |
 | Devolver un valor por defecto (no puede fallar) | [`MapIfFail`](../Map/4_MapIfFail.md) | Sí |
-| Solo registrar/notificar el fallo, sin cambiarlo | [`ExecSelfIfFail`](../ExecSelf/3_ExecSelfIfFail.md) | No |
+| Solo registrar/notificar el fallo, sin cambiarlo | [`TapIfFail`](../Tap/3_TapIfFail.md) | No |
 | Añadir contexto al mensaje de error | `AddMlErrorDetailIfFail` | No |
 | Salir de `MlResult` hacia un tipo cualquiera | [`Match`](../Match/1_Match.md) | — |
 | Recuperarse usando el **valor original** que falló | [`7_BindIfFailWithValue.md`](7_BindIfFailWithValue.md) | Sí |
@@ -302,7 +302,7 @@ en significado, no la esconds tras un *fallback*: hazla explícita en el flujo.
 ### 2. Registra por qué se activó el *fallback*
 
 Un *fallback* silencioso oculta averías: el sistema «funciona» mientras la caché lleva días caída.
-Aprovecha que recibes `MlErrorDetails` para dejar traza, o añade un `ExecSelfIfFail` antes.
+Aprovecha que recibes `MlErrorDetails` para dejar traza, o añade un `TapIfFail` antes.
 
 ### 3. Fusiona los errores si el *fallback* también falla
 
@@ -345,7 +345,7 @@ Tres *fallbacks* encadenados ya son un olor a diseño: probablemente necesitas u
   para conservar los dos.
 - Sobrecargas: `BindIfFail` (2), `BindIfFailAsync` (12), `TryBindIfFail` (4), `TryBindIfFailAsync` (24).
 - **Fallback que puede fallar → `BindIfFail`. Valor por defecto seguro → `MapIfFail`. Solo observar →
-  `ExecSelfIfFail`.**
+  `TapIfFail`.**
 
 ## Ver también
 
@@ -356,6 +356,6 @@ Tres *fallbacks* encadenados ya son un olor a diseño: probablemente necesitas u
 - [`9_BindIfFailWithoutException.md`](9_BindIfFailWithoutException.md) — recuperación solo ante fallos de negocio.
 - [`10_BindAlways.md`](10_BindAlways.md) — ejecutar algo con independencia del estado.
 - [`../Map/4_MapIfFail.md`](../Map/4_MapIfFail.md) — valor por defecto sin posibilidad de fallo.
-- [`../ExecSelf/3_ExecSelfIfFail.md`](../ExecSelf/3_ExecSelfIfFail.md) — observar el fallo sin alterarlo.
+- [`../Tap/3_TapIfFail.md`](../Tap/3_TapIfFail.md) — observar el fallo sin alterarlo.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException`, `MergeErrorsDetailsIfFail` y compañía.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — salir de `MlResult` hacia cualquier tipo.

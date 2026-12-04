@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -488,9 +488,9 @@ public class RepositoryWorkflowIntegrationTests(IVinosRepo                    _s
         PageRequest primeraPagina = new PageRequest(1, 2);
 
         var primerResultado = await _vinosPagedRepo.TryGetDataPaginationAsync(primeraPagina,
-                                                                                SortDirection.Ascending,
-                                                                                orderByField: v => v.Año,
-                                                                                filter: v => v.Patrocinador == tag);
+                                                                                filter: v => v.Patrocinador == tag,
+                                                                                orderBy: SortDirection.Ascending,
+                                                                                orderByField: v => v.Año);
 
         primerResultado.IsFailure.Should().BeFalse();
 
@@ -504,9 +504,9 @@ public class RepositoryWorkflowIntegrationTests(IVinosRepo                    _s
         PageRequest segundaPagina = new PageRequest(2, 2);
 
         var segundoResultado = await _vinosPagedReadRepo.TryGetDataPaginationAsync(segundaPagina,
-                                                                                     SortDirection.Ascending,
-                                                                                     orderByField: v => v.Año,
-                                                                                     filter: v => v.Patrocinador == tag);
+                                                                                     filter: v => v.Patrocinador == tag,
+                                                                                     orderBy: SortDirection.Ascending,
+                                                                                     orderByField: v => v.Año);
 
         segundoResultado.IsFailure.Should().BeFalse();
 

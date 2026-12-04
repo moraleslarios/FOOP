@@ -25,7 +25,7 @@
 
 `MoralesLarios.OOFP.Core` es el **corazón** del ecosistema: los 29 proyectos restantes de la solución
 dependen, directa o indirectamente, de `MlResult<T>`, `MlError`, `MlErrorDetails` y de las familias de
-combinadores (`Bind`, `Map`, `Match`, `ExecSelf`, `Several`, `ChangeReturnResult`, `Collections`,
+combinadores (`Bind`, `Map`, `Match`, `Tap`, `Several`, `ChangeReturnResult`, `Collections`,
 `Conversions`) y de las guardias `EnsureFp`.
 
 Esto implica que **cualquier mejora en el núcleo se multiplica por 29**, y también que cualquier ruptura
@@ -59,13 +59,17 @@ Los dos ficheros más grandes concentran **más de la mitad del núcleo**:
 | `Types/MlResultBindExtensions.cs` | 12.217 | 33,9 % |
 | `Types/MlResultMapExtensions.cs` | 7.917 | 22,0 % |
 | **Subtotal 2 ficheros** | **20.134** | **55,9 %** |
-| `Types/MlResultExecSelfExtensions.cs` | 2.117 | 5,9 % |
+| `Types/MlResultTapExtensions.cs` | 2.117 | 5,9 % |
 | `Types/MlResultSeveralExtensions.cs` | 1.498 | 4,2 % |
 | `Types/MlResultSeveralExtensions.Obsolete.cs` | 1.471 | 4,1 % |
 | `Types/MlResultConversions.cs` | 1.290 | 3,6 % |
 | `Types/MlResultCollections.cs` | 1.174 | 3,3 % |
 | `Types/MlResultChangeReturnResult.cs` | 1.018 | 2,8 % |
 | Resto (32 ficheros) | 7.352 | 20,4 % |
+
+> Esta fotografía cuantitativa es la línea base anterior al renombrado. La familia ahora vive en
+> `Types/MlResultTapExtensions.cs`; se añadieron 121 puentes en
+> `Types/MlResultExecSelfExtensions.Obsolete.cs` (249 líneas), que desaparecerán en 3.0.0.
 
 ### 2.2 Superficie pública
 

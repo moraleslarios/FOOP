@@ -288,7 +288,7 @@ public async Task<IActionResult> Crear([FromBody] PedidoDto dto)
 
 4. **Aprovecha que `func` puede devolver un fallo.** No estás obligado a recuperar: es el punto perfecto para traducir mensajes internos a mensajes de usuario sin tocar los errores técnicos.
 
-5. **No lo uses para logging.** Si solo quieres observar, usa [`ExecSelfIfFailWithoutException`](../ExecSelf/6_ExecSelfIfFailWithoutException.md): deja claro que no alteras el flujo.
+5. **No lo uses para logging.** Si solo quieres observar, usa [`TapIfFailWithoutException`](../Tap/6_TapIfFailWithoutException.md): deja claro que no alteras el flujo.
 
 6. **Usa `Try*` si la recuperación toca infraestructura.** Y recuerda el efecto colateral útil: si captura una excepción, el fallo pasa a ser técnico y ningún `BindIfFailWithoutException` posterior lo reintentará.
 
@@ -314,7 +314,7 @@ public async Task<IActionResult> Crear([FromBody] PedidoDto dto)
 - [`6_BindIfFail.md`](6_BindIfFail.md) — recuperación sin distinguir la causa del fallo.
 - [`7_BindIfFailWithValue.md`](7_BindIfFailWithValue.md) — recuperación usando el valor que provocó el fallo.
 - [`3_Bind.md`](3_Bind.md) — encadenamiento básico y `TryBind`, origen habitual de `Details["Ex"]`.
-- [`../ExecSelf/6_ExecSelfIfFailWithoutException.md`](../ExecSelf/6_ExecSelfIfFailWithoutException.md) — el mismo filtro para efectos laterales.
+- [`../Tap/6_TapIfFailWithoutException.md`](../Tap/6_TapIfFailWithoutException.md) — el mismo filtro para efectos laterales.
 - [`../Map/7_MapIfFailWithoutException.md`](../Map/7_MapIfFailWithoutException.md) — cuando la recuperación no puede fallar.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException`, `MergeErrorsDetailsIfFail`, `AddValueIfFail`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — claves convencionales `Ex`, `Ex2`, `Value` y factorías de `MlErrorDetails`.

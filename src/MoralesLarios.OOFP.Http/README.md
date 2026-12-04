@@ -93,7 +93,7 @@ entrada/salida y todos con la descripción completa del error del servidor (cód
 indentado) dentro de `MlErrorDetails`.
 
 > 💡 **La idea clave:** el error de red o de negocio deja de ser una excepción o un `null` y pasa a ser
-> **un valor de primera clase** que puedes encadenar con `Bind`, `Map`, `TryMap` o `ExecSelf` igual que el
+> **un valor de primera clase** que puedes encadenar con `Bind`, `Map`, `TryMap` o `Tap` igual que el
 > resultado feliz. El `if (response.IsSuccessStatusCode)` desaparece del código de aplicación.
 
 ---
@@ -117,7 +117,7 @@ indentado) dentro de `MlErrorDetails`.
 | Dependencia | Para qué se usa aquí |
 |---|---|
 | `Microsoft.Extensions.Http` | `IHttpClientFactory`, `AddHttpClient(name, configure)` y el pool de `HttpMessageHandler`. |
-| `MoralesLarios.OOFP` (núcleo) | `MlResult<T>`, `Bind/Map/TryMap/ExecSelf`, `EnsureFp`, `EmptyValue`. |
+| `MoralesLarios.OOFP` (núcleo) | `MlResult<T>`, `Bind/Map/TryMap/Tap`, `EnsureFp`, `EmptyValue`. |
 | `MoralesLarios.OOFP.Logging` | `LogMlResultInformationAsync`, `MyMethodFinalLogAsync` (logging ferroviario). |
 | `MoralesLarios.OOFP.Shared` | `PagedResult<T>` (resultado paginado). |
 | `MoralesLarios.OOFP.ValueObjects` | `ServiceKey` (nombre del cliente), `MemberName`, `NotEmptyString`, `IntNonNegative`. |
@@ -186,7 +186,7 @@ Y esta es la tubería real que ejecuta **cada** llamada del nivel 1 (extraída d
 ```csharp
 await MlResult.EmptyAsync()
         .TryMapAsync         ( _       => _httpClientFactory.CreateClient(clientName))
-        .ExecSelfIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo post a la url …"))
+        .TapIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo post a la url …"))
         .TryMapAsync         (client   => client.SendAsync(requestMessage, ct))
         .BindAsync           (async response => response.IsSuccessStatusCode
                                             ? response.ToMlResultValid()
@@ -604,7 +604,7 @@ MlResult<HttpRequestMessage> TrySetHeaders   (this HttpRequestMessage request, D
 
 | Extensión | Cabecera / efecto | Detalle de implementación |
 |---|---|---|
-| `AddHeader` (client) | `DefaultRequestHeaders.Add(key, value)` | `EnsureFp.NotNull(client)` → `TryExecSelfIfValid` → `Map(_ => client)`. |
+| `AddHeader` (client) | `DefaultRequestHeaders.Add(key, value)` | `EnsureFp.NotNull(client)` → `TryTapIfValid` → `Map(_ => client)`. |
 | `AddIntHeader` | Igual, con `value.ToString()` | Base de las dos siguientes. |
 | `AddPageNumberHeader` | **`X-Page-Number`** | Constante literal, no expuesta como `const`. |
 | `AddPageSizeHeader` | **`X-Page-Size`** | Idem. |
@@ -612,7 +612,7 @@ MlResult<HttpRequestMessage> TrySetHeaders   (this HttpRequestMessage request, D
 | `AddHeader` (request) | `request.Headers.Add(…)` | Valida `request` **y** `headerValue`. |
 | `TrySetHeaders` (request) | recorre el diccionario | Es el que usa el `HttpApiInvoker` en cada verbo, siempre con `headers ?? []`. |
 
-> ⚠️ `HttpHeaders.Add` **lanza** si la cabecera ya existe; `TryExecSelfIfValid` la captura y la convierte
+> ⚠️ `HttpHeaders.Add` **lanza** si la cabecera ya existe; `TryTapIfValid` la captura y la convierte
 > en `MlResult` fallido, así que llamar dos veces a `AddPaginationHeaders` sobre el mismo `HttpClient`
 > devuelve un fallo en vez de sobrescribir. Usa un `HttpClient` recién creado por llamada (que es lo que
 > hace el manager) o `TryAddWithoutValidation` en tu propio código.
@@ -723,7 +723,7 @@ Estas son observaciones verificadas leyendo la implementación. Consúltalas ant
    `async`: bloqueo de hilo. Se ha eliminado; ahora solo existe `ReadErrorDescriptionAsync()` y el
    `HttpApiInvoker` la consume con `await`.
 9. **Ni `HttpResponseMessage` ni `HttpRequestMessage` se liberan.** En `InternalHttpActionAsync` hay una
-   línea `//.ExecSelfIfValidAsync(response => response.Dispose())` comentada. En .NET moderno el
+   línea `//.TapIfValidAsync(response => response.Dispose())` comentada. En .NET moderno el
    `HttpClient` cierra el socket, pero el patrón correcto sería `using`.
 10. **Serialización asimétrica:** al enviar se usa `JsonSerializer.Serialize(itemBody)` con las opciones
     **por defecto** (nombres en `PascalCase`), y al recibir `ReadFromJsonAsync<T>()` con las opciones
@@ -826,7 +826,7 @@ public Task<MlResult<FacturaDto>> CrearFacturaCompletaAsync(int clienteId, Linea
             .BindAsync(cliente  => _facturasClient.PostAsync(new FacturaDto(0, cliente.Id, lineas)))
             .BindAsync(factura  => _lineasClient.PostAsync(new LineasLoteDto(factura.Id, lineas))
                                                 .MapAsync(_ => factura))
-            .ExecSelfIfValidAsync(factura => _logger.LogMlResultInformationAsync(
+            .TapIfValidAsync(factura => _logger.LogMlResultInformationAsync(
                                                  $"Factura {factura.Id} creada correctamente"));
 ```
 
@@ -983,7 +983,7 @@ public async Task<IActionResult> TambienMalAsync(int id)
 // ✅ BIEN: el MlResult viaja intacto hasta la frontera y allí se traduce una sola vez
 public Task<MlResult<PruebasDto>> BienAsync(int id)
     => _client.GetByIdAsync($"{id}")
-              .ExecSelfIfFailAsync(error => _logger.LogMlResultFailAsync(error));
+              .TapIfFailAsync(error => _logger.LogMlResultFailAsync(error));
 
 // ✅ BIEN: en el controlador, la traducción a HTTP la hace AspNetCore.Results
 [HttpGet("{id}")]
@@ -1034,7 +1034,7 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 | Encadenar otra operación que devuelve `MlResult` | `Bind` / `BindAsync` | [`Bind`](../docs/Bind/3_Bind.md) |
 | Transformar con código que puede lanzar | `TryMap` / `TryMapAsync` | [`Map`](../docs/Map/1_Map.md) |
 | Salir a un tipo concreto (`string`, `IActionResult`…) | `Match` / `MatchAsync` | [`Match`](../docs/Match/1_Match.md) |
-| Efecto lateral (log, métrica) sin romper la cadena | `ExecSelfIfValid` / `ExecSelfIfFail` | [`ExecSelf`](../docs/ExecSelf/2_ExecSelfIfValid.md) |
+| Efecto lateral (log, métrica) sin romper la cadena | `TapIfValid` / `TapIfFail` | [`Tap`](../docs/Tap/2_TapIfValid.md) |
 | Validar antes de llamar | `EnsureFp.NotNull`, `EnsureFp.That` | [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) |
 | Recorrer una colección haciendo N llamadas | `Traverse*` / `MergeErrorsIfExists` | [`Bucles`](../docs/loops/Collections.md) |
 
@@ -1087,7 +1087,7 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 14. **Alinea la serialización con el servidor.** No puedes inyectar `JsonSerializerOptions`: si tu API exige
     `camelCase` estricto, decora los DTO con `[JsonPropertyName]`.
 
-15. **Logea el fallo una sola vez, en la frontera**, con `ExecSelfIfFailAsync`. El manager ya deja traza de
+15. **Logea el fallo una sola vez, en la frontera**, con `TapIfFailAsync`. El manager ya deja traza de
     entrada y salida de cada llamada; repetirlo en cada capa multiplica el ruido.
 
 16. **Si necesitas distinguir el código HTTP, envuelve la llamada.** El status solo llega dentro del texto
@@ -1155,7 +1155,7 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 - [`Bind`](../docs/Bind/3_Bind.md) — encadenar llamadas HTTP dependientes.
 - [`Map`](../docs/Map/1_Map.md) — transformar el DTO recibido.
 - [`Match`](../docs/Match/1_Match.md) — cerrar la tubería en la frontera.
-- [`ExecSelfIfValid`](../docs/ExecSelf/2_ExecSelfIfValid.md) — logs y métricas sin
+- [`TapIfValid`](../docs/Tap/2_TapIfValid.md) — logs y métricas sin
   romper la cadena.
 - [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) — validaciones previas a la llamada.
 - [Bucles y colecciones](../docs/loops/Collections.md) — N peticiones y fusión de errores.

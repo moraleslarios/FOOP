@@ -396,7 +396,7 @@ Además de los renombrados, la 2.0.0 **corrige defectos de la 1.x**. Esas correc
 | 56 | Los **ámbitos de registro** (`ILogger.BeginScope`) siguen sin existir, y es **deliberado** (**2.3.0**) | el `README.md` decía solamente «no hay `scopes` ni `BeginScope`», sin decir si era un olvido o una decisión | el recuento de `BeginScope` en la librería es **`0`** y queda **documentado y justificado**: los ámbitos se han desgajado a la **épica 9 de la versión 2.4.0** porque plantean tres preguntas de diseño propias | ✅ **Ninguna** · no hay código nuevo; es **documentación de semántica no obvia** |
 | 57 | Los parámetros de plantilla se anotan con `[StringSyntax("MessageTemplate")]` (**2.3.0**) | el parámetro `messageTemplate` era un `string` cualquiera: el editor no lo coloreaba y los analizadores no lo reconocían como plantilla de registro | **241 parámetros anotados** en los nueve ficheros de plantilla, de modo que el editor y los analizadores del consumidor tratan la cadena como lo que es; `CA2254 = 0` medido en una sonda con analizadores estrictos | ✅ **Ninguna** · anotación declarativa; no cambia ninguna firma ni ningún comportamiento |
 | 58 | La sobrecarga `async` de `LogCompletedResult` recupera el sufijo `Async` (**2.3.0**) | `LogCompletedResult(this Task<MlResult<T>>, ILogger, string, string)`: era `async`, devolvía `Task<MlResult<T>>` y **no** terminaba en `Async`, el único incumplimiento del convenio que sobrevivió a la épica 4 de la 2.2.0 | `LogCompletedResultAsync`; el nombre sin sufijo queda como puente `[Obsolete(…, false)]` + `[EditorBrowsable(Never)]` y se **elimina** en 3.0.0 | **Compilación** (`CS0618` en 2.3.0 → `CS1061` en 3.0.0) |
-| 59 | El `README.md` de `MoralesLarios.OOFP.Logging` **ya no dice que no haya registro estructurado** (**2.3.0**) | el `README.md` afirmaba en **seis** sitios que «no hay logging estructurado», que las sobrecargas con plantilla «NO existen» y que, si hacían falta campos, había que bajarse a `ILogger` en un `ExecSelf`/`Match` | una **familia 8** nueva documenta el raíl de plantillas de extremo a extremo —marcadores, captura silenciosa del punto 30, `MlResultLogErrorFields` y recuentos— y las seis afirmaciones falsificadas quedan corregidas | ✅ **Ninguna** · documentación; pero **invalida una recomendación anterior**, así que conviene leerlo |
+| 59 | El `README.md` de `MoralesLarios.OOFP.Logging` **ya no dice que no haya registro estructurado** (**2.3.0**) | el `README.md` afirmaba en **seis** sitios que «no hay logging estructurado», que las sobrecargas con plantilla «NO existen» y que, si hacían falta campos, había que bajarse a `ILogger` en un `Tap`/`Match` | una **familia 8** nueva documenta el raíl de plantillas de extremo a extremo —marcadores, captura silenciosa del punto 30, `MlResultLogErrorFields` y recuentos— y las seis afirmaciones falsificadas quedan corregidas | ✅ **Ninguna** · documentación; pero **invalida una recomendación anterior**, así que conviene leerlo |
 | 60 | Familia `WithLogScope` de **ámbitos de registro** sobre `ILogger.BeginScope` (**2.4.0**) | el recuento de `BeginScope` en la librería era **`0`** (punto 56): para correlacionar las trazas de una misma ejecución había que abrir el ámbito a mano alrededor de la tubería, saliéndose del raíl | **16 firmas nuevas** en cuatro ficheros `partial`: `WithLogScope` y `WithLogScopeAsync`, que envuelven un **tramo recibido como función**, y `TryWithLogScope` y `TryWithLogScopeAsync`, que convierten en **fallo** la excepción que lance el tramo. El ámbito **no emite traza propia** y se cierra siempre en un `finally` | ✅ **Ninguna** · aditivo; deja sin efecto la afirmación del punto 56 de que los ámbitos no existían |
 | 61 | La planificación del repositorio se **centraliza en una sola versión `2.0.0`** y las carpetas `2.1`, `2.1.1`, `2.2.0`, `2.3.0` y `2.4.0` desaparecen (**2.0.0**) ✅ SIN RUPTURAS | `docs_next/Next_Versions/` tenía **cinco** carpetas de versión, y los puntos 38 a 60 de esta sección las citan como si cada una fuera un paquete publicado | una sola carpeta `docs_next/Next_Versions/2.0.0/` con `Pendientes/` (lo que queda por hacer) y `Realizados/Core/` + `Realizados/Logging/` (lo ya implementado). **Ninguna** de esas versiones llegó a publicarse: todo el código que describen los puntos 38 a 60 **está dentro de la 2.0.0**, y los 17 paquetes del repositorio declaran `2.0.0` | ✅ **Ninguna** · documental; no cambia ni una firma. Solo afecta a quien **enlazara** a esos documentos del repositorio |
 | 62 | `Scoped` pasa a ser el **único ciclo de vida** del registro de dependencias (**2.0.0**) | tres métodos para registrar los repositorios (`AddOofpRepositories` → `Scoped`, `AddOofpRepositoriesTransient`, `AddOofpRepositoriesSingleton`), seis para registrar los servicios CRUD (`Add{Transient\|Scoped\|Singleton}CrudServices[Duplex]FpWithoutRepositories`) y nueve puentes `[Obsolete]` que replicaban el eje del ciclo de vida | **un** método para los repositorios, `AddOofpRepositories<T, TContext>()`, que registra las ocho interfaces funcionales como `Scoped` —el mismo ciclo de vida que el `DbContext` del que vive al lado—, y **dos** para los servicios, `AddCrudServicesFpWithoutRepositories()` y `AddCrudServicesDuplexFpWithoutRepositories()`, también `Scoped` | **Compilación** (12 métodos públicos y 9 puentes `[Obsolete]` retirados). ✅ `AddOofpRepositories` **mantiene** el `Scoped` que ya tenía en la 1.x: quien lo llamara **no cambia de comportamiento**. ⚠️ **SILENCIOSA solo** para quien llamara a `AddOofpRepositoriesTransient`/`AddTransientOOFPRepos` o a las variantes `Singleton` |
@@ -430,6 +430,9 @@ Además de los renombrados, la 2.0.0 **corrige defectos de la 1.x**. Esas correc
 | 90 | El cuerpo HTTP remoto deja de incluirse por defecto (**2.0.0**) | `IncludeResponseBodyInErrors` empezaba en `true` y los errores podían incorporar el cuerpo remoto | empieza en `false`; el consumidor puede activar explícitamente el cuerpo | ⚠️ **Contrato · SILENCIOSA** (cambia el texto del error; mitiga filtración de datos) |
 | 91 | Los overloads y helper de cabeceras sobre `HttpClient` quedan obsoletos (**2.0.0**) | `AddHeader*`, `AddIntHeader*`, `Add*Page*` e `InternalAddPagInfoAsync` mutaban `DefaultRequestHeaders` | generan `CS0618`; usa overloads de `HttpRequestMessage` | **Compilación** (warning `[Obsolete]`, puede ser error con warnings-as-errors) |
 | 92 | Los identificadores REST se codifican como segmentos y las claves compuestas se separan antes de decodificar (**2.0.0**) | IDs interpolados sin escape; una coma de dato podía confundirse con el separador y `/` creaba más segmentos | clientes OOFP codifican el ID; el servidor divide las claves compuestas antes de decodificar cada parte | ⚠️ **Contrato · SILENCIOSA** (cambia las URLs emitidas y la interpretación de claves reservadas) |
+| 93 | `filter` pasa al segundo parámetro de `TryGetDataPagination[Async]` (**2.0.0**) | `paginationInfo, orderBy, orderByField, filter` | `paginationInfo, filter, orderBy, orderByField` en `IEfPaginator<TEntity>` y sus implementaciones | **Compilación y binaria** (cambian las llamadas posicionales y la firma pública) |
+| 94 | Familia completa de validaciones `EnsureFp` con variantes `Async` (**2.0.0**) | algunas validaciones públicas no tenían contraparte con sufijo `Async` | añade 172 sobrecargas `Async` que delegan en las validaciones síncronas y devuelven tareas ya completadas | ✅ **Ninguna** · aditivo; no cambia el comportamiento de las llamadas existentes |
+| 95 | La familia `ExecSelf` se renombra a `Tap` (**2.0.0**) | métodos `ExecSelf*` y `TryExecSelf*`; el contenedor se llamaba `MlResultExecSelfExtensions` | métodos `Tap*` y `TryTap*` en `MlResultTapExtensions`; los nombres antiguos quedan como puentes `[Obsolete]` hasta 3.0.0 | **Compilación** (`CS0618`, puede ser error con warnings-as-errors) |
 
 #### 17 — El cuerpo del error HTTP se trunca
 
@@ -708,7 +711,7 @@ IReadOnlyDictionary<string, object> vista = details.MetadataView;
 | --- | --- | --- | --- |
 | `MlResult<T>.TryGetValue(out T value)` | no existe | **nuevo** · `bool` + `out`, semántica BCL | — (aditivo) |
 | `MlResult<T>.TryGetErrors(out MlErrorDetails errorsDetails)` | no existe | **nuevo** · `bool` + `out`, semántica BCL | — (aditivo) |
-| Familias `Try*` (`TryBind`, `TryMap`, `TryMatch`, `TryExecSelf`, `TryConvert`, `EnsureFp.Try*`) | sin documentar | `<remarks>` por familia que contrasta su semántica con la de la BCL | — (solo documentación) |
+| Familias `Try*` (`TryBind`, `TryMap`, `TryMatch`, `TryTap`, `TryConvert`, `EnsureFp.Try*`) | sin documentar | `<remarks>` por familia que contrasta su semántica con la de la BCL | — (solo documentación) |
 | 248 sobrecargas `*Async` sin asincronía real | sin documentar | `<returns>` que declara que la tarea **ya está completada** | — (solo documentación) |
 
 **Los dos convenios, en una frase cada uno:**
@@ -1531,24 +1534,24 @@ quedan corregidas en la 2.3.0:
 | Particularidad 7 | «Se usa `logger.Log(logLevel, message)`, **no logging estructurado**» | el título se acota a «las familias de **mensaje compuesto**», y remite a la familia 8 |
 | `⚠️ Lo que NO incluye` | «**No hay logging estructurado** […] No hay sobrecargas con plantilla y `params object[] args`» | el límite se acota a las familias de mensaje compuesto, y el contraejemplo pasa a ser el de la **captura silenciosa** |
 | Ejemplo 7 | «❌ esperar logging estructurado […] ✅ interpolar (aceptando que se pierde el campo)» | ✅ es `…Template`; ❌ es interpolar la plantilla y ❌ es pasar dos `string` |
-| Mejor práctica 9 | «Si necesitas logging estructurado de verdad, llama a `ILogger` **directamente** en un `ExecSelf`/`Match`» | usa `…Template`: **ya no hace falta** salir del raíl |
+| Mejor práctica 9 | «Si necesitas logging estructurado de verdad, llama a `ILogger` **directamente** en un `ExecSelf`/`Match`» (ahora `Tap`; véase el punto 95) | usa `…Template`: **ya no hace falta** salir del raíl |
 | Resumen | «⚠️ Límites importantes: **no hay logging estructurado**…» | el límite se acota, y se añade un punto propio para la familia 8 y `MlResultLogErrorFields` |
 | Tabla de decisión rápida | no contemplaba el caso | dos filas nuevas: «emitir campos indexables» y «registrar un fallo con campos canónicos» |
 
-**Qué hacer:** si en tu proyecto bajaste a `ILogger` dentro de un `ExecSelf`/`Match` **solo** para poder
+**Qué hacer:** si en tu proyecto bajaste a `ILogger` dentro de un `Tap`/`Match` **solo** para poder
 publicar campos —que es exactamente lo que la mejor práctica 9 recomendaba—, ese apaño ya no es
 necesario: la llamada equivalente con `…Template` mantiene el raíl y devuelve el `MlResult<T>` intacto.
 
 ```csharp
 // antes — había que salir del raíl para publicar campos
-source.ExecSelf(_ => _logger.LogInformation("Pedido {Id} creado", pedidoId));
+source.Tap(_ => _logger.LogInformation("Pedido {Id} creado", pedidoId));
 
 // después — la familia 8 lo hace sin salir del raíl
 source.LogMlResultInformationTemplate(_logger, "Pedido {Id} creado", pedidoId);
 ```
 
 > 🧭 **Cómo saber si te afecta.** No afecta a la compilación ni al comportamiento: el apaño antiguo
-> **sigue funcionando**. Te afecta solo como oportunidad. La señal es tener un `ExecSelf` o un `Match`
+> **sigue funcionando**. Te afecta solo como oportunidad. La señal es tener un `Tap` o un `Match`
 > cuyo único contenido sea una llamada a `_logger.Log*`.
 
 **Nota de contrato.** La sección nueva deja escrito que los tres nombres de campo de
@@ -2438,6 +2441,46 @@ comas, acentos y componentes vacíos llegan como un único ID o como los compone
 
 **Compatibilidad:** ruptura silenciosa; el código compila, pero cambia el valor de la URL y el texto que recibe el controlador para identificadores con caracteres reservados. Los IDs con `/` dejan de producir segmentos de ruta adicionales.
 
+#### 93 — `filter` pasa al segundo parámetro de la paginación EFCore
+
+En `IEfPaginator<TEntity>`, `EfPagedRepository<TEntity, TContext>` y `EfPagedReadRepository<TEntity, TContext>`, los métodos `TryGetDataPagination[Async]` reciben ahora `filter` inmediatamente después de `paginationInfo`; `orderBy` y `orderByField` quedan detrás. En la variante asíncrona, `ct` sigue al final.
+
+```csharp
+// Antes
+TryGetDataPagination(paginationInfo, orderBy, orderByField, filter);
+TryGetDataPaginationAsync(paginationInfo, orderBy, orderByField, filter, ct);
+
+// Ahora
+TryGetDataPagination(paginationInfo, filter, orderBy, orderByField);
+TryGetDataPaginationAsync(paginationInfo, filter, orderBy, orderByField, ct);
+```
+
+**Qué hacer:** cambia las implementaciones propias de `IEfPaginator<TEntity>` y reordena los argumentos posicionales de todas las llamadas. Las llamadas que usan etiquetas de argumento (`filter:`, `orderBy:`, `orderByField:` y `ct:`) pueden conservarlas.
+
+**Cómo detectarlo:** busca `TryGetDataPagination(?:Async)?\s*\(`. Inspecciona las implementaciones de `IEfPaginator<TEntity>` y cada llamada; cuando haya argumentos posicionales, el segundo debe ser el filtro, seguido por dirección y selector. Compila también proyectos consumidores que implementen la interfaz.
+
+**Compatibilidad:** ruptura de compilación y binaria. Los argumentos posicionales en el orden anterior dejan de compilar; los ensamblados ya compilados solicitan la firma antigua y no encontrarán el método con la nueva firma.
+
+#### 94 — `EnsureFp` completa las variantes `Async` de sus validaciones
+
+La API añade 172 sobrecargas `Async` para las validaciones públicas de `EnsureFp` que carecían de ellas, incluidas las familias de tipos, cadenas, números, colecciones y agregación. Cada tarea se completa inmediatamente al delegar en su validación síncrona; no cambia el resultado ni introduce E/S asíncrona.
+
+**Qué hacer:** nada obligatorio. Si quieres encadenar una validación síncrona como tarea, puedes usar su variante `Async` y esperarla.
+
+**Cómo detectarlo:** busca `EnsureFp\.\w+\s*\(` y revisa solo los casos donde quieras adoptar explícitamente la variante `Async`; no se requiere migrar las llamadas existentes.
+
+**Compatibilidad:** aditiva y sin cambios de comportamiento para las llamadas existentes. Las nuevas sobrecargas tienen menor prioridad para conservar la resolución de las variantes `Async` que ya existían.
+
+#### 95 — `ExecSelf` se renombra a `Tap`
+
+La familia completa pasa a usar `Tap*` y `TryTap*`, con `MlResultTapExtensions` como contenedor canónico. Los métodos antiguos se conservan como puentes `[Obsolete(..., false)]` en `MlResultExecSelfExtensions`, con `[EditorBrowsable(Never)]`, y se eliminarán en 3.0.0. No cambia la semántica de las acciones ni el resultado devuelto.
+
+**Qué hacer:** renombra las llamadas de extensión `ExecSelf*` a `Tap*` y `TryExecSelf*` a `TryTap*`. Si el código invoca métodos de forma estática, actualiza el contenedor. Para código 1.x, el tipo `MlResultActionsExecSelf` no tiene puente y debe cambiarse a `MlResultTapExtensions`; el contenedor `MlResultExecSelfExtensions` se conserva como puente solo para código que ya usaba el nombre intermedio de 2.0.0.
+
+**Cómo detectarlo:** busca `\b(?:Try)?ExecSelf\w*\s*\(` y referencias a `MlResultActionsExecSelf` o `MlResultExecSelfExtensions`, incluidas cadenas de reflexión y `using static`. Renombra también las coincidencias que compilan mediante el puente: con `TreatWarningsAsErrors` el `CS0618` puede impedir el build.
+
+**Compatibilidad:** los métodos antiguos y el contenedor intermedio siguen disponibles con `[Obsolete]`, por lo que conservan las llamadas binarias ya compiladas contra ese contenedor. El compilador emite `CS0618`; migra antes de activar warnings-as-errors. El nombre del contenedor 1.x `MlResultActionsExecSelf` no se conserva.
+
 ## Fase 4 — Compilar y resolver iterativamente
 
 1. ```powershell
@@ -2608,13 +2651,13 @@ dotnet build --nologo /p:WarningLevel=4
    Y, para el punto 59 (el `README.md` de Logging ya no desaconseja el registro estructurado), busca
    los apaños que la mejor práctica 9 de la 2.2.0 recomendaba:
    ```
-   ExecSelf\w*\s*\([^;]*_?[Ll]ogger\.Log
+   Tap\w*\s*\([^;]*_?[Ll]ogger\.Log
    \.Match\w*\s*\([^;]*_?[Ll]ogger\.Log
    ```
    Cada coincidencia cuyo **único** contenido sea la llamada al registrador es un descenso manual a
    `ILogger` que la 2.3.0 ya no necesita: puede sustituirse por la llamada equivalente de la familia
    `LogMlResult*Template`, que mantiene el raíl. ⚠️ **No** toques las que además hagan otra cosa
-   (publicar un evento, actualizar una métrica, mutar estado): ahí el `ExecSelf` sigue siendo lo
+   (publicar un evento, actualizar una métrica, mutar estado): ahí el `Tap` sigue siendo lo
    correcto. Este barrido es **opcional**: no hay nada que rompa si no se aplica.
    Y, para el punto 60 (familia `WithLogScope` de ámbitos de registro), busca además — **solo para
    limpiar**, porque es aditivo:
@@ -2798,12 +2841,15 @@ dotnet build --nologo /p:WarningLevel=4
   Para el punto **88**, busca `Fail(?:Async)?(?:<[^>]+>)?\s*\(|new\s+MlErrors?Details\s*\(\s*\)|ToString\(\)`; actualiza las expectativas de `Errors` vacíos y cadenas vacías, y confirma que se preservan los metadatos.
   Para el punto **89**, busca `TryGetMetadata(?:<[^>]+>)?\s*\(`; cambia a la nueva sobrecarga solo donde sea necesario distinguir `NullKey`, `KeyNotFound`, `NullValue` o `TypeMismatch`. Las llamadas actuales de dos parámetros siguen funcionando.
   Para el punto **90**, busca `IncludeResponseBodyInErrors|ReadErrorDescriptionAsync|Detalle error`; actualiza expectativas de texto/cuerpo remoto y habilita explícitamente la bandera solo si el consumidor necesita incluir respuestas HTTP fallidas.
-  Para el punto **91**, busca `(?:AddHeader|AddIntHeader|AddPageNumberHeader|AddPageSizeHeader|AddPaginationHeaders)Async?\s*\(|InternalAddPagInfoAsync|DefaultRequestHeaders`; migra cada llamada de `HttpClient` a la extensión equivalente de `HttpRequestMessage` y el helper a `BuildPagedRequest`.
-  Para el punto **92**, busca `RestClientFp<|CompositeKeyRestClientFp<|id-str/|GetByIdAsync|PutByIdAsync|DeleteByIdAsync|ParseKeyValues|string\.Join`; revisa las URLs construidas manualmente, las implementaciones propias de los clientes y las expectativas literales de rutas. No pre-escapes los valores al usar los clientes OOFP incluidos; para claves compuestas confirma que el servidor parte primero y decodifica después.
-5. **Diff**:
-   ```powershell
-   git diff --stat
-   ```
+    Para el punto **91**, busca `(?:AddHeader|AddIntHeader|AddPageNumberHeader|AddPageSizeHeader|AddPaginationHeaders)Async?\s*\(|InternalAddPagInfoAsync|DefaultRequestHeaders`; migra cada llamada de `HttpClient` a la extensión equivalente de `HttpRequestMessage` y el helper a `BuildPagedRequest`.
+    Para el punto **92**, busca `RestClientFp<|CompositeKeyRestClientFp<|id-str/|GetByIdAsync|PutByIdAsync|DeleteByIdAsync|ParseKeyValues|string\.Join`; revisa las URLs construidas manualmente, las implementaciones propias de los clientes y las expectativas literales de rutas. No pre-escapes los valores al usar los clientes OOFP incluidos; para claves compuestas confirma que el servidor parte primero y decodifica después.
+    Para el punto **93**, busca `TryGetDataPagination(?:Async)?\s*\(`; reordena las implementaciones de `IEfPaginator<TEntity>` y las llamadas posicionales para colocar `filter` justo después de `paginationInfo`, antes de `orderBy` y `orderByField`. Las llamadas con argumentos nombrados pueden conservar sus etiquetas.
+    Para el punto **94**, busca `EnsureFp\.\w+\s*\(`; identifica validaciones síncronas solo si deseas aprovechar las nuevas variantes `Async`. No es necesario cambiar las llamadas actuales.
+    Para el punto **95**, busca `\b(?:Try)?ExecSelf\w*\s*\(`, `MlResultActionsExecSelf` y `MlResultExecSelfExtensions`; cambia los métodos a `Tap*`/`TryTap*`, actualiza el contenedor estático y revisa cadenas de reflexión y `using static`. No dejes los avisos `CS0618` si el consumidor trata los avisos como errores.
+  5. **Diff**:
+     ```powershell
+     git diff --stat
+     ```
    Revisa que no haya ficheros tocados sin motivo.
 
 ---
@@ -2822,6 +2868,9 @@ Para el punto **89**, indica si se adoptó el overload de tres parámetros de `T
 Para el punto **90**, indica si el consumidor dependía del cuerpo remoto dentro de los errores; confirma si actualizó las expectativas o habilitó `IncludeResponseBodyInErrors` explícitamente.
 Para el punto **91**, indica cuántas llamadas a los diez overloads o a `InternalAddPagInfoAsync` generaban `CS0618`, qué migró a `HttpRequestMessage`/`BuildPagedRequest` y confirma que no quedan mutaciones de `DefaultRequestHeaders` dependientes de esas extensiones.
 Para el punto **92**, indica si había IDs con `/`, `?`, `#`, espacios, `%`, `+`, comas, acentos o componentes vacíos; qué URLs o snapshots se actualizaron; y confirma que las claves compuestas se separan por la coma literal antes de decodificar cada componente. Distingue los clientes OOFP incluidos de cualquier implementación personalizada.
+Para el punto **93**, indica cuántas implementaciones de `IEfPaginator<TEntity>` y llamadas posicionales de `TryGetDataPagination[Async]` se actualizaron; confirma el orden `paginationInfo, filter, orderBy, orderByField` y, en async, `ct` al final. Indica si las llamadas con argumentos nombrados necesitaron cambios y confirma que compilan los proyectos consumidores propios.
+Para el punto **94**, indica si se adoptó alguna variante `Async`; es aditivo y no requiere cambios si no se aprovechó.
+Para el punto **95**, indica cuántas llamadas `ExecSelf*`/`TryExecSelf*` y cuántos usos estáticos del contenedor se migraron; confirma que no quedan avisos `CS0618`, que las referencias de reflexión se actualizaron y que el proyecto compila con el valor real de `TreatWarningsAsErrors`.
 
 Entrega al usuario, **en español**, un informe con:
 
@@ -2831,9 +2880,9 @@ Entrega al usuario, **en español**, un informe con:
 3. **Cambios de nomenclatura aplicados**: número total y los 10 más frecuentes.
 4. **Cambios semánticos revisados** (sección 3.2): qué se encontró y qué se hizo en cada caso.
 5. **Cambios de comportamiento revisados** (sección 3.3): tabla con los puntos 17, 27, 28, 29, 31, 32, 34, 35,
-    36, 37, —si migras a la 2.1.1— 38, 39, 40, 41, 42 y 43 y —si migras a la 2.2.0— 44, 45, 46, 47, 48 y 49, y los puntos 62, 63 y 64 del ciclo de vida, además de los puntos **73, 74, 75, 76, 77, 78, 79, 80, 81, 82 y 83** de EFCore/Http/ValueObjects, indicando, para cada uno, si **afecta** al proyecto, qué se
-   cambió y **qué debe validar el usuario** (en especial: URL emitidas, cabecera `Location`, `type` de
-   `ProblemDetails`, resultados paginados y el texto de los mensajes de error por defecto). Para el
+    36, 37, —si migras a la 2.1.1— 38, 39, 40, 41, 42 y 43 y —si migras a la 2.2.0— 44, 45, 46, 47, 48 y 49, y los puntos 62, 63 y 64 del ciclo de vida, además de los puntos **73, 74, 75, 76, 77, 78, 79, 80, 81, 82 y 83** de EFCore/Http/ValueObjects y los puntos **94** (aditivo) y **95** (`ExecSelf` → `Tap`) de Core, indicando, para cada uno, si **afecta** al proyecto, qué se
+    cambió y **qué debe validar el usuario** (en especial: URL emitidas, cabecera `Location`, `type` de
+    `ProblemDetails`, resultados paginados y el texto de los mensajes de error por defecto). Para el
    punto **40**, enumera **explícitamente** las cuatro verificaciones silenciosas del punto 4 de la
    Fase 5 y su resultado: mutadores con el retorno descartado, claves `Ex` leídas a mano, `catch`
    muertos alrededor de `Merge` e identidad por referencia de `MlErrorDetails`. Para el punto
@@ -2866,7 +2915,7 @@ Entrega al usuario, **en español**, un informe con:
    coincidencias se han **descartado** por operar sobre un `MlResult<T>` sincrónico, y confirma que
    no queda ningún `CS0618` de ese puente; deja escrito que es la **única ruptura de la 2.3.0** y que
    el puente desaparece en la 3.0.0. Para el punto **59**, haz constar que es **documental** y que no
-   hay nada que migrar, y, si se ha aprovechado el barrido opcional, cuántos `ExecSelf`/`Match` cuyo
+   hay nada que migrar, y, si se ha aprovechado el barrido opcional, cuántos `Tap`/`Match` cuyo
    único contenido era una llamada a `_logger.Log*` se han sustituido por la familia
    `LogMlResult*Template` y cuántos se han **descartado** por hacer algo más que registrar; deja
    escrito que los tres nombres de campo de `MlResultLogErrorFields` son **contrato** y que cualquier
@@ -2948,7 +2997,7 @@ posterior. Consulta la sección 3.3 para el detalle de cada punto.
 
 | Versión | Puntos de la 3.3 | Resumen de la ruptura |
 | --- | --- | --- |
-| 2.0.0 | 17, 27, 28, 29, 31, 32, 34, 35, 36, 37, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83 | Renombrado masivo de la API y correcciones de comportamiento. El punto **61** centraliza la planificación en `2.0.0`: las versiones 2.1.1, 2.2.0, 2.3.0 y 2.4.0 nunca se publicaron. Los puntos **62–66** unifican los ciclos de vida en `Scoped`; **67–70** completan el cambio de namespace y la simplificación de EFCore. El punto **71** añade `UnitOfWork` a `IEfRepository<T>`: afecta al compilador solo si el consumidor implementaba esas interfaces. El punto **72** retira el autocommit de las escrituras directas: esas llamadas ahora requieren `TryCommit[Async]` o `TryExecuteInTransaction[Async]` (**ruptura silenciosa**); `CrudServiceFp` conserva la persistencia automática. Los puntos **73–74** cambian la respuesta a claves `null` y el momento de ejecución/captura de `TryGetData`/`TryAll` síncronos; **75** añade la operación ordenada para obtener una sola fila; **76** estabiliza las páginas con clave EF y deja fallar las entidades keyless; **77** cambia a `TEntity` el nombre genérico observable por reflexión; **78** retira el parámetro `ILogger<>` de cuatro constructores públicos REST; **79** normaliza las etiquetas de argumentos nombrados de los puentes de longitud y corrige tres mensajes `[Obsolete]`; **80** corrige los rangos de DataAnnotations para paginación, de modo que validación refleja los valores que los records normalizan; **81** cierra el genérico en tres mensajes de log de `HttpApiInvoker`; **82** mejora los textos de fallo al instanciar validadores y al interpretar claves compuestas; **83** evita resultados fallidos con `FailureDetails = null` si se pasa `null` a los overloads read not-found.
+| 2.0.0 | 17, 27, 28, 29, 31, 32, 34, 35, 36, 37, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 93, 94 | Renombrado masivo de la API y correcciones de comportamiento. El punto **61** centraliza la planificación en `2.0.0`: las versiones 2.1.1, 2.2.0, 2.3.0 y 2.4.0 nunca se publicaron. Los puntos **62–66** unifican los ciclos de vida en `Scoped`; **67–70** completan el cambio de namespace y la simplificación de EFCore. El punto **71** añade `UnitOfWork` a `IEfRepository<T>`: afecta al compilador solo si el consumidor implementaba esas interfaces. El punto **72** retira el autocommit de las escrituras directas: esas llamadas ahora requieren `TryCommit[Async]` o `TryExecuteInTransaction[Async]` (**ruptura silenciosa**); `CrudServiceFp` conserva la persistencia automática. Los puntos **73–74** cambian la respuesta a claves `null` y el momento de ejecución/captura de `TryGetData`/`TryAll` síncronos; **75** añade la operación ordenada para obtener una sola fila; **76** estabiliza las páginas con clave EF y deja fallar las entidades keyless; **77** cambia a `TEntity` el nombre genérico observable por reflexión; **78** retira el parámetro `ILogger<>` de cuatro constructores públicos REST; **79** normaliza las etiquetas de argumentos nombrados de los puentes de longitud y corrige tres mensajes `[Obsolete]`; **80** corrige los rangos de DataAnnotations para paginación, de modo que validación refleja los valores que los records normalizan; **81** cierra el genérico en tres mensajes de log de `HttpApiInvoker`; **82** mejora los textos de fallo al instanciar validadores y al interpretar claves compuestas; **83** evita resultados fallidos con `FailureDetails = null` si se pasa `null` a los overloads read not-found; **93** reordena los parámetros públicos de paginación EFCore: las implementaciones de `IEfPaginator<TEntity>` y las llamadas posicionales deben mover `filter` al segundo argumento.
 | 2.0.0 (TFM) | 84 | Los paquetes requieren `net11.0`; actualiza todos los proyectos del consumidor, sus dependencias Microsoft y el SDK. |
 | 2.0.0 (Shared) | 85 | `Shared` deja de traer `ValueObjects` transitivamente; declara el paquete directamente si usas sus tipos. |
 | 2.0.0 (Core) | 86 | `MapAlways` transforma un delegado nulo de `NullReferenceException` a un `MlResult` fallido. |
@@ -2958,6 +3007,8 @@ posterior. Consulta la sección 3.3 para el detalle de cada punto.
 | 2.0.0 (Http) | 90 | `ReadErrorDescriptionAsync` deja de incluir el cuerpo remoto por defecto; activa `IncludeResponseBodyInErrors` si es necesario. |
 | 2.0.0 (Http) | 91 | Los overloads y `InternalAddPagInfoAsync` sobre `HttpClient` quedan `[Obsolete]`; migra a `HttpRequestMessage`/`BuildPagedRequest`. |
 | 2.0.0 (Http/Controllers) | 92 | Los clientes codifican IDs por segmento; las claves compuestas usan `MlCompositeKey.Separator`, se parten antes de decodificar cada componente y cambian las URLs con caracteres reservados. |
+| 2.0.0 (Core) | 94 | Adición de 172 variantes `Async` para validaciones `EnsureFp`; las tareas completadas delegan en las validaciones síncronas y no requieren migración. |
+| 2.0.0 (Core) | 95 | Renombra `ExecSelf*`/`TryExecSelf*` a `Tap*`/`TryTap*`; los nombres y el contenedor intermedio anteriores generan `CS0618` hasta 3.0.0. |
 | 2.1.1 | 38, 39, 40, 41, 42, 43 | Normalización de `Constants`, mensajes corregidos, `EnsureFpMessages` público, `ErrorMessage` retirado, **saneamiento del contenedor de metadatos de `MlErrorDetails`**, `TryGetValue` / `TryGetErrors` (aditivo) y **troceado de la clase `Extensions`**, además de la retirada de `MlResult._` en favor de `Discard` |
 | 2.3.0 | 53, 54, 55, 56, 57, 58, 59 | **242 firmas nuevas aditivas** y la **anotación `[StringSyntax]` de los 241 parámetros de plantilla** (punto 57, con `CA2254 = 0` medido en una sonda con analizadores estrictos): la familia `LogMlResult*Template`, que acepta una **plantilla de mensaje** y sus argumentos y los entrega a `ILogger.Log` **sin interpolar**, de modo que los marcadores viajan como **campos estructurados** en lugar de diluirse en la cadena (35 firmas), y su extensión a la **rama de fallo** en las cuatro familias `IfFail*` (172 firmas), con el tipo nuevo `MlResultLogErrorFields`, que **fija como contrato** los nombres de campo `ErrorMessage`, `ErrorCount` y `ExceptionType`. ✅ **Sin rupturas**: el sufijo `Template` deja el conjunto de nombres disjunto del anterior y no se ha modificado ninguna firma previa. Además, el **cruce del eje `EventId` con la plantilla** (35 firmas), que deja sin efecto la nota de la 2.2.0 según la cual los ejes no se combinaban: ahora `EventId` × plantilla **sí**, `ILogger<TCategory>` **no**. ⚠️ Y **una sola ruptura**, el punto 58: la sobrecarga `async` de `LogCompletedResult` que recibe una `Task<MlResult<T>>` recupera el sufijo `Async` que la épica 4 de la 2.2.0 le dejó a medias, con puente `[Obsolete]` hasta la 3.0.0 (`CS0618`). Y, para cerrar la versión, el punto 59: el `README.md` de `MoralesLarios.OOFP.Logging` **retira las seis afirmaciones** que decían que no había registro estructurado y documenta el raíl de plantillas de extremo a extremo; es documental, no hay nada que migrar, pero **invalida la mejor práctica 9 de la 2.2.0**, que mandaba bajarse a `ILogger` en un `ExecSelf`/`Match` para publicar campos |
 | 2.2.0 | 44, 45, 46, 47, 48, 49, 50, 51, 52 | Corrección de la **llamada cruzada** de `LogMlResultIfFailWithExceptionAsync` sobre `Task<MlResult<T>>` (esa sobrecarga **no registraba nada**), **normalización de la nomenclatura pública** de `MoralesLarios.OOFP.Logging` (`validBuilMessage` → `validBuildMessage`, `faildMessage` → `failBuildMessage`, `MyMethodFinalLog[Async]` → `LogActionResult[Async]`, clase `Extensions` → `MlResultLogActionExtensions`) y **unificación en inglés** del idioma de los mensajes que emite la librería. Además, **evaluación perezosa** del constructor de mensaje (`IsEnabled` antes de construir) y **56 firmas nuevas aditivas**: 35 con `EventId` y 21 con `ILogger<TCategory>`. ⚠️ **Tres rupturas silenciosas (44, 49 y 50)** |

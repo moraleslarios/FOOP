@@ -19,7 +19,6 @@ internal static class SummaryBuilder
         ["Map"]         = "Transforma el valor",
         ["MapAll"]      = "Transforma todos los valores",
         ["Match"]       = "Reduce el resultado a un unico valor aplicando una rama para el caso valido y otra para el fallido",
-        ["ExecSelf"]    = "Ejecuta una accion como efecto lateral y devuelve el resultado de origen sin modificarlo",
         ["Exec"]        = "Ejecuta la operacion indicada",
         ["Ensure"]      = "Comprueba que se cumple la condicion indicada",
         ["Validate"]    = "Valida el valor",
@@ -31,6 +30,8 @@ internal static class SummaryBuilder
         ["SelectMany"]  = "Proyecta y aplana el valor",
         ["Then"]        = "Continua la cadena con la operacion indicada",
         ["Tap"]         = "Ejecuta una accion como efecto lateral y devuelve el resultado de origen sin modificarlo",
+        // Mantiene los summaries de los puentes obsoletos.
+        ["ExecSelf"]    = "Ejecuta una accion como efecto lateral y devuelve el resultado de origen sin modificarlo",
         ["Do"]          = "Ejecuta la accion indicada",
         ["Log"]         = "Registra una traza del resultado",
         ["LogAll"]      = "Registra una traza de todos los resultados",

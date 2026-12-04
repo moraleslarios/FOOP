@@ -30,7 +30,7 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 | `MlResultActions` | `MlResultExtensions` | NO |
 | `MlResultActionsBind` | `MlResultBindExtensions` | NO |
 | `MlResultActionsErrorsDetails` | `MlResultErrorDetailsExtensions` | NO |
-| `MlResultActionsExecSelf` | `MlResultExecSelfExtensions` | NO |
+| `MlResultActionsExecSelf` | `MlResultTapExtensions` | NO |
 | `MlResultActionsMap` | `MlResultMapExtensions` | NO |
 | `MlResultActionsMatch` | `MlResultMatchExtensions` | NO |
 | `MlResultActionsSeveral` | `MlResultSeveralExtensions` | NO |
@@ -38,6 +38,20 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 | `MlResultTransformations` | `MlResultConversions` | NO |
 | `ProyectSplitFailInfo` | `TraverseSplitFailure` | NO |
 | `ProyectSplitValidInfo` | `TraverseSplitSuccess` | NO |
+
+### 1.1.a Renombrado de la familia `ExecSelf` a `Tap`
+
+| Antes | Después | 🔗 |
+| --- | --- | --- |
+| `ExecSelf*` | `Tap*` | sí |
+| `TryExecSelf*` | `TryTap*` | sí |
+| `MlResultExecSelfExtensions` (contenedor intermedio 2.0.0) | `MlResultTapExtensions` | sí |
+
+> El tipo del consumidor 1.x `MlResultActionsExecSelf` no tiene puente: actualiza también el
+> contenedor si se invocaban métodos estáticos. El contenedor intermedio `MlResultExecSelfExtensions`
+> y sus métodos se conservan con `[Obsolete]`/`[EditorBrowsable(Never)]` hasta 3.0.0; la compilación
+> emite `CS0618`. Para aplicar reemplazos de texto, cambia primero `TryExecSelf` por `TryTap` y
+> después `ExecSelf` por `Tap`; así se incluyen las variantes `Async`, `If*`, `Fail*` y `WithValue`.
 
 ### 1.2 Propiedades y constantes de `MlResult<T>` / `MlErrorDetails`
 

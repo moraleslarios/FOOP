@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -34,19 +34,26 @@ public interface IEfPaginator<TEntity> where TEntity : class
     /// Returns a filtered page. The primary key provides a default order and breaks selector ties.
     /// </summary>
     /// <param name="paginationInfo">The requested page number and size.</param>
+    /// <param name="filter">An optional predicate; all entities are included when omitted.</param>
     /// <param name="orderBy">The direction used for the selector and primary-key tie-breaker.</param>
     /// <param name="orderByField">An optional selector; the primary key is used when omitted.</param>
-    /// <param name="filter">An optional predicate; all entities are included when omitted.</param>
     /// <returns>The requested page and filtered total count, or a failed result.</returns>
-    MlResult<PagedResult<TEntity>>       TryGetDataPagination     (PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<TEntity, object>>? orderByField = null, Expression<Func<TEntity, bool>>? filter = null);
+    MlResult<PagedResult<TEntity>>       TryGetDataPagination     (PageRequest                       paginationInfo,
+                                                                   Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                   SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                   Expression<Func<TEntity, object>>? orderByField = null);
     /// <summary>
     /// Asynchronously returns a filtered page. The primary key provides a default order and breaks selector ties.
     /// </summary>
     /// <param name="paginationInfo">The requested page number and size.</param>
+    /// <param name="filter">An optional predicate; all entities are included when omitted.</param>
     /// <param name="orderBy">The direction used for the selector and primary-key tie-breaker.</param>
     /// <param name="orderByField">An optional selector; the primary key is used when omitted.</param>
-    /// <param name="filter">An optional predicate; all entities are included when omitted.</param>
     /// <param name="ct">A token that can cancel the queries.</param>
     /// <returns>A task containing the requested page and filtered total count, or a failed result.</returns>
-    Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<TEntity, object>>? orderByField = null, Expression<Func<TEntity, bool>>? filter = null, CancellationToken ct = default!);
+    Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest                       paginationInfo,
+                                                                   Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                   SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                   Expression<Func<TEntity, object>>? orderByField = null,
+                                                                   CancellationToken                  ct           = default!);
 }

@@ -1,4 +1,4 @@
-﻿# 06 · Rendimiento
+# 06 · Rendimiento
 
 > **Proyecto** · `MoralesLarios.OOFP.Core`
 > **Versión destino** · 2.1.1 (sólo el inventario documental) · 3.0.0 (los cambios de tipo y de firma)
@@ -66,7 +66,7 @@ El recuento se ha obtenido con un script determinista sobre los 40 ficheros `.cs
 | `Types/MlResultMapExtensions.cs` | 66 | `MapAlwaysAsync` (x2), `MapAsync` (x1), `MapEnsureAsync` (x3), `MapIfAsync` (x2), `MapIfFailAsync` (x2), `MapIfFailWithExceptionAsync` (x4), `MapIfFailWithExceptionErrorAsync` (x4), `MapIfFailWithoutExceptionAsync` (x4), `MapIfFailWithValueAsync` (x2), `TryMapAlwaysAsync` (x4), `TryMapAsync` (x2), `TryMapIfAsync` (x4), `TryMapIfFailAsync` (x4), `TryMapIfFailWithExceptionAsync` (x8), `TryMapIfFailWithExceptionErrorAsync` (x8), `TryMapIfFailWithoutExceptionAsync` (x8), `TryMapIfFailWithValueAsync` (x4) |
 | `Types/MlResultSeveralExtensions.cs` | 22 | `CombineAllAsync` (x14), `FailIfEmptyAsync` (x3), `FailIfFalseAsync` (x5) |
 | `Types/MlResultConversions.cs` | 19 | `FromMlResultObjectAsync` (x1), `SecureGetValueFromMlResultBoxedAsync` (x1), `ToMlResultFailAsync` (x14), `ToMlResultObjectAsync` (x2), `ToMlResultValidAsync` (x1) |
-| `Types/MlResultExecSelfExtensions.cs` | 17 | `ExecSelfAsync` (x2), `ExecSelfIfFailAsync` (x1), `ExecSelfIfFailWithExceptionAsync` (x1), `ExecSelfIfFailWithoutExceptionAsync` (x1), `ExecSelfIfFailWithValueAsync` (x1), `ExecSelfIfValidAsync` (x1), `TryExecSelfAsync` (x2), `TryExecSelfIfFailAsync` (x2), `TryExecSelfIfFailWithExceptionAsync` (x2), `TryExecSelfIfFailWithValueAsync` (x2), `TryExecSelfIfValidAsync` (x2) |
+| `Types/MlResultTapExtensions.cs` | 17 | `TapAsync` (x2), `TapIfFailAsync` (x1), `TapIfFailWithExceptionAsync` (x1), `TapIfFailWithoutExceptionAsync` (x1), `TapIfFailWithValueAsync` (x1), `TapIfValidAsync` (x1), `TryTapAsync` (x2), `TryTapIfFailAsync` (x2), `TryTapIfFailWithExceptionAsync` (x2), `TryTapIfFailWithValueAsync` (x2), `TryTapIfValidAsync` (x2) |
 | `Types/MlResult.cs` | 12 | `EmptyAsync` (x1), `FailAsync` (x10), `ValidAsync` (x1) |
 | `Types/MlResultExtensions.cs` | 8 | `AddMlErrorDetailIfFailAsync` (x1), `AddValueDetailIfFailAsync` (x1), `CompleteWithDataValueAsync` (x1), `CompleteWithDataValueIfValidAsync` (x1), `CompleteWithDetailsValueIfFailAsync` (x1), `CreateCompleteMlResultAsync` (x2), `GetFailureDetailsOrThrowAsync` (x1) |
 | `Types/MlResultCollections.cs` | 8 | `MergeErrorsIfExistsAsync` (x1), `MergeFailureErrorsAsync` (x1), `TraverseAsync` (x2), `TraverseSplitAsync` (x1), `TraverseSplitWithKeysAsync` (x1), `TraverseWhileAsync` (x2) |
@@ -152,7 +152,7 @@ Cerradas en la **US-16** de la Épica 03:
    que éste tenga que leer este documento.
 
 2. **`<remarks>` de familia a nivel de clase** en las 6 clases que exponen variantes `Try*`
-   (`EnsureFp`, `MlResultBindExtensions`, `MlResultConversions`, `MlResultExecSelfExtensions`,
+   (`EnsureFp`, `MlResultBindExtensions`, `MlResultConversions`, `MlResultTapExtensions`,
    `MlResultMapExtensions`, `MlResultMatchExtensions`), que explica además la semántica divergente
    del prefijo `Try*` respecto a la BCL.
 

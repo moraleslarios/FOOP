@@ -1,4 +1,4 @@
-﻿namespace MoralesLarios.OOFP.Shared.Pagination;
+namespace MoralesLarios.OOFP.Shared.Pagination;
 
 /// <summary>
 /// Representa <c>PageRequest</c>.
@@ -10,7 +10,7 @@ public record PageRequest(int PageNumber, int PageSize)
     /// <summary>
     /// Maximum page size supported by the library.
     /// </summary>
-    public const int MaxPageSize = 1000;
+    public const int MaxPageSize = int.MaxValue - 1;
 
     /// <summary>
     /// Obtiene o establece el valor de <c>PageNumber</c>.

@@ -1,6 +1,6 @@
 ﻿# `EnsureFp` — Agregación de reglas: `All`, `AllOrFirst`, `Any`
 
-> Archivo fuente: `Helpers/EnsureFp.Aggregation.cs`.
+> Archivos fuente: `Helpers/EnsureFp.Aggregation.cs` y `Helpers/EnsureFp.AsyncRules.cs`.
 
 ## Índice
 
@@ -177,9 +177,15 @@ public static Task<MlResult<T>> AllOrFirstAsync<T>(T value, params Func<T, Task<
 public static Task<MlResult<T>> AnyAsync<T>(T value, params Func<T, Task<MlResult<T>>>[] validators);
 ```
 
-Los validadores se ejecutan **secuencialmente** (con `await` en cada uno), no en paralelo. Esto es
-deliberado: la mayoría de las reglas asíncronas tocan el mismo `DbContext` o el mismo
-`HttpClient`, y el paralelismo produciría errores de concurrencia.
+Estas sobrecargas reciben validadores asíncronos y los ejecutan **secuencialmente** (con `await` en
+cada uno), no en paralelo. También existen contrapartes `Async` para validadores síncronos y
+resultados ya calculados (`AllAsync`, `AllOrFirstAsync`, `AnyAsync` y `AllResultsAsync`): esas
+versiones delegan en la regla síncrona y devuelven una tarea ya completada; no realizan E/S ni
+aceptan `CancellationToken`. La referencia general está en
+[Variantes asíncronas](8_EnsureFpAsync.md).
+
+La ejecución secuencial de los validadores asíncronos es deliberada: la mayoría toca el mismo
+`DbContext` o el mismo `HttpClient`, y el paralelismo produciría errores de concurrencia.
 
 ```csharp
 public Task<MlResult<UsuarioDto>> ValidarAsync(UsuarioDto dto) =>

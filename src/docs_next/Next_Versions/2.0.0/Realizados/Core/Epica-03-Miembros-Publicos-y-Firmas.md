@@ -1,4 +1,4 @@
-﻿# Épica 3 · Nomenclatura de la superficie pública
+# Épica 3 · Nomenclatura de la superficie pública
 
 > **Versión destino** · 2.0.0 (US-11, US-12 aditiva, US-16) · 3.0.0 (US-12 retirada, US-13, US-14, US-15)
 > **Origen** · [`Mejoras/Core/01-Nomenclatura-y-Estandares.md`](../../../../Mejoras/Core/01-Nomenclatura-y-Estandares.md) · puntos 03, 04, 05, 08, 09, 10, 11, 14
@@ -401,7 +401,7 @@ cierra con la variante **(b)**, por dos motivos verificados en el código:
 
 1. **No son alias de `Discard`.** Devuelven `MlResult<object>`, no `MlResult`. Un barrido de
    `this MlResult (source|result|mlResult|value)` sobre todo el repositorio devuelve **cero
-   coincidencias**: no existe **ningún** combinador (`Bind`, `Map`, `ExecSelf`…) sobre el `MlResult`
+   coincidencias**: no existe **ningún** combinador (`Bind`, `Map`, `Tap`…) sobre el `MlResult`
    **no genérico**. Por tanto `MlResult.Empty().Bind(...)` **no** se puede reescribir como
    `MlResult.Discard.Bind(...)`, y obsoletarlos sería dejar al consumidor sin sustituto válido.
 2. **Rompería nuestra propia compilación.** Hay **57 usos** de `MlResult.Empty()` / `EmptyAsync()`
@@ -604,7 +604,7 @@ Criterios de aceptación:
 
 | Entregable | Detalle |
 |------------|---------|
-| `<remarks>` de familia | 6 clases: `EnsureFp`, `MlResultBindExtensions`, `MlResultConversions`, `MlResultExecSelfExtensions`, `MlResultMapExtensions`, `MlResultMatchExtensions` |
+| `<remarks>` de familia | 6 clases: `EnsureFp`, `MlResultBindExtensions`, `MlResultConversions`, `MlResultTapExtensions` (antes `MlResultExecSelfExtensions`; renombrada en el punto 95), `MlResultMapExtensions`, `MlResultMatchExtensions` |
 | `<returns>` con `<para>` | **248** métodos `*Async` sin asincronía real, en 14 ficheros |
 | `Types/MlResult.TryGet.cs` | nuevo · `TryGetValue(out T)` y `TryGetErrors(out MlErrorDetails)` (D-13, aditivo) |
 | `README.md` del núcleo | nueva sección [§15 «Convenios de nomenclatura»](../../../../../MoralesLarios.OOFP.Core/README.md#15-convenios-de-nomenclatura) (2.042 → 2.135 líneas) |

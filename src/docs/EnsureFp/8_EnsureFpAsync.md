@@ -1,6 +1,8 @@
-# `EnsureFp` — Variantes asíncronas
+﻿# `EnsureFp` — Variantes asíncronas
 
-> Archivo fuente: `Helpers/EnsureFp.Async.cs` (más los envoltorios históricos de `Helpers/EnsureFp.cs`).
+> Archivos fuente: `Helpers/EnsureFp.Async.cs` (operaciones realmente asíncronas),
+> `Helpers/EnsureFp.AsyncRules.cs` (contrapartes de las reglas síncronas) y los envoltorios históricos
+> de `Helpers/EnsureFp.cs`.
 
 ## Índice
 
@@ -22,18 +24,21 @@
 
 ## Qué aporta este bloque
 
-Las primeras versiones de `EnsureFp` solo tenían sobrecargas `*Async` que envolvían el resultado
-síncrono con `.ToAsync()`. Eran cómodas para encadenar, pero **no permitían nada realmente
-asíncrono**: ni esperar el valor a validar, ni ejecutar una comprobación contra la base de datos o un
-servicio remoto.
+Las primeras versiones de `EnsureFp` solo tenían unas pocas sobrecargas `*Async` que envolvían el
+resultado síncrono con `.ToAsync()`. La API actual mantiene ese uso y lo amplía a todas las reglas
+síncronas mediante `EnsureFp.AsyncRules.cs`; además, incorpora sobrecargas que sí esperan operaciones
+asíncronas. Conviene distinguirlas porque ambas devuelven `Task<MlResult<T>>`, pero no tienen la misma
+semántica.
 
-Este bloque cubre los casos que la práctica exige:
+Esta guía cubre ambos casos:
 
 - validar un valor que **todavía no está disponible** (`Task<T>`);
 - validar con un predicado que **necesita esperar** (`Func<T, Task<bool>>`);
 - propagar un `CancellationToken` a la comprobación;
 - capturar las excepciones del predicado asíncrono (`TryThatAsync`);
-- generar el mensaje automáticamente también en asíncrono (`*ArgAsync`).
+- generar el mensaje automáticamente también en asíncrono (`*ArgAsync`);
+- usar las contrapartes `…Async` de las reglas síncronas para encajarlas en una cadena asíncrona:
+  evalúan la regla inmediatamente y devuelven una tarea ya completada.
 
 ---
 
@@ -328,6 +333,23 @@ var r = await NotNull(cliente, "Cliente obligatorio.")
 > `NotNullAsync(tarea, …)` recibe una **`Task<T>`** (asíncrono real). El compilador elige por el tipo
 > del primer argumento.
 
+### Contrapartes `Async` para todas las reglas síncronas
+
+`EnsureFp.AsyncRules.cs` añade una sobrecarga `…Async` para cada regla síncrona, incluidas las
+reglas de agregación, cadenas, números, colecciones, tipos y `Nullable<T>`. Se mantienen las formas
+con mensaje, `MlErrorDetails` y `…Arg` cuando existen en la regla original:
+
+```csharp
+Task<MlResult<string>> nombre = EnsureFp.MaxLengthAsync(valor, 50, "Nombre demasiado largo");
+Task<MlResult<int>> edad = EnsureFp.InRangeArgAsync(dto.Edad, 18, 120);
+```
+
+Estas sobrecargas ejecutan la validación síncrona antes de devolver y envuelven el resultado con
+`Task.FromResult`. La tarea ya está completada al recibirse; no se inicia E/S, no se acepta
+`CancellationToken` y el error de validación es el mismo que produciría la versión síncrona. Úsalas
+para adaptar una validación existente a una cadena con `BindAsync`/`MapAsync`, no para simular una
+operación asíncrona real.
+
 ---
 
 ## 9. Ejemplos completos
@@ -412,8 +434,9 @@ public Task<MlResult<Pedido>> ValidarRemotoAsync(Pedido p) =>
    solo úsalo con predicados que no puedan fallar.
 3. **Propaga el `CancellationToken`** con la sobrecarga
    `Func<T, CancellationToken, Task<bool>>` en aplicaciones web.
-4. **No mezcles las dos familias `*Async` por descuido.** Si el primer argumento es un valor, la
-   sobrecarga es un simple envoltorio; si es una `Task<T>`, es asíncrona de verdad.
+4. **Distingue los envoltorios de la asincronía real.** Las contrapartes de reglas síncronas, como
+   `MaxLengthAsync` o `NotNullAsync(valor, …)`, devuelven tareas ya completadas; las sobrecargas con
+   fuente `Task<T>` o predicado `Func<T, Task<bool>>` sí esperan operaciones asíncronas.
 5. **No dispares las reglas asíncronas en paralelo sobre el mismo `DbContext`**: no es seguro para
    varios hilos. `AllAsync` las ejecuta de forma secuencial precisamente por eso.
 6. **Devuelve `Task<MlResult<T>>` sin `await` innecesarios** cuando solo reenvías el resultado: ahorra

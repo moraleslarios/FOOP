@@ -1,4 +1,4 @@
-﻿# BindAlways — Ejecutar siempre, sea válido o fallido
+# BindAlways — Ejecutar siempre, sea válido o fallido
 
 ## Índice
 
@@ -10,7 +10,7 @@
 6. [`BindAlways` no es un `finally`](#bindalways-no-es-un-finally)
 7. [Variantes asíncronas](#variantes-asíncronas)
 8. [`TryBindAlways` — cuando la operación final puede lanzar](#trybindalways--cuando-la-operación-final-puede-lanzar)
-9. [Relación con `Match`, `MapAlways` y `ExecSelf`](#relación-con-match-mapalways-y-execself)
+9. [Relación con `Match`, `MapAlways` y `Tap`](#relación-con-match-mapalways-y-tap)
 10. [Ejemplos Prácticos](#ejemplos-prácticos)
 11. [Mejores Prácticas](#mejores-prácticas)
 12. [Resumen](#resumen)
@@ -97,12 +97,12 @@ La forma B, en cambio, es **exactamente `Match` con las dos ramas devolviendo `M
 // Se intenta refrescar la caché; el resultado final es siempre el recuento actual,
 // tanto si el refresco funcionó como si no.
 MlResult<int> elementosEnCache = RefrescarCache()
-                                    .ExecSelfIfFail(e => _log.LogWarning("Refresco fallido: {E}",
+                                    .TapIfFail(e => _log.LogWarning("Refresco fallido: {E}",
                                                                         e.GetErrorMessages()))
                                     .BindAlways(() => ContarElementosEnCache());
 ```
 
-⚠️ El peligro es evidente: **si no registras el fallo antes, desaparece sin dejar rastro**. Combina siempre la forma A con un `ExecSelfIfFail` previo, o usa la forma B para tener el control.
+⚠️ El peligro es evidente: **si no registras el fallo antes, desaparece sin dejar rastro**. Combina siempre la forma A con un `TapIfFail` previo, o usa la forma B para tener el control.
 
 ---
 
@@ -151,14 +151,14 @@ Es la confusión más frecuente, y conviene desmontarla:
 | ¿Conserva el resultado anterior? | Sí, `finally` no altera el retorno | Forma A: **no**. Forma B: solo si tú lo devuelves |
 | ¿Sirve para liberar recursos? | Sí | No: usa `using` / `try-finally` de C# |
 
-Si lo que quieres es **observar sin alterar** el resultado, no uses `BindAlways`: usa [`ExecSelf`](../ExecSelf/1_ExecSelf.md), que devuelve el resultado intacto.
+Si lo que quieres es **observar sin alterar** el resultado, no uses `BindAlways`: usa [`Tap`](../Tap/1_Tap.md), que devuelve el resultado intacto.
 
 ```csharp
 // ❌ BindAlways forma A para "solo registrar": destruye el resultado
 var r = Procesar(dto).BindAlways(() => { _log.LogInformation("Fin"); return Unit().ToMlResultValid(); });
 
-// ✅ ExecSelf conserva el resultado
-var r = Procesar(dto).ExecSelf(
+// ✅ Tap conserva el resultado
+var r = Procesar(dto).Tap(
             actionValid: p => _log.LogInformation("Procesado {Id}", p.Id),
             actionFail : e => _log.LogWarning("Fallo: {E}", e.GetErrorMessages()));
 ```
@@ -185,7 +185,7 @@ public Task<MlResult<RespuestaApi>> ProcesarAsync(SolicitudDto dto)
              funcFailAlwaysAsync : async errores => await RegistrarYConstruirErrorAsync(errores));
 ```
 
-> 💡 `funcFailAlwaysAsync` es un buen sitio para tareas de cierre que sí deben esperarse (auditar, publicar un evento de fallo), porque a diferencia de `ExecSelfIfFailAsync` aquí el resultado de esa tarea **sí** forma parte del flujo.
+> 💡 `funcFailAlwaysAsync` es un buen sitio para tareas de cierre que sí deben esperarse (auditar, publicar un evento de fallo), porque a diferencia de `TapIfFailAsync` aquí el resultado de esa tarea **sí** forma parte del flujo.
 
 ---
 
@@ -213,7 +213,7 @@ var resumen = ProcesarLote(lineas)
 
 ---
 
-## Relación con `Match`, `MapAlways` y `ExecSelf`
+## Relación con `Match`, `MapAlways` y `Tap`
 
 Este es el punto donde más se confunden las herramientas, así que aquí está la tabla completa:
 
@@ -223,7 +223,7 @@ Este es el punto donde más se confunden las herramientas, así que aquí está 
 | Decidir en ambas ramas y **seguir** en `MlResult`, con función que **puede fallar** | `BindAlways(funcValid, funcFail)` | `MlResult<TResult>` |
 | Decidir en ambas ramas y seguir en `MlResult`, con función que **no puede fallar** | `MapAlways(funcValid, funcFail)` | `MlResult<TResult>` |
 | Producir un resultado nuevo ignorando el anterior | `BindAlways(funcAlways)` | `MlResult<TResult>` |
-| Observar ambas ramas sin alterar nada | `ExecSelf(actionValid, actionFail)` | el `MlResult<T>` original |
+| Observar ambas ramas sin alterar nada | `Tap(actionValid, actionFail)` | el `MlResult<T>` original |
 | Continuar solo si es válido | `Bind` / `Map` | `MlResult<TResult>` |
 | Continuar solo si ha fallado | `BindIfFail` / `MapIfFail` | `MlResult<T>` |
 
@@ -303,7 +303,7 @@ public MlResult<EstadoSincronizacion> Sincronizar()
          .Bind(cambios => AplicarCambios(cambios))
 
          // 1) Primero se registra lo que ha pasado, gane o pierda
-         .ExecSelf(
+         .Tap(
             actionValid: aplicados => _log.LogInformation("Aplicados {N} cambios", aplicados.Count),
             actionFail : errores   => _log.LogError("Sincronización fallida: {E}",
                                                    errores.GetMetadataSummary()))
@@ -329,7 +329,7 @@ var r = GuardarPedido(pedido)
 
 // ✅ Observar sin alterar
 var r = GuardarPedido(pedido)
-            .ExecSelf(actionValid: _ => _metricas.Incrementar("pedidos.ok"),
+            .Tap(actionValid: _ => _metricas.Incrementar("pedidos.ok"),
                       actionFail : _ => _metricas.Incrementar("pedidos.error"));
 
 // ✅ Convergir de forma explícita
@@ -344,7 +344,7 @@ var r = GuardarPedido(pedido)
 
 1. **Prefiere la forma B.** Tener `funcValidAlways` y `funcFailAlways` a la vista documenta la decisión y hace imposible perder el fallo por descuido.
 
-2. **Si usas la forma A, registra antes.** Un `ExecSelfIfFail` justo delante es prácticamente obligatorio: la forma A descarta los errores sin dejar rastro.
+2. **Si usas la forma A, registra antes.** Un `TapIfFail` justo delante es prácticamente obligatorio: la forma A descarta los errores sin dejar rastro.
 
 3. **No lo confundas con `finally`.** No se ejecuta ante excepciones no capturadas y no sirve para liberar recursos. Para eso, `using` y `try/finally` de C#.
 
@@ -352,7 +352,7 @@ var r = GuardarPedido(pedido)
 
 5. **Si la función no puede fallar, usa `MapAlways`.** Envolver un valor seguro en `ToMlResultValid()` solo para satisfacer la firma de `BindAlways` es ruido innecesario.
 
-6. **Si solo quieres observar, usa `ExecSelf`.** Conserva el resultado y el tipo.
+6. **Si solo quieres observar, usa `Tap`.** Conserva el resultado y el tipo.
 
 7. **Usa `Try*` si el paso de convergencia toca infraestructura.** Es el último eslabón del *pipeline*: una excepción ahí tira por la borda todo el trabajo anterior.
 
@@ -364,7 +364,7 @@ var r = GuardarPedido(pedido)
 - Tiene **dos formas**: la **A** (`funcAlways` sin parámetros) descarta por completo el resultado anterior —su implementación es literalmente `funcAlways()`—; la **B** (`funcValidAlways` + `funcFailAlways`) es `Match` con `MlResult` en ambas ramas.
 - La forma B es la recomendable: unifica el tipo de salida y hace explícita la decisión en cada rama.
 - **No es un `finally`**: no reacciona a excepciones no capturadas y no conserva el resultado anterior por sí solo.
-- Si solo quieres observar, usa `ExecSelf`; si la función no puede fallar, `MapAlways`; si quieres salir del mundo `MlResult`, `Match`.
+- Si solo quieres observar, usa `Tap`; si la función no puede fallar, `MapAlways`; si quieres salir del mundo `MlResult`, `Match`.
 - Las variantes `Try*` capturan las excepciones del paso de convergencia y las dejan en `Details["Ex"]`.
 - Su sitio natural es la **frontera** de la aplicación, donde un fallo de dominio se convierte en un dato de la respuesta.
 
@@ -378,5 +378,5 @@ var r = GuardarPedido(pedido)
 - [`../Match/1_Match.md`](../Match/1_Match.md) — salir del mundo `MlResult` con un valor crudo.
 - [`../Match/2_MatchAll.md`](../Match/2_MatchAll.md) — el `Match` sin parámetros, hermano gemelo de la forma A.
 - [`../Map/8_MapAlways.md`](../Map/8_MapAlways.md) — la versión para funciones que no pueden fallar.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — observar ambas ramas sin alterar el resultado.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — observar ambas ramas sin alterar el resultado.
 - [`../Types/MlResultBindExtensions.md`](../core-types/MlResultBindExtensions.md) — mapa completo de la clase.

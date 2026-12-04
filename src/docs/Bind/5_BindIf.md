@@ -168,9 +168,9 @@ var resultado = documento
                ex => $"No se pudo parsear el documento {documento.Id}: {ex.Message}");
 
 // Recuperar la excepción original más adelante:
-resultado.ExecSelfIfFail(errores =>
+resultado.TapIfFail(errores =>
     errores.GetException()
-           .ExecSelfIfValid(ex => _log.LogError(ex, "Fallo de parseo")));
+           .TapIfValid(ex => _log.LogError(ex, "Fallo de parseo")));
 ```
 
 | Método | Excepción en la rama | Cuándo usarlo |
@@ -190,7 +190,7 @@ resultado.ExecSelfIfFail(errores =>
 | Convertir una condición en éxito/fallo | [`MapEnsure`](../Map/2_MapEnsure.md) o `EnsureFp.That` |
 | Ejecutar varias comprobaciones y acumular errores | [`BindMulti`](4_BindMulti.md) |
 | Reaccionar según el estado (válido/fallido), no según el valor | [`Match`](../Match/1_Match.md) |
-| Solo un efecto secundario condicional, sin cambiar el valor | [`ExecSelfIf`](../ExecSelf/1_ExecSelf.md) |
+| Solo un efecto secundario condicional, sin cambiar el valor | [`TapIf`](../Tap/1_Tap.md) |
 
 🔑 `BindIf` bifurca por el **contenido** del valor. `Match` bifurca por el **estado** del resultado. No
 son intercambiables.
@@ -268,7 +268,7 @@ public async Task<MlResult<Liquidacion>> LiquidarAsync(int contratoId)
                      funcTrueAsync : x => LiquidarTotalAsync(x.Contrato),
                      funcFalseAsync: x => GenerarPlanDePagosAsync(x.Contrato, x.Saldo))
 
-        .ExecSelfIfFailAsync(errores =>
+        .TapIfFailAsync(errores =>
         {
             _log.LogWarning("Liquidación {Id} fallida: {Detalle}",
                             contratoId, errores.GetErrorsSummary());
@@ -365,7 +365,7 @@ llamadas a librerías externas, ficheros, red y bases de datos.
 - [`6_BindIfFail.md`](6_BindIfFail.md) — la bifurcación complementaria: actuar sobre el camino fallido.
 - [`../Map/3_MapIf.md`](../Map/3_MapIf.md) — la versión para ramas que devuelven un valor plano.
 - [`../Map/2_MapEnsure.md`](../Map/2_MapEnsure.md) — convertir una condición en éxito o fallo.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — `ExecSelfIf`, para efectos condicionales.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — `TapIf`, para efectos condicionales.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — bifurcar por estado en lugar de por valor.
 - [`../EnsureFp/EnsureFp.md`](../EnsureFp/EnsureFp.md) — construir las guardas previas.
 - [`../Types/MlResultBindExtensions.md`](../core-types/MlResultBindExtensions.md) — referencia con todas las sobrecargas.

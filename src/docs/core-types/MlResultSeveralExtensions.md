@@ -116,7 +116,7 @@ MlResult<Presupuesto> presupuesto = await tCliente
 ### `Do`: punto de extensión genérico
 
 `Do` permite intercalar una función propia sin romper la fluidez de la cadena. Úsalo cuando ninguna
-de las familias estándar (`Map`, `Bind`, `ExecSelf`) encaja de forma natural:
+de las familias estándar (`Map`, `Bind`, `Tap`) encaja de forma natural:
 
 ```csharp
 MlResult<Informe> informe = ObtenerDatos(rango)

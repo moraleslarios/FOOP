@@ -1,4 +1,4 @@
-﻿# ExecSelfIfFailWithException — Efectos secundarios solo ante fallos técnicos
+﻿# TapIfFailWithException — Efectos secundarios solo ante fallos técnicos
 
 ## Índice
 1. [Introducción](#introducción)
@@ -22,18 +22,18 @@ En una tubería de `MlResult<T>` conviven dos clases de fallo muy distintas:
 | **De negocio** | Una regla que no se cumple | «El importe supera el límite» | Informar al usuario, `LogWarning` |
 | **Técnico** | Una excepción capturada | `SqlException`, `TimeoutException` | `LogError` con *stack trace*, alerta, métrica |
 
-`ExecSelfIfFailWithException` ejecuta una acción **solo cuando el fallo es técnico**, es decir, cuando
+`TapIfFailWithException` ejecuta una acción **solo cuando el fallo es técnico**, es decir, cuando
 hay una excepción guardada en `MlErrorDetails.Metadata` bajo la clave convencional `"Ex"`
 (`Constants.ExceptionMetadataKey`), y te la entrega ya tipada como `Exception`:
 
 ```csharp
-resultado.ExecSelfIfFailWithException((errores, ex) =>
+resultado.TapIfFailWithException((errores, ex) =>
     _log.LogError(ex, "Fallo técnico: {E}", errores.GetErrorsSummary()));
 ```
 
 Si el resultado es válido, o es fallido pero **sin** excepción, la acción **no se ejecuta** y el
 resultado se propaga intacto. Su complemento exacto es
-[`ExecSelfIfFailWithoutException`](6_ExecSelfIfFailWithoutException.md).
+[`TapIfFailWithoutException`](6_TapIfFailWithoutException.md).
 
 > ⚠️ **Nota sobre `MlErrorDetails`.** Solo expone `Errors` (`IEnumerable<MlError>`) y `Details`
 > (`Dictionary<string, object>`). **No existen** las propiedades `Exception`, `HasException`,
@@ -49,20 +49,20 @@ capturar una excepción.
 
 | Origen | Qué guarda |
 | --- | --- |
-| `TryBind`, `TryMap`, `TryMatch`, `TryExecSelf*`… | La excepción capturada en `Details["Ex"]` |
+| `TryBind`, `TryMap`, `TryMatch`, `TryTap*`… | La excepción capturada en `Details["Ex"]` |
 | `MlResult.Fail<T>(mensaje, exception)` | Idem, de forma explícita |
 | `MlErrorDetails.FromErrorMessageWithException(mensaje, ex)` | Idem |
 | `AppendExDetails(this Dictionary<string, object>, Exception)` | Añade `Ex`, y si ya existe, `Ex2`, `Ex3`… |
 
 Es decir: si en tu tubería hay un `TryBindAsync` y salta una `SqlException`, el fallo resultante ya
-viene «marcado» como técnico y `ExecSelfIfFailWithException` lo detectará.
+viene «marcado» como técnico y `TapIfFailWithException` lo detectará.
 
 ```csharp
 var resultado = ObtenerCliente(id)
     .TryBind(c => _repositorio.Guardar(c),      // ← si lanza, la excepción va a Details["Ex"]
              ex => $"No se pudo guardar el cliente: {ex.Message}")
 
-    .ExecSelfIfFailWithException((errores, ex) =>
+    .TapIfFailWithException((errores, ex) =>
         _log.LogError(ex, "Persistencia caída para el cliente {Id}", id));
 ```
 
@@ -76,23 +76,23 @@ var resultado = ObtenerCliente(id)
 
 ```csharp
 // Síncrono
-public static MlResult<T> ExecSelfIfFailWithException<T>(
+public static MlResult<T> TapIfFailWithException<T>(
         this MlResult<T>                    source,
         Action<MlErrorDetails, Exception>  actionFailWithException)
 
 // Con captura de excepciones en el propio efecto secundario
-public static MlResult<T> TryExecSelfIfFailWithException<T>(
+public static MlResult<T> TryTapIfFailWithException<T>(
         this MlResult<T>                    source,
         Action<MlErrorDetails, Exception>  actionFailWithException,
         Func<Exception, string>             errorMessageBuilder)
 
-public static MlResult<T> TryExecSelfIfFailWithException<T>(
+public static MlResult<T> TryTapIfFailWithException<T>(
         this MlResult<T>                    source,
         Action<MlErrorDetails, Exception>  actionFailWithException,
         string                              exceptionAditionalMessage = null!)
 ```
 
-A diferencia de [`ExecSelfIfFailWithValue`](4_ExecSelfIfFailWithValue.md), aquí solo hay **un**
+A diferencia de [`TapIfFailWithValue`](4_TapIfFailWithValue.md), aquí solo hay **un**
 genérico: el tipo de la excepción es siempre `Exception`.
 
 **Comportamiento**:
@@ -109,17 +109,17 @@ genérico: el tipo de la excepción es siempre `Exception`.
 
 | Fuente | Delegado | Método |
 | --- | --- | --- |
-| `MlResult<T>` | `Action<MlErrorDetails, Exception>` | `ExecSelfIfFailWithException` |
-| `MlResult<T>` | `Func<MlErrorDetails, Exception, Task>` | `ExecSelfIfFailWithExceptionAsync` |
-| `Task<MlResult<T>>` | `Action<MlErrorDetails, Exception>` | `ExecSelfIfFailWithExceptionAsync` |
-| `Task<MlResult<T>>` | `Func<MlErrorDetails, Exception, Task>` | `ExecSelfIfFailWithExceptionAsync` |
+| `MlResult<T>` | `Action<MlErrorDetails, Exception>` | `TapIfFailWithException` |
+| `MlResult<T>` | `Func<MlErrorDetails, Exception, Task>` | `TapIfFailWithExceptionAsync` |
+| `Task<MlResult<T>>` | `Action<MlErrorDetails, Exception>` | `TapIfFailWithExceptionAsync` |
+| `Task<MlResult<T>>` | `Func<MlErrorDetails, Exception, Task>` | `TapIfFailWithExceptionAsync` |
 
-Y las 8 sobrecargas de `TryExecSelfIfFailWithExceptionAsync` (4 combinaciones × 2 formas de indicar
+Y las 8 sobrecargas de `TryTapIfFailWithExceptionAsync` (4 combinaciones × 2 formas de indicar
 el mensaje de error).
 
 ```csharp
 await ConsultarProveedorAsync(referencia)
-    .ExecSelfIfFailWithExceptionAsync(async (errores, ex) =>
+    .TapIfFailWithExceptionAsync(async (errores, ex) =>
         await _alertas.EnviarAsync($"Proveedor caído: {ex.GetType().Name} — {ex.Message}"));
 ```
 
@@ -145,7 +145,7 @@ public class ServicioPedidos
             .BindAsync(p => CobrarAsync(p))
 
             // Rama técnica: hay excepción → error + alerta + métrica de infraestructura.
-            .ExecSelfIfFailWithExceptionAsync(async (errores, ex) =>
+            .TapIfFailWithExceptionAsync(async (errores, ex) =>
             {
                 _log.LogError(ex, "Error técnico confirmando el pedido {Id}", pedidoId);
                 _metricas.Incrementar("pedidos.error_tecnico", ("tipo", ex.GetType().Name));
@@ -153,7 +153,7 @@ public class ServicioPedidos
             })
 
             // Rama de negocio: no hay excepción → simple aviso, sin despertar a nadie.
-            .ExecSelfIfFailWithoutExceptionAsync(errores =>
+            .TapIfFailWithoutExceptionAsync(errores =>
             {
                 _log.LogWarning("Pedido {Id} no confirmable: {E}",
                                 pedidoId, errores.GetErrorsSummary());
@@ -170,7 +170,7 @@ public class ServicioPedidos
 ```csharp
 public Task<MlResult<Cotizacion>> ObtenerCotizacionAsync(string simbolo)
     => ConsultarProveedorAsync(simbolo)
-        .ExecSelfIfFailWithExceptionAsync(async (errores, ex) =>
+        .TapIfFailWithExceptionAsync(async (errores, ex) =>
         {
             // Solo los fallos transitorios merecen un reintento.
             var reintentable = ex switch
@@ -205,7 +205,7 @@ public async Task<IActionResult> Confirmar(Guid id)
 
     return await resultado
         // Efecto: dejar traza de la excepción antes de responder.
-        .ExecSelfIfFailWithExceptionAsync((errores, ex) =>
+        .TapIfFailWithExceptionAsync((errores, ex) =>
         {
             _log.LogError(ex, "Confirmación fallida para {Id}", id);
             return Task.CompletedTask;
@@ -237,7 +237,7 @@ public Task<MlResult<Informe>> GenerarAsync(Peticion peticion)
         .BindAsync(c => RenderizarAsync(c))
 
         // Enviar a la telemetría remota puede fallar: si falla, queremos saberlo.
-        .TryExecSelfIfFailWithExceptionAsync(
+        .TryTapIfFailWithExceptionAsync(
             async (errores, ex) => await _telemetria.RegistrarAsync(new Traza
             {
                 Operacion   = nameof(GenerarAsync),
@@ -257,7 +257,7 @@ public Task<MlResult<Informe>> GenerarAsync(Peticion peticion)
 
 ## Mejores Prácticas
 
-### 1. Úsalo emparejado con `ExecSelfIfFailWithoutException`
+### 1. Úsalo emparejado con `TapIfFailWithoutException`
 
 Juntos cubren el 100 % de los fallos sin solaparse. Es la forma más limpia de dar a cada tipo de
 fallo el tratamiento que merece.
@@ -266,10 +266,10 @@ fallo el tratamiento que merece.
 
 ```csharp
 // ❌ Se pierden el tipo, la pila y la excepción interna.
-.ExecSelfIfFailWithException((e, ex) => _log.LogError("Error: {M}", ex.Message));
+.TapIfFailWithException((e, ex) => _log.LogError("Error: {M}", ex.Message));
 
 // ✅ El logger conserva toda la información.
-.ExecSelfIfFailWithException((e, ex) => _log.LogError(ex, "Error al procesar el pedido {Id}", id));
+.TapIfFailWithException((e, ex) => _log.LogError(ex, "Error al procesar el pedido {Id}", id));
 ```
 
 ### 3. No confundas «hay excepción» con «es grave»
@@ -280,8 +280,8 @@ delegado o usa `GetException<TConcreta>()`.
 
 ### 4. `Try*` solo cuando el fallo del efecto importe
 
-Para un `LogError` local basta `ExecSelfIfFailWithException`. Para telemetría remota, alertas o
-persistencia, `TryExecSelfIfFailWithException`.
+Para un `LogError` local basta `TapIfFailWithException`. Para telemetría remota, alertas o
+persistencia, `TryTapIfFailWithException`.
 
 ### 5. Sigue sin recuperar el resultado
 
@@ -295,11 +295,11 @@ Esta familia **observa**. Para recuperar según la excepción, usa
 
 | Método | Se ejecuta si… | El delegado recibe | ¿Cambia el resultado? |
 | --- | --- | --- | :---: |
-| `ExecSelfIfFail` | Es fallido (siempre) | `MlErrorDetails` | No |
-| **`ExecSelfIfFailWithException`** | **Fallido y hay `Details["Ex"]`** | **`MlErrorDetails`, `Exception`** | **No** |
-| `ExecSelfIfFailWithoutException` | Fallido y **sin** `Details["Ex"]` | `MlErrorDetails` | No |
-| `ExecSelfIfFailWithValue` | Fallido y hay `Details["Value"]` | `MlErrorDetails`, `TValue` | No |
-| `TryExecSelfIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` | Solo si el delegado lanza |
+| `TapIfFail` | Es fallido (siempre) | `MlErrorDetails` | No |
+| **`TapIfFailWithException`** | **Fallido y hay `Details["Ex"]`** | **`MlErrorDetails`, `Exception`** | **No** |
+| `TapIfFailWithoutException` | Fallido y **sin** `Details["Ex"]` | `MlErrorDetails` | No |
+| `TapIfFailWithValue` | Fallido y hay `Details["Value"]` | `MlErrorDetails`, `TValue` | No |
+| `TryTapIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` | Solo si el delegado lanza |
 | `MapIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` | **Sí**: devuelve un valor |
 | `BindIfFailWithException` | Fallido y hay excepción | `MlErrorDetails`, `Exception` | **Sí**: devuelve otro `MlResult` |
 
@@ -307,23 +307,23 @@ Esta familia **observa**. Para recuperar según la excepción, usa
 
 ## Resumen
 
-- `ExecSelfIfFailWithException` ejecuta una acción **solo ante fallos técnicos**: resultado fallido
+- `TapIfFailWithException` ejecuta una acción **solo ante fallos técnicos**: resultado fallido
   **con** excepción en `Details["Ex"]`.
 - La excepción la guardan automáticamente todos los métodos `Try*` de la librería.
 - Solo tiene **un** genérico (`<T>`); la excepción llega siempre como `Exception`.
-- Es complementario y excluyente con `ExecSelfIfFailWithoutException`; usarlos juntos cubre todos los
+- Es complementario y excluyente con `TapIfFailWithoutException`; usarlos juntos cubre todos los
   fallos.
 - Existen las cuatro combinaciones asíncronas y las variantes `Try*`.
 - No recupera el resultado: para eso están `MapIfFailWithException` y `BindIfFailWithException`.
 
 ## Ver también
 
-- [`1_ExecSelf.md`](1_ExecSelf.md) — visión general de la familia.
-- [`2_ExecSelfIfValid.md`](2_ExecSelfIfValid.md) — efectos en la rama válida.
-- [`3_ExecSelfIfFail.md`](3_ExecSelfIfFail.md) — efectos ante cualquier fallo.
-- [`4_ExecSelfIfFailWithValue.md`](4_ExecSelfIfFailWithValue.md) — el valor adjunto al fallo.
-- [`6_ExecSelfIfFailWithoutException.md`](6_ExecSelfIfFailWithoutException.md) — el complemento exacto de este documento.
+- [`1_Tap.md`](1_Tap.md) — visión general de la familia.
+- [`2_TapIfValid.md`](2_TapIfValid.md) — efectos en la rama válida.
+- [`3_TapIfFail.md`](3_TapIfFail.md) — efectos ante cualquier fallo.
+- [`4_TapIfFailWithValue.md`](4_TapIfFailWithValue.md) — el valor adjunto al fallo.
+- [`6_TapIfFailWithoutException.md`](6_TapIfFailWithoutException.md) — el complemento exacto de este documento.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — `MlError`, `MlErrorDetails` y las claves convencionales.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException()`, `GetException<T>()`.
-- [`../Types/MlResultExecSelfExtensions.md`](../core-types/MlResultExecSelfExtensions.md) — referencia y recuento de sobrecargas.
+- [`../Types/MlResultTapExtensions.md`](../core-types/MlResultTapExtensions.md) — referencia y recuento de sobrecargas.
 - [`../Bind/8_BindIfFailWithException.md`](../Bind/8_BindIfFailWithException.md) y [`../Map/6_MapIfFailWithException.md`](../Map/6_MapIfFailWithException.md) — cuando sí quieres recuperar.

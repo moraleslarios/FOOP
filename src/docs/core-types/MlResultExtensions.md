@@ -52,13 +52,13 @@ MlResult<Tarifa> tarifa = await _servicio.ObtenerTarifaAsync(divisa)
 Después, en el punto de log, todo el contexto está disponible de golpe:
 
 ```csharp
-tarifa.ExecSelfIfFail(e => _log.LogError("Error de tarifa: {Detalle}", e.ToDescription()));
+tarifa.TapIfFail(e => _log.LogError("Error de tarifa: {Detalle}", e.ToDescription()));
 ```
 
 ### `AddValueDetailIfFail`
 
 Variante especializada que guarda un valor bajo la clave convencional `"Value"` (`Constants.ValueMetadataKey`).
-Es lo que habilita las familias `*IfFailWithValue` de `Bind`, `Map` y `ExecSelf`:
+Es lo que habilita las familias `*IfFailWithValue` de `Bind`, `Map` y `Tap`:
 
 ```csharp
 MlResult<Precio> precio = CalcularPrecio(articulo)
@@ -159,7 +159,7 @@ public async Task<IActionResult> AplicarDescuentoAsync(int pedidoId, string cupo
         .MapAsync(par => par.Item1 with { Descuento = par.Item2.Porcentaje })
         .TryBindAsync(funcAsync          : p  => _repo.GuardarAsync(p),
                       errorMessageBuilder: ex => $"Error al guardar el pedido {pedidoId}: {ex.Message}")
-        .ExecSelfIfFailAsync(e => _log.LogWarning("Descuento no aplicado: {Detalle}", e.ToDescription()))
+        .TapIfFailAsync(e => _log.LogWarning("Descuento no aplicado: {Detalle}", e.ToDescription()))
         .MatchAsync(valid: p       => Ok(new { p.Id, p.Descuento, p.Total }),
                     fail : errores => BadRequest(new { errores = errores.GetErrorMessages() }));
 }

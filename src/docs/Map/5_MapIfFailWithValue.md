@@ -313,7 +313,7 @@ public static MlResult<TResult> TryMapIfFailWithValue<T, TValue, TResult>(this M
 > ⚠️ Ten en cuenta dos matices reales del código:
 > 1. Si el delegado lanza, **los errores originales se pierden**: el resultado final describe
 >    la excepción de la recuperación, no el fallo que la provocó. Si necesitas conservar el
->    contexto, registra antes con `ExecSelfIfFail`.
+>    contexto, registra antes con `TapIfFail`.
 > 2. En la Forma B síncrona, la rama válida invoca `funcValid.TryToMlResult(source.Value, …)`
 >    en lugar de usar la variable `value`. El comportamiento es el mismo (en esa rama
 >    `source.Value` **es** `value`), pero no te sorprendas al leer el fuente.
@@ -388,7 +388,7 @@ generación puede lanzar, así que usamos la variante protegida.
 public MlResult<Justificante> EmitirJustificante(SolicitudJustificante solicitud)
     => _correo.Enviar(solicitud)                                  // MlResult<Justificante>
               .AddValueDetailIfFail(solicitud)
-              .ExecSelfIfFail(e => _log.LogWarning("Correo no disponible: {Detalle}",
+              .TapIfFail(e => _log.LogWarning("Correo no disponible: {Detalle}",
                                                    e.GetErrorsSummary()))
               .TryMapIfFailWithValue<SolicitudJustificante, SolicitudJustificante, Justificante>
               (
@@ -430,7 +430,7 @@ _precios.Consultar(sku).Map(…).AddValueDetailIfFail(producto);
 .MapIfFailWithValue<Entidad, Dto, Vm>(funcValid: …, funcFail: …);
 
 // 4) si el fallo es un bug, déjalo propagar; registra y devuelve el error
-resultado.ExecSelfIfFail(e => _log.LogError("{Detalle}", e.GetErrorsSummary()));
+resultado.TapIfFail(e => _log.LogError("{Detalle}", e.GetErrorsSummary()));
 ```
 
 ---
@@ -444,7 +444,7 @@ resultado.ExecSelfIfFail(e => _log.LogError("{Detalle}", e.GetErrorsSummary()));
 3. **Sé explícito con los genéricos en la Forma B** (`<T, TValue, TResult>`); la inferencia
    con tres parámetros suele fallar y el mensaje del compilador no ayuda.
 4. **Registra antes de recuperar.** Una vez recuperas, el error desaparece del resultado:
-   `.ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))`.
+   `.TapIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))`.
 5. **Marca el valor degradado.** Añade una propiedad (`PrecioFiable`, `Completa`, `Aviso`)
    para que el consumidor sepa que no es un resultado de primera categoría.
 6. **Usa `BindIfFailWithValue` si la recuperación puede fallar.** No fuerces un `Map` con un
@@ -501,7 +501,7 @@ producción.**
 - [`7_MapIfFailWithoutException.md`](7_MapIfFailWithoutException.md) — recuperación cuando el fallo **no** lleva excepción.
 - [`1_Map.md`](1_Map.md) — la operación base.
 - [`../Bind/7_BindIfFailWithValue.md`](../Bind/7_BindIfFailWithValue.md) — la versión que sí puede volver a fallar.
-- [`../ExecSelf/4_ExecSelfIfFailWithValue.md`](../ExecSelf/4_ExecSelfIfFailWithValue.md) — efectos laterales con el valor recuperado.
+- [`../Tap/4_TapIfFailWithValue.md`](../Tap/4_TapIfFailWithValue.md) — efectos laterales con el valor recuperado.
 - [`../Types/MlResultExtensions.md`](../core-types/MlResultExtensions.md) — `AddValueDetailIfFail` y compañía.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetMetadataValue<T>`, `AddValueIfFail`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — estructura real de `MlErrorDetails`.

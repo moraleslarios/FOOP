@@ -167,7 +167,7 @@ var resultado = ObtenerConsulta(criterios)
              ex  => $"Error consultando clientes: {ex.Message}");
 
 // Después puedes distinguir el fallo técnico del de negocio:
-resultado.ExecSelfIfFailWithException((errores, ex) => _log.LogError(ex, "Fallo de BD"));
+resultado.TapIfFailWithException((errores, ex) => _log.LogError(ex, "Fallo de BD"));
 ```
 
 Sobrecargas disponibles: `TryBind` (2), `TryBindAsync` (8).
@@ -226,8 +226,8 @@ public class ServicioPedidos
                 .BindAsync(c => ComprobarCredito(c, dto.Total))
                 .BindAsync(c => ReservarStockAsync(dto.Lineas).Map(_ => c))
                 .BindAsync(c => _pedidos.GuardarAsync(Pedido.Nuevo(c, dto.Lineas)))
-                .ExecSelfIfValidAsync(p => _log.LogInformation("Pedido {Id} creado", p.Id))
-                .ExecSelfIfFailAsync(e =>
+                .TapIfValidAsync(p => _log.LogInformation("Pedido {Id} creado", p.Id))
+                .TapIfFailAsync(e =>
                 {
                     _log.LogWarning("Alta rechazada: {E}", e.GetErrorsSummary());
                     return Task.CompletedTask;
@@ -278,8 +278,8 @@ public MlResult<ConfiguracionApp> CargarConfiguracion(string rutaJson)
 La distinción es deliberada: **`TryBind` para lo que puede explotar, `Bind` para lo que solo puede
 rechazar.** Así el fallo técnico llega con excepción en `Details["Ex"]` y el de negocio, sin ella,
 lo que te permite tratarlos por separado con
-[`ExecSelfIfFailWithException`](../ExecSelf/5_ExecSelfIfFailWithException.md) y
-[`ExecSelfIfFailWithoutException`](../ExecSelf/6_ExecSelfIfFailWithoutException.md).
+[`TapIfFailWithException`](../Tap/5_TapIfFailWithException.md) y
+[`TapIfFailWithoutException`](../Tap/6_TapIfFailWithoutException.md).
 
 ### Ejemplo 3: Transferencia bancaria con propagación de contexto
 
@@ -370,7 +370,7 @@ orden.
 | `BindMulti` | Válido (ejecuta **todas** las funciones) | `T` | `MlResult<TResult>` | No |
 | [`BindIfFail`](6_BindIfFail.md) | **Fallido** | `MlErrorDetails` | `MlResult<T>` | **Sí** |
 | [`BindAlways`](10_BindAlways.md) | Siempre | — o ambas ramas | `MlResult<TResult>` | Sí |
-| `ExecSelf` | Según variante | Según variante | El **mismo** resultado | No |
+| `Tap` | Según variante | Según variante | El **mismo** resultado | No |
 | `Match` | Siempre | Ambas ramas | `TResult` **crudo** | Sale de la tubería |
 
 ---
@@ -397,6 +397,6 @@ orden.
 - [`10_BindAlways.md`](10_BindAlways.md) — ejecutar sea cual sea el estado.
 - [`../Map/1_Map.md`](../Map/1_Map.md) — la alternativa cuando la función no puede fallar.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — cómo salir de la tubería.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — efectos secundarios sin alterar el flujo.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — efectos secundarios sin alterar el flujo.
 - [`../EnsureFp/EnsureFp.md`](../EnsureFp/EnsureFp.md) — crear el primer `MlResult` de la cadena.
 - [`../Types/MlResultBindExtensions.md`](../core-types/MlResultBindExtensions.md) — referencia completa con todas las sobrecargas.

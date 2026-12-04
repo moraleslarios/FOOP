@@ -145,7 +145,7 @@ tu función.
 Para diagnosticarlo puedes inspeccionar los detalles antes:
 
 ```csharp
-resultado.ExecSelfIfFail(errores =>
+resultado.TapIfFail(errores =>
     _log.LogDebug("¿Hay valor en los detalles? {Detalle}", errores.GetMetadataSummary()));
 ```
 
@@ -285,7 +285,7 @@ public async Task<MlResult<Notificacion>> EnviarAsync(NotificacionDto dto)
 
             ex => $"No se pudo encolar la notificación: {ex.Message}")
 
-        .ExecSelfIfFailAsync(errores =>
+        .TapIfFailAsync(errores =>
         {
             _log.LogWarning("Envío fallido: {Detalle}", errores.GetErrorsSummary());
             return Task.CompletedTask;
@@ -314,7 +314,7 @@ var bueno = ObtenerCliente(id)
 Y si dudas de si el valor está o no, compruébalo explícitamente:
 
 ```csharp
-resultado.ExecSelfIfFail(errores =>
+resultado.TapIfFail(errores =>
     errores.GetMetadataValue<Cliente>()
            .Match(valid: c => _log.LogInformation("Valor recuperado: {Id}", c.Id),
                   fail : _ => _log.LogWarning("Falta AddValueIfFail en la tubería")));
@@ -378,6 +378,6 @@ a lo largo de la tubería, usa una **tupla** o un objeto de contexto en el camin
 - [`9_BindIfFailWithoutException.md`](9_BindIfFailWithoutException.md) — recuperación solo ante fallos de negocio.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `AddValueIfFail`, `GetMetadataValue<T>` y el resto del acceso a detalles.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — la clave `ValueMetadataKey` y las factorías de `MlErrorDetails`.
-- [`../ExecSelf/4_ExecSelfIfFailWithValue.md`](../ExecSelf/4_ExecSelfIfFailWithValue.md) — la versión que solo observa, sin transformar.
+- [`../Tap/4_TapIfFailWithValue.md`](../Tap/4_TapIfFailWithValue.md) — la versión que solo observa, sin transformar.
 - [`../Map/5_MapIfFailWithValue.md`](../Map/5_MapIfFailWithValue.md) — la versión con función que no puede fallar.
 - [`../Types/MlResultBindExtensions.md`](../core-types/MlResultBindExtensions.md) — referencia con todas las sobrecargas.

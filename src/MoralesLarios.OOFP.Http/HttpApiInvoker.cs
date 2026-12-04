@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -59,7 +59,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
     {
         var result = await DataAnnotationsValidator.ValidateAsync(parameters)
                                     .TryMapAsync         ( _     => _httpClientFactory.CreateClient(parameters.ClientName))
-                                    .ExecSelfIfValidAsync(client => InternalLogUrlPagination(_logger, 
+                                    .TapIfValidAsync(client => InternalLogUrlPagination(_logger,
                                                                                              client.BaseAddress?.ToString()!, 
                                                                                              parameters.Url, 
                                                                                              parameters.PageNumber, 
@@ -115,7 +115,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
     {
         var result = await DataAnnotationsValidator.ValidateAsync(parameters)
                                     .TryMapAsync         ( _     => _httpClientFactory.CreateClient(parameters.ClientName))
-                                    .ExecSelfIfValidAsync(client => _logger.LogInformation($"Consultando datos paginados a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, parameters.Url ?? string.Empty)}. PageNumber {parameters.PageNumber}, PageSize {parameters.PageSize}"))
+                                    .TapIfValidAsync(client => _logger.LogInformation($"Consultando datos paginados a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, parameters.Url ?? string.Empty)}. PageNumber {parameters.PageNumber}, PageSize {parameters.PageSize}"))
                                             .LogMlResultInformationAsync(_logger, $"Añadiendo información a las cabeceras de la petición: PageNumber {parameters.PageNumber}, PageSize {parameters.PageSize}")
                                     .TryBindAsync(client => SendAndReadPagedAsync<TRequest, PagedResult<TItem>>(parameters, client, nameof(PostAndReadPagedAsync)));
         return result!;
@@ -260,7 +260,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
                                         new HttpRequestMessage(HttpMethod.Delete, url),
                                         request => request.TrySetHeadersAsync(headers ?? [])))
                                     .TryBindAsync        (request  => CreateClientForRequest(clientName, request))
-                                    .ExecSelfIfValidAsync(tuple    => _logger.LogMlResultInformationAsync($"Haciendo Delete a la url {BuildRequestUri(tuple.Item1.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
+                                    .TapIfValidAsync(tuple    => _logger.LogMlResultInformationAsync($"Haciendo Delete a la url {BuildRequestUri(tuple.Item1.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
                                         .TryMapAsync         (tuple    => SendAndDisposeRequestAsync(tuple.Item1, tuple.Item2, ct))
                                         .BindAsync           (ReadEmptyResponseAndDisposeAsync)
                                             .LogActionResultAsync(_logger, $"{nameof(DeleteByIdAsync)}<{typeof(T).Name}>");
@@ -312,7 +312,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
         {
             var result = await MlResult.EmptyAsync()
                                     .TryMapAsync         ( _     => _httpClientFactory.CreateClient(clientName))
-                                    .ExecSelfIfValidAsync(client => InternalLogUrl(_logger,
+                                    .TapIfValidAsync(client => InternalLogUrl(_logger,
                                                                                     client.BaseAddress?.ToString()!,
                                                                                     url))
                                     .TryMapAsync         (client   => client.SendAsync(requestMessage, ct))
@@ -370,7 +370,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
         {
             var result = await MlResult.EmptyAsync()
                                     .TryMapAsync         ( _       => _httpClientFactory.CreateClient(clientName))
-                                    .ExecSelfIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo post a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
+                                    .TapIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo post a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
                                     .TryMapAsync         (client   => client.SendAsync(requestMessage, ct))
                                     .BindAsync           (async response => response.IsSuccessStatusCode
                                                                         ? response.ToMlResultValid()
@@ -402,7 +402,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
         {
             var result = await MlResult.EmptyAsync()
                                     .TryMapAsync         ( _       => _httpClientFactory.CreateClient(clientName))
-                                    .ExecSelfIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo {action} a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
+                                    .TapIfValidAsync(client   => _logger.LogMlResultInformationAsync($"Haciendo {action} a la url {BuildRequestUri(client.BaseAddress?.ToString() ?? string.Empty, url ?? string.Empty)}"))
                                     .TryMapAsync         (client   => client.SendAsync(requestMessage, ct))
                                     .BindAsync           (ReadEmptyResponseAndDisposeAsync)
                                             .LogActionResultAsync(_logger, $"{nameof(ActionEmptyAsync)}<{typeof(T).Name}>");
@@ -486,7 +486,7 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
                                                                          IntNonNegative                    pageSize)
         => logger.LogMlResultInformationAsync($"Añadiendo información a las cabeceras del httpClient: PageNumber {pageNumber}, PageSize {pageSize}")
                                 .BindAsync(_ => EnsureFp.NotNull(client, "client cannot be null")
-                                    .TryExecSelfIfValid(_ =>
+                                    .TryTapIfValid(_ =>
                                     {
                                         client.DefaultRequestHeaders.Add(global::MoralesLarios.OOFP.Shared.Web.MlPaginationHeaders.PageNumber, ((int)pageNumber).ToString());
                                         client.DefaultRequestHeaders.Add(global::MoralesLarios.OOFP.Shared.Web.MlPaginationHeaders.PageSize, ((int)pageSize).ToString());

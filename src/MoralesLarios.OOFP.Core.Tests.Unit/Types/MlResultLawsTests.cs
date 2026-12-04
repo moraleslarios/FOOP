@@ -114,13 +114,13 @@ public class MlResultLawsTests
     [InlineData(0)]
     [InlineData(42)]
     [InlineData(int.MaxValue)]
-    public async Task TryExecSelf_SyncAsync_ValidValueAndEffectMatch(int value)
+    public async Task TryTap_SyncAsync_ValidValueAndEffectMatch(int value)
     {
         var source = MlResult<int>.Valid(value);
         var syncObserved = int.MinValue;
         var asyncObserved = int.MinValue;
-        var sync = source.TryExecSelf(current => syncObserved = current, static _ => { }, static _ => "delegate failed");
-        var async = await source.TryExecSelfAsync(
+        var sync = source.TryTap(current => syncObserved = current, static _ => { }, static _ => "delegate failed");
+        var async = await source.TryTapAsync(
             current => { asyncObserved = current; return Task.CompletedTask; },
             static _ => Task.CompletedTask,
             static _ => "delegate failed");
@@ -131,13 +131,13 @@ public class MlResultLawsTests
     }
 
     [Fact]
-    public async Task TryExecSelf_SyncAsync_FailureInvokesFailureBranchAndPreservesSource()
+    public async Task TryTap_SyncAsync_FailureInvokesFailureBranchAndPreservesSource()
     {
         var source = Failure("source failure");
         var syncCalls = 0;
         var asyncCalls = 0;
-        var sync = source.TryExecSelf(static _ => { }, _ => syncCalls++, static _ => "delegate failed");
-        var async = await source.TryExecSelfAsync(
+        var sync = source.TryTap(static _ => { }, _ => syncCalls++, static _ => "delegate failed");
+        var async = await source.TryTapAsync(
             static _ => Task.CompletedTask,
             _ => { asyncCalls++; return Task.CompletedTask; },
             static _ => "delegate failed");
@@ -149,14 +149,14 @@ public class MlResultLawsTests
     }
 
     [Fact]
-    public async Task TryExecSelf_SyncAsync_CapturesDelegateExceptionEqually()
+    public async Task TryTap_SyncAsync_CapturesDelegateExceptionEqually()
     {
         var source = MlResult<int>.Valid(42);
-        var sync = source.TryExecSelf<int>(
+        var sync = source.TryTap<int>(
             static _ => throw new InvalidOperationException("boom"),
             static _ => { },
             static _ => "delegate failed");
-        var async = await source.TryExecSelfAsync<int>(
+        var async = await source.TryTapAsync<int>(
             static _ => Task.FromException(new InvalidOperationException("boom")),
             static _ => Task.CompletedTask,
             static _ => "delegate failed");
@@ -263,13 +263,13 @@ public class MlResultLawsTests
     [InlineData(0)]
     [InlineData(42)]
     [InlineData(int.MaxValue)]
-    public async Task ExecSelf_SyncAsync_ValidValueAndEffectMatch(int value)
+    public async Task Tap_SyncAsync_ValidValueAndEffectMatch(int value)
     {
         var source = MlResult<int>.Valid(value);
         var syncObserved = int.MinValue;
         var asyncObserved = int.MinValue;
-        var sync = source.ExecSelf(current => syncObserved = current, static _ => { });
-        var async = await source.ExecSelfAsync(
+        var sync = source.Tap(current => syncObserved = current, static _ => { });
+        var async = await source.TapAsync(
             current => { asyncObserved = current; return Task.CompletedTask; },
             static _ => Task.CompletedTask);
 
@@ -279,13 +279,13 @@ public class MlResultLawsTests
     }
 
     [Fact]
-    public async Task ExecSelf_SyncAsync_FailureInvokesFailureBranchAndPreservesSource()
+    public async Task Tap_SyncAsync_FailureInvokesFailureBranchAndPreservesSource()
     {
         var source = Failure("source failure");
         var syncCalls = 0;
         var asyncCalls = 0;
-        var sync = source.ExecSelf(static _ => { }, _ => syncCalls++);
-        var async = await source.ExecSelfAsync(
+        var sync = source.Tap(static _ => { }, _ => syncCalls++);
+        var async = await source.TapAsync(
             static _ => Task.CompletedTask,
             _ => { asyncCalls++; return Task.CompletedTask; });
 
@@ -296,13 +296,13 @@ public class MlResultLawsTests
     }
 
     [Fact]
-    public async Task ExecSelf_SyncAsync_PropagatesDelegateExceptionEqually()
+    public async Task Tap_SyncAsync_PropagatesDelegateExceptionEqually()
     {
         var source = MlResult<int>.Valid(42);
-        var sync = Record.Exception(() => source.ExecSelf<int>(
+        var sync = Record.Exception(() => source.Tap<int>(
             static _ => throw new InvalidOperationException("boom"), static _ => { }));
         var async = await Record.ExceptionAsync(async () =>
-            await source.ExecSelfAsync<int>(
+            await source.TapAsync<int>(
                 static _ => Task.FromException(new InvalidOperationException("boom")),
                 static _ => Task.CompletedTask));
 

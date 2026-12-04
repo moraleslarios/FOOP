@@ -523,7 +523,7 @@ public async Task<MlResult<PagedResult<UserDto>>> BuscarAsync(string filtro, int
                          return (filtro: f, pagination);
                      })
                      .BindAsync(async x => await _repo.BuscarPaginadoAsync(x.filtro, x.pagination))
-                     .ExecSelfIfFailAsync(async errores =>
+                     .TapIfFailAsync(async errores =>
                          _logger.LogWarning("Búsqueda fallida: {Errores}", errores.GetErrorsSummary()));
 ```
 

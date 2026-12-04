@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.EntityFrameworkCore — Repositorios sobre EF Core en el raíl funcional
+# MoralesLarios.OOFP.EntityFrameworkCore — Repositorios sobre EF Core en el raíl funcional
 
 Capa de repositorios genéricos sobre **Entity Framework Core 8** que convierte el acceso a datos en operaciones que devuelven [`MlResult<T>`](../docs/core-types/MlResult.md): con captura de excepciones y el "no encontrado" tratado como un `Fail` con mensaje propio.
 
@@ -341,8 +341,8 @@ MlResult<PagedResult<T>>       TryAllPagination         (PageRequest paginationI
                                                                   SortDirection orderBy = SortDirection.Ascending,
                                                                   Expression<Func<T, object>>? orderByField = null);
 Task<MlResult<PagedResult<T>>> TryAllPaginationAsync    (…, CancellationToken ct = default!);
-MlResult<PagedResult<T>>       TryGetDataPagination     (…, Expression<Func<T, bool>>? filter = null);
-Task<MlResult<PagedResult<T>>> TryGetDataPaginationAsync(…, CancellationToken ct = default!);
+MlResult<PagedResult<T>>       TryGetDataPagination     (PageRequest paginationInfo, Expression<Func<T, bool>>? filter = null, …);
+Task<MlResult<PagedResult<T>>> TryGetDataPaginationAsync(PageRequest paginationInfo, Expression<Func<T, bool>>? filter = null, …, CancellationToken ct = default!);
 ```
 
 ### Los tipos de paginación
@@ -732,9 +732,9 @@ public Task<MlResult<PagedResult<Vino>>> PaginaAsync(
         int pagina, int tamanyo, string? bodega, CancellationToken ct)
     => _vinos.TryGetDataPaginationAsync(
                  paginationInfo: (pagina, tamanyo),                       // 🔑 tupla implícita
+                 filter:         x => bodega == null || x.Bodega == bodega,  // 🔑 nunca null
                  orderBy:        SortDirection.Descending,
                  orderByField:   x => x.FechaEntrada,                     // 🔑 SIEMPRE ordena
-                 filter:         x => bodega == null || x.Bodega == bodega,  // 🔑 nunca null
                  ct:             ct);
 ```
 
@@ -794,7 +794,7 @@ services.AddScoped<IVinosRepo, VinosRepo>();
 await repo.TryAllPaginationAsync((1, 20), ct: ct);
 
 // ✅ BIEN: ordena y filtra explícitamente
-await repo.TryGetDataPaginationAsync((1, 20), SortDirection.Ascending, x => x.Id, x => true, ct);
+await repo.TryGetDataPaginationAsync((1, 20), x => true, SortDirection.Ascending, x => x.Id, ct);
 ```
 
 **Obtener el último registro:**
@@ -812,10 +812,10 @@ await orderedRepo.TryGetLastByAsync(x => x.Bodega == "Rioja", x => x.FechaEntrad
 **El `TotalCount` con filtro (ambas variantes lo respetan):**
 
 ```csharp
-var paginaSync = repo.TryGetDataPagination((1, 20), SortDirection.Ascending, x => x.Id,
-                                           x => x.Año == 2020);
-var paginaAsync = await repo.TryGetDataPaginationAsync((1, 20), SortDirection.Ascending, x => x.Id,
-                                                       x => x.Año == 2020, ct);
+var paginaSync = repo.TryGetDataPagination((1, 20), x => x.Año == 2020,
+                                            SortDirection.Ascending, x => x.Id);
+var paginaAsync = await repo.TryGetDataPaginationAsync((1, 20), x => x.Año == 2020,
+                                                       SortDirection.Ascending, x => x.Id, ct);
 ```
 
 **Modificación de entidades:**

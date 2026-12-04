@@ -102,8 +102,8 @@ En `MoralesLarios.OOFP.EntityFrameworkCore` ya están implementados y probados:
 // MoralesLarios.OOFP.EntityFrameworkCore/Repositories/IEfPaginator.cs, L24-55
     MlResult<PagedResult<T>>       TryAllPagination         (PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!);
     Task<MlResult<PagedResult<T>>> TryAllPaginationAsync    (PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!, CancellationToken ct = default!);
-    MlResult<PagedResult<T>>       TryGetDataPagination     (PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!, Expression<Func<T, bool>> filter = null!);
-    Task<MlResult<PagedResult<T>>> TryGetDataPaginationAsync(PageRequest paginationInfo, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!, Expression<Func<T, bool>> filter = null!, CancellationToken ct = default!);
+    MlResult<PagedResult<T>>       TryGetDataPagination     (PageRequest paginationInfo, Expression<Func<T, bool>> filter = null!, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!);
+    Task<MlResult<PagedResult<T>>> TryGetDataPaginationAsync(PageRequest paginationInfo, Expression<Func<T, bool>> filter = null!, SortDirection orderBy = SortDirection.Ascending, Expression<Func<T, object>> orderByField = null!, CancellationToken ct = default!);
 ```
 
 Y la jerarquía de interfaces ya los expone:

@@ -78,7 +78,7 @@ MoralesLarios.OOFP/
 │   ├── MlResultExtensions.cs            # Extensiones transversales (enriquecer, completar, acceso seguro)
 │   ├── MlResultBindExtensions.cs        # Operaciones Bind (+ TryBindBuild)
 │   ├── MlResultErrorDetailsExtensions.cs # Lectura/escritura/fusión de los Details del error
-│   ├── MlResultExecSelfExtensions.cs    # Operaciones ExecSelf (efectos secundarios)
+│   ├── MlResultTapExtensions.cs    # Operaciones Tap (efectos secundarios)
 │   ├── MlResultMapExtensions.cs         # Operaciones Map
 │   ├── MlResultMatchExtensions.cs       # Operaciones Match (salida del MlResult)
 │   ├── MlResultSeveralExtensions.cs     # Combine, FailIfNull, FailIfFalse, FailIfEmpty, Do
@@ -96,7 +96,7 @@ MoralesLarios.OOFP/
     ├── Bind/                         # Detalle de la familia Bind
     ├── Map/                          # Detalle de la familia Map
     ├── Match/                        # Detalle de la familia Match
-    ├── ExecSelf/                     # Detalle de la familia ExecSelf
+    ├── Tap/                     # Detalle de la familia Tap
     ├── Several/                      # Combine, FailIfNull, FailIfFalse, FailIfEmpty
     ├── Bucle/                        # Proyecciones sobre colecciones
     ├── EnsureFp/                     # Precondiciones funcionales (10 documentos)
@@ -246,7 +246,7 @@ construyen con la misma fórmula.
 | Pieza | Obligatoria | Significado |
 | --- | :---: | --- |
 | `Try` | No | Envuelve el delegado en un `try/catch`. La excepción se guarda en `Details["Ex"]`. |
-| **Prefijo** | Sí | La operación: `Bind`, `Map`, `ExecSelf`, `Match`, `Traverse`, `ChangeReturnResult`… |
+| **Prefijo** | Sí | La operación: `Bind`, `Map`, `Tap`, `Match`, `Traverse`, `ChangeReturnResult`… |
 | **Contexto** | No | Cuándo/cómo se ejecuta: `If`, `IfFail`, `IfValid`, `IfFailWithValue`, `IfFailWithException`, `IfFailWithoutException`, `Always`, `Ensure`, `While`, `Multi`… |
 | `Async` | No | Existe una variante asíncrona (fuente `Task<...>` y/o delegado asíncrono). |
 
@@ -258,7 +258,7 @@ Ejemplos leídos con la fórmula:
 | `TryBind` | Igual, capturando excepciones. |
 | `BindIfFailAsync` | Encadena **solo si el resultado venía fallido**, de forma asíncrona. |
 | `TryMapIfFailWithExceptionAsync` | Transforma en caso de fallo, recibiendo la excepción original, con `try/catch` y `await`. |
-| `ExecSelfIfValid` | Efecto secundario solo si el resultado es válido; **no cambia el resultado**. |
+| `TapIfValid` | Efecto secundario solo si el resultado es válido; **no cambia el resultado**. |
 
 ### Prefijos Principales
 
@@ -291,18 +291,18 @@ MlResult<ClienteDto> dto = ObtenerCliente(id).Map(c => c.ToDto());
 
 Detalle: [`Types/MlResultMapExtensions.md`](core-types/MlResultMapExtensions.md).
 
-#### **ExecSelf** — Efectos secundarios
+#### **Tap** — Efectos secundarios
 
 Ejecuta una acción (log, métrica, auditoría, evento) y **devuelve el resultado original intacto**. Es
 la forma de instrumentar una tubería sin romperla.
 
 ```csharp
 await ConfirmarPedidoAsync(pedido)
-          .ExecSelfIfValidAsync(p  => _log.LogInformation("Pedido {Id} confirmado", p.Id))
-          .ExecSelfIfFailAsync (er => _log.LogWarning("Fallo: {E}", er.GetErrorsSummary()));
+          .TapIfValidAsync(p  => _log.LogInformation("Pedido {Id} confirmado", p.Id))
+          .TapIfFailAsync (er => _log.LogWarning("Fallo: {E}", er.GetErrorsSummary()));
 ```
 
-Detalle: [`Types/MlResultExecSelfExtensions.md`](core-types/MlResultExecSelfExtensions.md).
+Detalle: [`Types/MlResultTapExtensions.md`](core-types/MlResultTapExtensions.md).
 
 #### **Match** — Salida del `MlResult`
 
@@ -409,7 +409,7 @@ sobrecargas de cada método) está en [`docs/core-types/`](core-types/README.md)
 | `Types/MlResultBindExtensions.cs` | `Bind`, `BindMulti`, `BindIf`, `BindIfFail*`, `BindAlways`, `TryBindBuild*` | [`MlResultBindExtensions.md`](core-types/MlResultBindExtensions.md) |
 | `Types/MlResultMapExtensions.cs` | `Map`, `MapEnsure`, `MapIf`, `MapIfFail*`, `MapAlways` | [`MlResultMapExtensions.md`](core-types/MlResultMapExtensions.md) |
 | `Types/MlResultMatchExtensions.cs` | `Match`, `TryMatch` y las sobrecargas «todo en uno» | [`MlResultMatchExtensions.md`](core-types/MlResultMatchExtensions.md) |
-| `Types/MlResultExecSelfExtensions.cs` | `ExecSelf*`: efectos secundarios sin alterar el resultado | [`MlResultExecSelfExtensions.md`](core-types/MlResultExecSelfExtensions.md) |
+| `Types/MlResultTapExtensions.cs` | `Tap*`: efectos secundarios sin alterar el resultado | [`MlResultTapExtensions.md`](core-types/MlResultTapExtensions.md) |
 | `Types/MlResultSeveralExtensions.cs` | `CombineAll`, `FailIfNull`, `FailIfEmpty`, `FailIfFalse`, `Do` | [`MlResultSeveralExtensions.md`](core-types/MlResultSeveralExtensions.md) |
 | `Types/MlResultCollections.cs` | `Traverse*`, `TraverseSplit*`, `Fusion*` | [`MlResultCollections.md`](core-types/MlResultCollections.md) |
 | `Types/MlResultConversions.cs` | `ToMlResult*`, `TryToMlResult*`, boxing | [`MlResultConversions.md`](core-types/MlResultConversions.md) |
@@ -430,7 +430,7 @@ sobrecargas de cada método) está en [`docs/core-types/`](core-types/README.md)
 | Recuperarte de un fallo con otra operación que puede fallar | `BindIfFail` |
 | Reaccionar distinto según **la excepción** | `BindIfFailWithException` |
 | Reaccionar solo a fallos **de negocio** (sin excepción) | `BindIfFailWithoutException` |
-| Registrar/auditar sin alterar el flujo | `ExecSelf*` |
+| Registrar/auditar sin alterar el flujo | `Tap*` |
 | Ejecutar código **siempre** (limpieza, caché) | `BindAlways` / `MapAlways` |
 | Combinar resultados de **tipos distintos** | `CombineAll` |
 | Construir un objeto acumulando **todos** los errores | `TryBindBuild` |
@@ -660,8 +660,8 @@ MlResult<Pedido> resultado = EnsureFp.NotNull(dto, "Datos obligatorios")
 ### 3. Instrumentar sin ensuciar
 
 ```csharp
-await resultado.ExecSelfIfValidAsync(p  => _metricas.Incr("pedido.ok"))
-               .ExecSelfIfFailAsync (er => _log.LogWarning("{E}", er.GetErrorsSummary()));
+await resultado.TapIfValidAsync(p  => _metricas.Incr("pedido.ok"))
+               .TapIfFailAsync (er => _log.LogWarning("{E}", er.GetErrorsSummary()));
 ```
 
 ### 4. Recuperación por capas
@@ -715,8 +715,8 @@ public Task<MlResult<ClienteDto>> AltaAsync(AltaClienteDto dto) =>
         // 5. Contexto para diagnóstico si algo salió mal.
         .AddValueDetailIfFailAsync(dto)
         // 6. Efectos secundarios, sin alterar el resultado.
-        .ExecSelfIfValidAsync(c  => _log.LogInformation("Cliente {Id} creado", c.Id))
-        .ExecSelfIfFailAsync (er => _log.LogWarning("Alta rechazada: {E}",
+        .TapIfValidAsync(c  => _log.LogInformation("Cliente {Id} creado", c.Id))
+        .TapIfFailAsync (er => _log.LogWarning("Alta rechazada: {E}",
                                                    er.GetErrorsSummary()))
         // 7. Salida del dominio.
         .MapAsync(c => c.ToDto());
@@ -786,7 +786,7 @@ Un documento por cada archivo fuente, con **todas** las sobrecargas reales.
 | [`MlResultBindExtensions.md`](core-types/MlResultBindExtensions.md) | `Types/MlResultBindExtensions.cs` | `Bind`, `BindMulti`, `BindIf`, `BindIfFail*`, `BindAlways`, `TryBindBuild*` |
 | [`MlResultMapExtensions.md`](core-types/MlResultMapExtensions.md) | `Types/MlResultMapExtensions.cs` | `Map`, `MapEnsure`, `MapIf`, `MapIfFail*`, `MapAlways` |
 | [`MlResultMatchExtensions.md`](core-types/MlResultMatchExtensions.md) | `Types/MlResultMatchExtensions.cs` | `Match`, `TryMatch` y las sobrecargas «todo en uno» |
-| [`MlResultExecSelfExtensions.md`](core-types/MlResultExecSelfExtensions.md) | `Types/MlResultExecSelfExtensions.cs` | `ExecSelf*`: efectos laterales sin alterar el resultado |
+| [`MlResultTapExtensions.md`](core-types/MlResultTapExtensions.md) | `Types/MlResultTapExtensions.cs` | `Tap*`: efectos laterales sin alterar el resultado |
 | [`MlResultSeveralExtensions.md`](core-types/MlResultSeveralExtensions.md) | `Types/MlResultSeveralExtensions.cs` | `FailIfEmpty`, `FailIfNull`, `FailIfFalse`, `CombineAll`, `Do` |
 | [`MlResultErrorDetailsExtensions.md`](core-types/MlResultErrorDetailsExtensions.md) | `Types/MlResultErrorDetailsExtensions.cs` | Leer, escribir y fusionar los `Details` del error |
 | [`MlResultCollections.md`](core-types/MlResultCollections.md) | `Types/MlResultCollections.cs` | `Traverse*`, `TraverseSplit*`, `Fusion*` |
@@ -830,16 +830,16 @@ Un documento por cada archivo fuente, con **todas** las sobrecargas reales.
 | 1 | [`1_Match.md`](Match/1_Match.md) | ⭐ `Match` y `TryMatch`: materializar el resultado final |
 | 2 | [`2_MatchAll.md`](Match/2_MatchAll.md) | Sobrecargas «todo en uno» y patrones de salida |
 
-#### `ExecSelf` — efectos laterales sin alterar el resultado
+#### `Tap` — efectos laterales sin alterar el resultado
 
 | # | Documento | Tema |
 |---|-----------|------|
-| 1 | [`1_ExecSelf.md`](ExecSelf/1_ExecSelf.md) | ⭐ `ExecSelf` y `TryExecSelf`: instrumentar la tubería |
-| 2 | [`2_ExecSelfIfValid.md`](ExecSelf/2_ExecSelfIfValid.md) | Solo en la rama válida |
-| 3 | [`3_ExecSelfIfFail.md`](ExecSelf/3_ExecSelfIfFail.md) | Solo en la rama de fallo |
-| 4 | [`4_ExecSelfIfFailWithValue.md`](ExecSelf/4_ExecSelfIfFailWithValue.md) | Al fallar, usando el valor original |
-| 5 | [`5_ExecSelfIfFailWithException.md`](ExecSelf/5_ExecSelfIfFailWithException.md) | Al fallar, con la excepción capturada |
-| 6 | [`6_ExecSelfIfFailWithoutException.md`](ExecSelf/6_ExecSelfIfFailWithoutException.md) | Al fallar sin excepción (error de negocio) |
+| 1 | [`1_Tap.md`](Tap/1_Tap.md) | ⭐ `Tap` y `TryTap`: instrumentar la tubería |
+| 2 | [`2_TapIfValid.md`](Tap/2_TapIfValid.md) | Solo en la rama válida |
+| 3 | [`3_TapIfFail.md`](Tap/3_TapIfFail.md) | Solo en la rama de fallo |
+| 4 | [`4_TapIfFailWithValue.md`](Tap/4_TapIfFailWithValue.md) | Al fallar, usando el valor original |
+| 5 | [`5_TapIfFailWithException.md`](Tap/5_TapIfFailWithException.md) | Al fallar, con la excepción capturada |
+| 6 | [`6_TapIfFailWithoutException.md`](Tap/6_TapIfFailWithoutException.md) | Al fallar sin excepción (error de negocio) |
 
 #### `Several` — puentes desde el mundo imperativo
 
@@ -862,7 +862,7 @@ Un documento por cada archivo fuente, con **todas** las sobrecargas reales.
 | 5 | [`5_EnsureFpCollections.md`](EnsureFp/5_EnsureFpCollections.md) | Cardinalidad, duplicados, elementos nulos y predicados por elemento |
 | 6 | [`6_EnsureFpTypes.md`](EnsureFp/6_EnsureFpTypes.md) | `Guid`, `enum`, fechas, `Uri`, email y rutas del sistema de archivos |
 | 7 | [`7_EnsureFpNullables.md`](EnsureFp/7_EnsureFpNullables.md) | `Nullable<T>`: desenvolver el valor validando a la vez |
-| 8 | [`8_EnsureFpAsync.md`](EnsureFp/8_EnsureFpAsync.md) | Fuentes `Task<T>`, predicados asíncronos y `CancellationToken` |
+| 8 | [`8_EnsureFpAsync.md`](EnsureFp/8_EnsureFpAsync.md) | Contrapartes `Async` de todas las reglas, fuentes `Task<T>`, predicados asíncronos y `CancellationToken` |
 | 9 | [`9_EnsureFpMessages.md`](EnsureFp/9_EnsureFpMessages.md) | `EnsureFpMessages`: las plantillas de los mensajes automáticos |
 
 ### Utilidades y transformaciones
@@ -890,7 +890,7 @@ Un documento por cada archivo fuente, con **todas** las sobrecargas reales.
 1. [`EnsureFp/EnsureFp.md`](EnsureFp/EnsureFp.md) — entrar al carril validando (y [`2_EnsureFpAggregation.md`](EnsureFp/2_EnsureFpAggregation.md) si necesitas acumular errores)
 2. [`Transformations/Transformations.md`](Transformations/Transformations.md) — envolver código que lanza
 3. [`Bind/3_Bind.md`](Bind/3_Bind.md) → [`Map/1_Map.md`](Map/1_Map.md) → [`Match/1_Match.md`](Match/1_Match.md)
-4. [`ExecSelf/1_ExecSelf.md`](ExecSelf/1_ExecSelf.md) — logging sin romper la cadena
+4. [`Tap/1_Tap.md`](Tap/1_Tap.md) — logging sin romper la cadena
 
 **Si necesitas manejar colecciones:**
 

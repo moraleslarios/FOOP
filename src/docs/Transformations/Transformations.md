@@ -22,7 +22,7 @@
 ## Introducción
 
 `MlResultConversions` es la clase de **fábricas y conversiones** de la librería. Es la
-menos vistosa y la más usada: todos los demás operadores (`Map`, `Bind`, `ExecSelf`…)
+menos vistosa y la más usada: todos los demás operadores (`Map`, `Bind`, `Tap`…)
 dependen de ella internamente. Cubre cuatro necesidades:
 
 1. **Entrar al carril**: convertir un valor o un error en `MlResult<T>`.
@@ -143,7 +143,7 @@ Las 14 sobrecargas tienen su gemela `ToMlResultFailAsync<T>`, que simplemente a�
 
 Aquí está el valor real de esta clase: **convertir excepciones en fallos del carril**. Es la
 maquinaria que usan por debajo todos los operadores `Try*` (`TryMap`, `TryBind`,
-`TryExecSelf`…).
+`TryTap`…).
 
 ### Firmas principales
 
@@ -195,7 +195,7 @@ Func<string, Pedido> deserializar = json => JsonSerializer.Deserialize<Pedido>(j
 var r = deserializar.TryToMlResult(json, ex => $"JSON inválido: {ex.Message}");
 
 // La excepción original sigue disponible
-r.ExecSelfIfFailWithException(ex => _log.LogError(ex, "Fallo al deserializar"));
+r.TapIfFailWithException(ex => _log.LogError(ex, "Fallo al deserializar"));
 ```
 
 ### Uso con `Action`: efectos laterales seguros
@@ -247,12 +247,12 @@ public static MlResult<T> TryToMlResultErrors<T>(this Action<MlErrorDetails> sou
 | La acción se ejecuta sin lanzar | `Fail` con los **errores originales** intactos |
 | La acción lanza | `Fail` con los originales **más** la excepción añadida (`AppendExErrorDetail`) |
 
-🔑 Este es el mecanismo que hace que `TryExecSelfIfFail` y compañía **nunca pierdan el error
+🔑 Este es el mecanismo que hace que `TryTapIfFail` y compañía **nunca pierdan el error
 original**, ni siquiera cuando el propio logger falla. Es un detalle de diseño excelente:
 un fallo en la telemetría no puede ocultar el fallo de negocio.
 
 ```csharp
-// Uso interno típico (lo verás en ExecSelf/Bind/Map con Try*)
+// Uso interno típico (lo verás en Tap/Bind/Map con Try*)
 Action<MlErrorDetails> notificar = err => _alertas.Enviar(err.GetErrorsSummary());
 
 var resultado = notificar.TryToMlResultErrors<Pedido>(erroresOriginales,
@@ -475,7 +475,7 @@ public class ImportadorService
                                   ex => "El contenido del archivo no tiene el formato esperado");
                    })
                    .Bind(lista => lista.FailIfEmpty("El archivo no contiene pedidos")!)
-                   .ExecSelfIfFailWithException(ex => _log.LogError(ex, "Importación fallida"));
+                   .TapIfFailWithException(ex => _log.LogError(ex, "Importación fallida"));
     }
 }
 ```
@@ -527,7 +527,7 @@ public MlResult<Documento> Publicar(Documento doc)
                                               ? "Error de red al subir el documento"
                                               : "No se pudo publicar el documento")
                 .Map(d => d with { Publicado = true, FechaPublicacion = DateTime.UtcNow })
-                .ExecSelfIfFailWithException(ex => _log.LogWarning(ex, "Publicación fallida de {Id}", doc.Id));
+                .TapIfFailWithException(ex => _log.LogWarning(ex, "Publicación fallida de {Id}", doc.Id));
 }
 ```
 
@@ -588,7 +588,7 @@ var r = validacion.Match(valid: c   => Procesar(c),
 var ex = (Exception)resultado.FailureDetails.Metadata["Ex"];   // la clave real es ExceptionMetadataKey = "Ex"
 
 // ✅ Usa el accesor oficial
-resultado.ExecSelfIfFailWithException(ex => _log.LogError(ex, "…"));
+resultado.TapIfFailWithException(ex => _log.LogError(ex, "…"));
 
 
 // ❌ SecureGetValueFromMlResultBoxed en código de aplicación
@@ -620,7 +620,7 @@ var dto = resultado.Match(valid: p => p.ToDto(), fail: _ => null);
 9. **Prefiere `ToMlResultAsync` a `ToMlTaskResult`**: son equivalentes, pero el primero sigue
    la convención de nombres.
 10. **No dupliques la maquinaria `Try*`**: si necesitas capturar excepciones dentro del
-    carril, usa directamente `TryMap`, `TryBind` o `TryExecSelf`, que ya la usan por dentro.
+    carril, usa directamente `TryMap`, `TryBind` o `TryTap`, que ya la usan por dentro.
 
 ---
 
@@ -656,5 +656,5 @@ var dto = resultado.Match(valid: p => p.ToDto(), fail: _ => null);
 - [`FailIfNull`](../Several/2_FailIfNull.md) — rechazar valores nulos al entrar
 - [`TryMap`](../Map/1_Map.md) y [`TryBind`](../Bind/3_Bind.md) — captura de excepciones dentro del carril
 - [`MapIfFailWithException`](../Map/6_MapIfFailWithException.md) — recuperar la excepción de `Details`
-- [`ExecSelf`](../ExecSelf/1_ExecSelf.md) — efectos laterales seguros
+- [`Tap`](../Tap/1_Tap.md) — efectos laterales seguros
 - [`Match`](../Match/1_Match.md) — salir del carril de forma tipada

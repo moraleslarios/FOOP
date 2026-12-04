@@ -1,4 +1,4 @@
-# `EnsureFp` — Mensajes automáticos y claves de detalle
+﻿# `EnsureFp` — Mensajes automáticos y claves de detalle
 
 > Archivos fuente: `Helpers/EnsureFpMessages.cs` y `Helpers/Constants.cs`.
 
@@ -20,7 +20,7 @@
 ## Qué aporta este bloque
 
 Las variantes `*Arg` de `EnsureFp` generan el mensaje de error por ti. Ese texto **no está esparcido
-por los ocho ficheros de reglas**: vive centralizado en la clase interna `EnsureFpMessages`.
+por los nueve ficheros de reglas**: vive centralizado en la clase interna `EnsureFpMessages`.
 
 Esa decisión tiene tres consecuencias prácticas:
 

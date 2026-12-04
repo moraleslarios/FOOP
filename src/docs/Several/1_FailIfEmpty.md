@@ -328,7 +328,7 @@ var tarifas   = (await _tarifas.ActivasAsync()).FailIfEmpty(ErroresCatalogo.SinT
 var almacenes = (await _almacenes.OperativosAsync()).FailIfEmpty(ErroresCatalogo.SinAlmacenes)!;
 
 // Y al reportar, los detalles vienen incluidos
-tarifas.ExecSelfIfFail(err => _log.LogWarning("{Desc}", err.GetMetadataSummary()));
+tarifas.TapIfFail(err => _log.LogWarning("{Desc}", err.GetMetadataSummary()));
 ```
 
 ### Ejemplo 5: qué no hacer

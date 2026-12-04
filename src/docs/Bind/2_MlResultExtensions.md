@@ -105,12 +105,12 @@ public static MlResult<T> AddValueDetailIfFail<T, TValue>(this MlResult<T> sourc
 var resultado = ProcesarLinea(linea)
     .AddValueDetailIfFail(linea);          // Guarda la línea original en Details["Value"]
 
-resultado.ExecSelfIfFailWithValue<Registro, LineaCsv>((errores, lineaMala) =>
+resultado.TapIfFailWithValue<Registro, LineaCsv>((errores, lineaMala) =>
     _log.LogWarning("Línea {N} descartada: {E}", lineaMala.Numero, errores.GetErrorsSummary()));
 ```
 
 > 💡 Es el hermano de [`AddValueIfFail`](../core-types/MlResultErrorDetailsExtensions.md) y el requisito
-> previo de [`ExecSelfIfFailWithValue`](../ExecSelf/4_ExecSelfIfFailWithValue.md),
+> previo de [`TapIfFailWithValue`](../Tap/4_TapIfFailWithValue.md),
 > [`BindIfFailWithValue`](7_BindIfFailWithValue.md) y
 > [`MapIfFailWithValue`](../Map/5_MapIfFailWithValue.md).
 
@@ -142,7 +142,7 @@ var resultado = ObtenerPedido(id)
     .CompleteWithDataValueIfValid()
     .Bind(p => CalcularTotales(p))          // Aquí ya trabajamos con un Totales, no con el Pedido
     .Bind(t => Facturar(t))
-    .ExecSelfIfFail(errores =>
+    .TapIfFail(errores =>
         errores.GetMetadataValue<Pedido>().Match(
             valid: pedido => _log.LogError("Falló la facturación del pedido {Id}", pedido.Id),
             fail:  _      => _log.LogError("Falló la facturación (sin contexto de pedido)")));
@@ -248,7 +248,7 @@ public class GestorPedidos
                 .AddMlErrorDetailIfFailAsync("[Facturación] La emisión de la factura ha fallado")
 
                 // Un único punto de observabilidad, con la historia completa del fallo.
-                .ExecSelfIfFailAsync(errores =>
+                .TapIfFailAsync(errores =>
                 {
                     var contexto = errores.GetMetadataValue<Pedido>()
                                           .Match(valid: p => $"pedido {p.Id}, total {p.Total:C}",
@@ -280,8 +280,8 @@ public MlResult<ResumenImportacion> Importar(IEnumerable<LineaCsv> lineas)
     {
         ProcesarLinea(linea)
             .AddValueDetailIfFail(linea)               // Guardamos la línea original
-            .ExecSelfIfValid(r => aceptadas.Add(r))
-            .ExecSelfIfFailWithValue<Registro, LineaCsv>((errores, mala) =>
+            .TapIfValid(r => aceptadas.Add(r))
+            .TapIfFailWithValue<Registro, LineaCsv>((errores, mala) =>
                 rechazadas.Add(new LineaRechazada(mala.Numero,
                                                   mala.Contenido,
                                                   errores.GetErrorMessages())));
@@ -368,5 +368,5 @@ encadenarlos con total libertad sin alterar la semántica de la tubería.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetDetail`, `AddValueIfFail`, `GetException`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — `MlError`, `MlErrorDetails` y las claves convencionales.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — la forma idiomática de salir de `MlResult<T>`.
-- [`../ExecSelf/4_ExecSelfIfFailWithValue.md`](../ExecSelf/4_ExecSelfIfFailWithValue.md) — consumir el valor guardado en el fallo.
+- [`../Tap/4_TapIfFailWithValue.md`](../Tap/4_TapIfFailWithValue.md) — consumir el valor guardado en el fallo.
 - [`../Transformations/Transformations.md`](../Transformations/Transformations.md) — crear resultados desde valores y mensajes.

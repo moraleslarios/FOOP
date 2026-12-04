@@ -371,7 +371,7 @@ public MlResult<Envio> PrepararEnvio(Pedido pedido)
                                  new Dictionary<string, object> { ["PedidoId"]      = par.Pedido.Id,
                                                                   ["DestinatarioId"] = par.Destinatario.Id }))
                              .Map(dir => new Envio(par.Pedido, par.Destinatario, dir)))
-             .ExecSelfIfFail(err => _log.LogWarning("Envío no preparado: {Desc}", err.GetErrorsSummary()));
+             .TapIfFail(err => _log.LogWarning("Envío no preparado: {Desc}", err.GetErrorsSummary()));
 ```
 
 ### Ejemplo 5: qué no hacer

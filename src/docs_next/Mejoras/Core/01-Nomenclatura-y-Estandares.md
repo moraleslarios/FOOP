@@ -567,7 +567,8 @@ El patrón `Ml` + `Result` + `<Familia>` + `Extensions` se repite en:
 | `MlResultBindExtensions` | `MoralesLarios.OOFP.Types.MlResultBindExtensions` |
 | `MlResultMapExtensions` | `MoralesLarios.OOFP.Types.MlResultMapExtensions` |
 | `MlResultMatchExtensions` | `MoralesLarios.OOFP.Types.MlResultMatchExtensions` |
-| `MlResultExecSelfExtensions` | `MoralesLarios.OOFP.Types.MlResultExecSelfExtensions` |
+| `MlResultTapExtensions` | `MoralesLarios.OOFP.Types.MlResultTapExtensions` |
+| `MlResultExecSelfExtensions` (puente `[Obsolete]`) | `MoralesLarios.OOFP.Types.MlResultExecSelfExtensions` |
 | `MlResultSeveralExtensions` | `MoralesLarios.OOFP.Types.MlResultSeveralExtensions` |
 | `MlResultErrorDetailsExtensions` | `MoralesLarios.OOFP.Types.MlResultErrorDetailsExtensions` |
 | `MlResultExtensions` | `MoralesLarios.OOFP.Types.MlResultExtensions` |

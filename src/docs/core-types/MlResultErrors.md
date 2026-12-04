@@ -203,7 +203,7 @@ MlErrorDetails detalles = MlErrorDetails.FromErrorMessage("Validación fallida")
 | `ContainsMetadata(string key)` | `bool` | ¿Existe una clave arbitraria? |
 
 Estos predicados son exactamente los que usan internamente las familias `*WithException` y
-`*WithoutException` de `Bind`, `Map` y `ExecSelf` para decidir si actúan.
+`*WithoutException` de `Bind`, `Map` y `Tap` para decidir si actúan.
 
 ```csharp
 if (errores.ContainsException())
@@ -270,7 +270,7 @@ public async Task<IActionResult> ObtenerTarifaAsync(string divisa)
     return await _servicio.ObtenerTarifaAsync(divisa)
         // Guardamos el contexto de la petición en los detalles del error, si falla.
         .AddMlErrorDetailIfFailAsync("Divisa", divisa)
-        .ExecSelfIfFailAsync(errores =>
+        .TapIfFailAsync(errores =>
         {
             if (errores.ContainsException())
                 _log.LogError("Error técnico obteniendo la tarifa: {Detalle}", errores.ToDescription());

@@ -79,13 +79,13 @@ var resultado = ValidarPedido(dto)          // pongamos que falla con 3 errores
 
 ⚠️ **Esto es intencionado, pero peligroso.** Si lo usas en medio de una tubería, silencias todos los fallos anteriores sin dejar rastro. Usa Forma A solo cuando:
 
-1. Estés al final de la tubería y ya hayas registrado los errores (por ejemplo con un `ExecSelfIfFail` previo), **o**
+1. Estés al final de la tubería y ya hayas registrado los errores (por ejemplo con un `TapIfFail` previo), **o**
 2. El valor que produces sea realmente independiente del resultado anterior (recargar un estado completo, devolver un acuse de recibo, etc.).
 
 ```csharp
 // ✅ Patrón correcto: registrar primero, descartar después
 var acuse = await ProcesarLoteAsync(lote)
-                    .ExecSelfIfFailAsync(err => _log.LogErrorAsync(err.GetErrorsSummary()))
+                    .TapIfFailAsync(err => _log.LogErrorAsync(err.GetErrorsSummary()))
                     .MapAlwaysAsync(() => _repo.RecargarEstadoLoteAsync(lote.Id));
 ```
 
@@ -271,7 +271,7 @@ Existe la batería equivalente de `TryMapAlwaysAsync` para las dos formas, con l
 | Recuperarme **solo** de los fallos | [`MapIfFail`](4_MapIfFail.md) |
 | Recuperarme solo de los fallos **técnicos** | [`MapIfFailWithException`](6_MapIfFailWithException.md) |
 | Recuperarme solo de los fallos **de negocio** | [`MapIfFailWithoutException`](7_MapIfFailWithoutException.md) |
-| Ejecutar un **efecto** siempre, sin cambiar el resultado | [`ExecSelf`](../ExecSelf/1_ExecSelf.md) |
+| Ejecutar un **efecto** siempre, sin cambiar el resultado | [`Tap`](../Tap/1_Tap.md) |
 | Proteger un delegado que puede lanzar | `TryMapAlways` |
 
 ---
@@ -285,7 +285,7 @@ public async Task<IActionResult> Crear(CrearPedidoDto dto)
 {
     var respuesta = await ValidarAsync(dto)
                             .BindAsync(_servicio.CrearAsync)
-                            .ExecSelfIfFailAsync(err => _log.LogWarningAsync(err.GetErrorsSummary()))
+                            .TapIfFailAsync(err => _log.LogWarningAsync(err.GetErrorsSummary()))
                             .MapAlwaysAsync(
                                 funcValidAlwaysAsync: p   => ApiRespuesta<int>.Ok(p.Id).ToAsync(),
                                 funcFailAlwaysAsync : err => ApiRespuesta<int>
@@ -336,7 +336,7 @@ Fíjate en `err.GetException().IsSuccess` como forma idiomática de preguntar "�
 // sea cual sea el resultado de la tanda: la fuente de verdad es la base de datos.
 public async Task<MlResult<EstadoCarrito>> AplicarCambiosAsync(Guid carritoId, IEnumerable<Cambio> cambios)
     => await AplicarUnoAUnoAsync(carritoId, cambios)
-                 .ExecSelfIfFailAsync(err => _log.LogWarningAsync(
+                 .TapIfFailAsync(err => _log.LogWarningAsync(
                      "Algunos cambios del carrito {Id} no se aplicaron: {D}", carritoId, err.GetErrorsSummary()))
                  // El delegado es síncrono en su firma de entrada → esta sobrecarga SÍ espera el origen
                  .MapAlwaysAsync(() => _repo.LeerEstadoAsync(carritoId));
@@ -383,7 +383,7 @@ var r3 = await GuardarEnBdAsync(entidad)
 // ✅ BIEN: registrar antes de descartar, y garantizar el orden con un await explícito
 var guardado = await GuardarEnBdAsync(entidad);
 var r4 = await guardado
-                 .ExecSelfIfFailAsync(err => _log.LogErrorAsync(err.GetErrorsSummary()))
+                 .TapIfFailAsync(err => _log.LogErrorAsync(err.GetErrorsSummary()))
                  .MapAlwaysAsync(() => LeerDeBd(entidad.Id));   // delegado síncrono → espera el origen
 
 // ✅ BIEN: si necesitas los datos de cada rama, usa la Forma B
@@ -398,7 +398,7 @@ var r5 = ObtenerCliente(id)
 
 1. **Usa la Forma B casi siempre.** La Forma A tira a la basura toda la información del resultado anterior; la Forma B te obliga a decidir qué hacer con cada rama, que es lo que normalmente quieres.
 
-2. **Registra los errores antes de descartarlos.** Un `ExecSelfIfFail` inmediatamente antes de un `MapAlways` de Forma A es el patrón que evita fallos invisibles.
+2. **Registra los errores antes de descartarlos.** Un `TapIfFail` inmediatamente antes de un `MapAlways` de Forma A es el patrón que evita fallos invisibles.
 
 3. **Coloca `MapAlways` al final de la tubería**, no en el medio. En el medio convierte un fallo en éxito y las operaciones posteriores trabajarán sobre datos que nunca se validaron.
 
@@ -412,7 +412,7 @@ var r5 = ObtenerCliente(id)
 
 8. **Distingue fallo técnico de fallo de negocio dentro de `funcFailAlways`** con `err.GetException().IsSuccess`. Así una sola llamada a `MapAlways` puede producir respuestas diferenciadas (503 vs. 400, rojo vs. ámbar).
 
-9. **No uses `MapAlways` para efectos secundarios.** Si solo quieres registrar o notificar sin cambiar el resultado, la herramienta correcta es [`ExecSelf`](../ExecSelf/1_ExecSelf.md).
+9. **No uses `MapAlways` para efectos secundarios.** Si solo quieres registrar o notificar sin cambiar el resultado, la herramienta correcta es [`Tap`](../Tap/1_Tap.md).
 
 ---
 
@@ -420,7 +420,7 @@ var r5 = ObtenerCliente(id)
 
 - `MapAlways` produce un valor **con independencia** del estado del `MlResult` de entrada; es el punto donde el carril de error se cierra.
 - Tiene **dos formas**: A `Func<TResult>` (ignora por completo el origen: su cuerpo es literalmente `=> funcAlways();`) y B `(funcValidAlways, funcFailAlways)` (delega en `source.Match` y da acceso al valor y a los errores).
-- La Forma A **descarta todos los errores sin dejar rastro**: regístralos antes con `ExecSelfIfFail`.
+- La Forma A **descarta todos los errores sin dejar rastro**: regístralos antes con `TapIfFail`.
 - ⚠️ La sobrecarga `MapAlwaysAsync(Task<MlResult<T>>, Func<Task<TResult>>)` **no hace `await` del origen**; si el orden importa, espera el origen explícitamente o usa la sobrecarga con delegado síncrono.
 - La Forma A comparte cuerpo exacto con [`BindAlways(funcAlways)`](../Bind/10_BindAlways.md) y con [`Match(funcAll)`](../Match/2_MatchAll.md): son alias por legibilidad.
 - Frente a `Match`, `MapAlways` devuelve `MlResult<TResult>` y por tanto **permite seguir encadenando**.
@@ -438,6 +438,6 @@ var r5 = ObtenerCliente(id)
 - [`../Bind/10_BindAlways.md`](../Bind/10_BindAlways.md) — la versión `Bind`, cuando el delegado devuelve `MlResult`.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — salir del carril con un valor desnudo.
 - [`../Match/2_MatchAll.md`](../Match/2_MatchAll.md) — la sobrecarga `Match(Func<TResult>)`, gemela de la Forma A.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — efectos secundarios en ambas ramas sin alterar el resultado.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — efectos secundarios en ambas ramas sin alterar el resultado.
 - [`../Types/MlResultMapExtensions.md`](../core-types/MlResultMapExtensions.md) — inventario completo de la familia `Map`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — estructura real de `MlError` y `MlErrorDetails`.

@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Application — Servicios CRUD genéricos con DTOs y ProblemDetails
+# MoralesLarios.OOFP.Application — Servicios CRUD genéricos con DTOs y ProblemDetails
 
 Capa de aplicación que se sitúa entre los repositorios de [`MoralesLarios.OOFP.EntityFrameworkCore`](../MoralesLarios.OOFP.EntityFrameworkCore/README.md) y los controladores web. Aporta tres cosas en un solo tipo genérico: **CRUD completo**, **mapeo automático entidad ⇄ DTO** con [Mapster](https://github.com/MapsterMapper/Mapster) y **trazado del inicio y del final** de cada operación, todo sobre el raíl de [`MlResult<T>`](../docs/core-types/MlResult.md).
 
@@ -802,7 +802,7 @@ await _service.UpdateAsync(dto, ct);
 await _service.GetPagedAsync(ct);
 
 // ✅ BIEN: pagina con el repositorio directamente
-await _repoPaginado.TryGetDataPaginationAsync((1, 25), SortDirection.Ascending, x => x.Id, x => true, ct)
+await _repoPaginado.TryGetDataPaginationAsync((1, 25), x => true, SortDirection.Ascending, x => x.Id, ct)
                    .MapAsync(p => p.Items.Adapt<IEnumerable<VinoDto>>());
 ```
 

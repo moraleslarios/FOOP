@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -8,7 +8,7 @@ namespace MoralesLarios.OOFP.Types;
 /// </summary>
 /// <remarks>
 /// <b>Semántica de la familia <c>Try*</c></b> · los miembros cuyo nombre empieza por <c>Try</c>
-/// (<c>TryExecSelf</c> y sus variantes) envuelven la ejecución en un <c>try/catch</c> y convierten
+/// (<c>TryTap</c> y sus variantes) envuelven la ejecución en un <c>try/catch</c> y convierten
 /// la excepción capturada en un fallo de <see cref="MlResult{T}"/>. <b>No</b> devuelven
 /// <see langword="bool"/> ni usan parámetros <c>out</c>, al contrario que <c>TryParse</c> o
 /// <c>TryGetValue</c> de la BCL. Si necesita la forma de la BCL, use
@@ -21,11 +21,11 @@ namespace MoralesLarios.OOFP.Types;
 /// cancelación.
 /// </para>
 /// </remarks>
-public static class MlResultExecSelfExtensions
+public static partial class MlResultTapExtensions
 {
 
 
-    #region ExecSelf
+    #region Tap
 
 
 
@@ -39,7 +39,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Action executed when the source is valid.</param>
     /// <param name="actionFail">Action executed when the source is a failure.</param>
     /// <returns>The same <paramref name="source"/> result, unchanged.</returns>
-    public static MlResult<T> ExecSelf<T>(this MlResult<T>             source, 
+    public static MlResult<T> Tap<T>(this MlResult<T>             source,
                                                Action<T>               actionValid,
                                                Action<MlErrorDetails> actionFail)
         => source.Match(
@@ -56,7 +56,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TapAsync<T>(this MlResult<T>                 source,
                                                                 Func<T              , Task> actionValidAsync,
                                                                 Func<MlErrorDetails, Task> actionFailAsync)
         => await source.MatchAsync(
@@ -73,7 +73,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                 Func<T              , Task> actionValidAsync,
                                                                 Func<MlErrorDetails, Task> actionFailAsync)
         => await sourceAsync.MatchAsync(
@@ -90,10 +90,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                 Action<T>                   actionValid,
                                                                 Func<MlErrorDetails, Task> actionFailAsync)
-        => await (await sourceAsync).ExecSelfAsync(actionValid.ToFuncTask(), actionFailAsync);
+        => await (await sourceAsync).TapAsync(actionValid.ToFuncTask(), actionFailAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -104,10 +104,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                 Func<T              , Task> actionValidAsync,
                                                                 Action<MlErrorDetails>     actionFail)
-        => await (await sourceAsync).ExecSelfAsync(actionValidAsync, actionFail.ToFuncTask());
+        => await (await sourceAsync).TapAsync(actionValidAsync, actionFail.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -118,10 +118,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                 Action<T>               actionValid,
                                                                 Action<MlErrorDetails> actionFail)
-        => await (await sourceAsync).ExecSelfAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask());
+        => await (await sourceAsync).TapAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -132,10 +132,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TapAsync<T>(this MlResult<T>                 source,
                                                                 Action<T>                   actionValid,
                                                                 Func<MlErrorDetails, Task> actionFailAsync)
-        => await source.ExecSelfAsync(actionValid.ToFuncTask(), actionFailAsync);
+        => await source.TapAsync(actionValid.ToFuncTask(), actionFailAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -146,10 +146,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TapAsync<T>(this MlResult<T>                 source,
                                                                 Func<T              , Task> actionValidAsync,
                                                                 Action<MlErrorDetails>     actionFail)
-        => await source.ExecSelfAsync(actionValidAsync, actionFail.ToFuncTask());
+        => await source.TapAsync(actionValidAsync, actionFail.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -167,10 +167,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TapAsync<T>(this MlResult<T>             source,
                                                          Action<T>               actionValid,
                                                          Action<MlErrorDetails> actionFail)
-        => source.ExecSelf(actionValid, actionFail).ToAsync();
+        => source.Tap(actionValid, actionFail).ToAsync();
 
 
 
@@ -181,7 +181,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelf<T>(this MlResult<T> source, 
+    public static MlResult<T> Tap<T>(this MlResult<T> source,
                                                Action      action)
         => source.Match(
                             valid: _ => { action(); return source; },
@@ -196,7 +196,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T> source,
+    public static async Task<MlResult<T>> TapAsync<T>(this MlResult<T> source,
                                                                 Func<Task> actionAsync)
         => await source.MatchAsync(
                                         validAsync: async _ => { await actionAsync(); return source; },
@@ -211,7 +211,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                 Func<Task>        actionAsync)
         => await sourceAsync.MatchAsync(
                                             validAsync: async _ => { await actionAsync(); return await sourceAsync; },
@@ -226,9 +226,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                 Action            action)
-        => await (await sourceAsync).ExecSelfAsync(action.ToFuncTask());
+        => await (await sourceAsync).TapAsync(action.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Versión
@@ -245,9 +245,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfAsync<T>(this MlResult<T> source,
+    public static Task<MlResult<T>> TapAsync<T>(this MlResult<T> source,
                                                         Action            action)
-        => source.ExecSelf(action).ToAsync();
+        => source.Tap(action).ToAsync();
 
 
 
@@ -263,7 +263,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelf<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTap<T>(this MlResult<T>             source,
                                                   Action<T>               actionValid,
                                                   Action<MlErrorDetails> actionFail,
                                                   Func<Exception, string> errorMessageBuilder)
@@ -282,11 +282,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelf<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTap<T>(this MlResult<T>             source,
                                                   Action<T>               actionValid,
                                                   Action<MlErrorDetails> actionFail,
                                                   string                  errorMessage = null!)
-        => source.TryExecSelf(actionValid, actionFail, _ => errorMessage!);
+        => source.TryTap(actionValid, actionFail, _ => errorMessage!);
 
 
 
@@ -300,7 +300,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>                 source,
                                                                    Func<T, Task>               actionValidAsync,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    Func<Exception, string>     errorMessageBuilder)
@@ -319,11 +319,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>                 source,
                                                                    Func<T, Task>               actionValidAsync,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    string                      errorMessage = null!)
-        => await source.TryExecSelfAsync(actionValidAsync, actionFailAsync, _ => errorMessage!);
+        => await source.TryTapAsync(actionValidAsync, actionFailAsync, _ => errorMessage!);
 
 
 
@@ -337,7 +337,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                    Func<T, Task>               actionValidAsync,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    Func<Exception, string>     errorMessageBuilder)
@@ -356,11 +356,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                    Func<T, Task>               actionValidAsync,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    string                      errorMessage = null!)
-        => await sourceAsync.TryExecSelfAsync(actionValidAsync, actionFailAsync, _ => errorMessage!);
+        => await sourceAsync.TryTapAsync(actionValidAsync, actionFailAsync, _ => errorMessage!);
 
 
     /// <summary>
@@ -373,11 +373,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                    Action<T>                   actionValid,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    Func<Exception, string>     errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfAsync(actionValid.ToFuncTask(), actionFailAsync, errorMessageBuilder);
+        => await (await sourceAsync).TryTapAsync(actionValid.ToFuncTask(), actionFailAsync, errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -389,11 +389,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                    Action<T>                   actionValid,
                                                                    Func<MlErrorDetails, Task> actionFailAsync,
                                                                    string                      errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfAsync(actionValid.ToFuncTask(), actionFailAsync, errorMessage);
+        => await (await sourceAsync).TryTapAsync(actionValid.ToFuncTask(), actionFailAsync, errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -405,11 +405,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                                    Func<T, Task>           actionValidAsync,
                                                                    Action<MlErrorDetails> actionFail,
                                                                    Func<Exception, string> errorMessageBuilder)
-        => await source.TryExecSelfAsync(actionValidAsync, actionFail.ToFuncTask(), errorMessageBuilder);
+        => await source.TryTapAsync(actionValidAsync, actionFail.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -421,11 +421,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                                    Func<T, Task>           actionValidAsync,
                                                                    Action<MlErrorDetails> actionFail,
                                                                    string                  errorMessage = null!)
-        => await source.TryExecSelfAsync(actionValidAsync, actionFail.ToFuncTask(), errorMessage);
+        => await source.TryTapAsync(actionValidAsync, actionFail.ToFuncTask(), errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -437,11 +437,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                                    Action<T>               actionValid,
                                                                    Action<MlErrorDetails> actionFail,
                                                                    Func<Exception, string> errorMessageBuilder)
-        => await source.TryExecSelfAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask(), errorMessageBuilder);
+        => await source.TryTapAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -453,11 +453,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                                    Action<T>               actionValid,
                                                                    Action<MlErrorDetails> actionFail,
                                                                    string                  errorMessage = null!)
-        => await source.TryExecSelfAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask(), errorMessage);
+        => await source.TryTapAsync(actionValid.ToFuncTask(), actionFail.ToFuncTask(), errorMessage);
 
 
     /// <summary>
@@ -469,7 +469,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelf<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTap<T>(this MlResult<T>             source,
                                                   Action                  action,
                                                   Func<Exception, string> errorMessageBuilder)
         => source.Match(
@@ -486,10 +486,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelf<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTap<T>(this MlResult<T>             source,
                                                   Action                  action,
                                                   string                  errorMessage = null!)
-        => source.TryExecSelf(action, _ => errorMessage!);
+        => source.TryTap(action, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -500,10 +500,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                    Action                  action,
                                                                    Func<Exception, string> errorMessageBuilder)
-        => (await sourceAsync).TryExecSelf(action, errorMessageBuilder);
+        => (await sourceAsync).TryTap(action, errorMessageBuilder);
 
 
     /// <summary>
@@ -515,10 +515,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="action">Acción que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                    Action            action,
                                                                    string            errorMessage = null!)
-        => await sourceAsync.TryExecSelfAsync(action, _ => errorMessage!);
+        => await sourceAsync.TryTapAsync(action, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -529,7 +529,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                                    Func<Task>              actionAsync,
                                                                    Func<Exception, string> errorMessageBuilder)
         => await source.MatchAsync(
@@ -546,10 +546,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T> source,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this MlResult<T> source,
                                                                    Func<Task>  actionAsync,
                                                                    string      errorMessage = null!)
-        => await source.TryExecSelfAsync(actionAsync, _ => errorMessage!);
+        => await source.TryTapAsync(actionAsync, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -567,10 +567,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                             Action                  action,
                                                             Func<Exception, string> errorMessageBuilder)
-        => source.TryExecSelf(action, errorMessageBuilder).ToAsync();
+        => source.TryTap(action, errorMessageBuilder).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -588,10 +588,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapAsync<T>(this MlResult<T>             source,
                                                             Action                  action,
                                                             string                  errorMessage = null!)
-        => source.TryExecSelf(action, errorMessage).ToAsync();
+        => source.TryTap(action, errorMessage).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -602,10 +602,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                    Func<Task>              actionAsync,
                                                                    Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfAsync(actionAsync, errorMessageBuilder);
+        => await (await sourceAsync).TryTapAsync(actionAsync, errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo. Captura
@@ -616,10 +616,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionAsync">Acción asíncrona que se ejecuta como efecto lateral.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                    Func<Task>  actionAsync,
                                                                    string      errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfAsync(actionAsync, errorMessage);
+        => await (await sourceAsync).TryTapAsync(actionAsync, errorMessage);
 
 
 
@@ -628,7 +628,7 @@ public static class MlResultExecSelfExtensions
     #endregion
 
 
-    #region ExecSelfIf
+    #region TapIf
 
 
     /// <summary>
@@ -641,7 +641,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrue">Acción a ejecutar.</param>
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIf<T>(this MlResult<T>   source,
+    public static MlResult<T> TapIf<T>(this MlResult<T>   source,
                                                  Func<T, bool> condition,
                                                  Action<T>     actionTrue,
                                                  Action<T>     actionFalse)
@@ -666,7 +666,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrueAsync">Función a aplicar.</param>
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> ExecSelfIfAsync<T>(this MlResult<T>   source,
+    public async static Task<MlResult<T>> TapIfAsync<T>(this MlResult<T>   source,
                                                                   Func<T, bool> condition,
                                                                   Func<T, Task> actionTrueAsync,
                                                                   Func<T, Task> actionFalseAsync)
@@ -691,7 +691,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrueAsync">Función a aplicar.</param>
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> ExecSelfIfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public async static Task<MlResult<T>> TapIfAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                   Func<T, bool>     condition,
                                                                   Func<T, Task>     actionTrueAsync,
                                                                   Func<T, Task>     actionFalseAsync)
@@ -715,11 +715,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrue">Acción a ejecutar.</param>
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> ExecSelfIfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public async static Task<MlResult<T>> TapIfAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                   Func<T, bool>     condition,
                                                                   Action<T>         actionTrue,
                                                                   Func<T, Task>     actionFalseAsync)
-        => await (await sourceAsync).ExecSelfIfAsync(condition, actionTrue.ToFuncTask(), actionFalseAsync);
+        => await (await sourceAsync).TapIfAsync(condition, actionTrue.ToFuncTask(), actionFalseAsync);
 
 
     /// <summary>
@@ -732,11 +732,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrueAsync">Función a aplicar.</param>
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> ExecSelfIfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public async static Task<MlResult<T>> TapIfAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                   Func<T, bool>     condition,
                                                                   Func<T, Task>     actionTrueAsync,
                                                                   Action<T>         actionFalse)
-        => await (await sourceAsync).ExecSelfIfAsync(condition, actionTrueAsync, actionFalse.ToFuncTask());
+        => await (await sourceAsync).TapIfAsync(condition, actionTrueAsync, actionFalse.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo de
@@ -748,11 +748,11 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionTrue">Acción a ejecutar.</param>
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> ExecSelfIfAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public async static Task<MlResult<T>> TapIfAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                   Func<T, bool>     condition,
                                                                   Action<T>         actionTrue,
                                                                   Action<T>         actionFalse)
-        => await (await sourceAsync).ExecSelfIfAsync(condition, actionTrue.ToFuncTask(), actionFalse.ToFuncTask());
+        => await (await sourceAsync).TapIfAsync(condition, actionTrue.ToFuncTask(), actionFalse.ToFuncTask());
 
 
 
@@ -769,7 +769,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIf<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTapIf<T>(this MlResult<T>             source,
                                                     Func<T, bool>           condition,
                                                     Action<T>               actionTrue,
                                                     Action<T>               actionFalse,
@@ -791,12 +791,12 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIf<T>(this MlResult<T>   source,
+    public static MlResult<T> TryTapIf<T>(this MlResult<T>   source,
                                                     Func<T, bool> condition,
                                                     Action<T>     actionTrue,
                                                     Action<T>     actionFalse,
                                                     string        errorMessage = null!)
-        => source.TryExecSelfIf(condition, actionTrue, actionFalse, _ => errorMessage!);
+        => source.TryTapIf(condition, actionTrue, actionFalse, _ => errorMessage!);
 
 
     /// <summary>
@@ -811,7 +811,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>             source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>             source,
                                                                      Func<T, bool>           condition,
                                                                      Func<T, Task>           actionTrueAsync,
                                                                      Action<T>               actionFalse,
@@ -833,12 +833,12 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalse">Acción a ejecutar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>   source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>   source,
                                                                      Func<T, bool> condition,
                                                                      Func<T, Task> actionTrueAsync,
                                                                      Action<T>     actionFalse,
                                                                      string        errorMessage = null!)
-        => await source.TryExecSelfIfAsync(condition, actionTrueAsync, actionFalse, _ => errorMessage!);
+        => await source.TryTapIfAsync(condition, actionTrueAsync, actionFalse, _ => errorMessage!);
 
 
     /// <summary>
@@ -853,7 +853,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>             source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>             source,
                                                                      Func<T, bool>           condition,
                                                                      Func<T, Task>           actionTrueAsync,
                                                                      Func<T, Task>           actionFalseAsync,
@@ -875,12 +875,12 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>   source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>   source,
                                                                      Func<T, bool> condition,
                                                                      Func<T, Task> actionTrueAsync,
                                                                      Func<T, Task> actionFalseAsync,
                                                                      string        errorMessage = null!)
-        => await source.TryExecSelfIfAsync(condition, actionTrueAsync, actionFalseAsync, _ => errorMessage!);
+        => await source.TryTapIfAsync(condition, actionTrueAsync, actionFalseAsync, _ => errorMessage!);
 
 
     /// <summary>
@@ -895,7 +895,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>             source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>             source,
                                                                      Func<T, bool>           condition,
                                                                      Action<T>               actionTrue,
                                                                      Func<T, Task>           actionFalseAsync,
@@ -917,12 +917,12 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFalseAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public async static Task<MlResult<T>> TryExecSelfIfAsync<T>(this MlResult<T>   source,
+    public async static Task<MlResult<T>> TryTapIfAsync<T>(this MlResult<T>   source,
                                                                      Func<T, bool> condition,
                                                                      Action<T>     actionTrue,
                                                                      Func<T, Task> actionFalseAsync,
                                                                      string        errorMessage = null!)
-        => await source.TryExecSelfIfAsync(condition, actionTrue, actionFalseAsync, _ => errorMessage!);
+        => await source.TryTapIfAsync(condition, actionTrue, actionFalseAsync, _ => errorMessage!);
 
 
 
@@ -931,7 +931,7 @@ public static class MlResultExecSelfExtensions
 
 
 
-    #region ExecSelfIfValid
+    #region TapIfValid
 
 
 
@@ -942,7 +942,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIfValid<T>(this MlResult<T> source,
+    public static MlResult<T> TapIfValid<T>(this MlResult<T> source,
                                                       Action<T>   actionValid)
         => source.Match(
                             valid: x      => { actionValid(x); return source; },
@@ -956,7 +956,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfValidAsync<T>(this MlResult<T>   source,
+    public static async Task<MlResult<T>> TapIfValidAsync<T>(this MlResult<T>   source,
                                                                        Func<T, Task> actionValidAsync)
         => await source.MatchAsync(
                                         validAsync: async x      => { await actionValidAsync(x); return source; },
@@ -970,7 +970,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                        Func<T, Task>     actionValidAsync)
         => await sourceAsync.MatchAsync(
                                             validAsync: async x      => { await actionValidAsync(x); return await sourceAsync; },
@@ -985,9 +985,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                        Action<T>         actionValid)
-        => await (await sourceAsync).ExecSelfIfValidAsync(actionValid.ToFuncTask());
+        => await (await sourceAsync).TapIfValidAsync(actionValid.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1004,9 +1004,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfIfValidAsync<T>(this MlResult<T> source,
+    public static Task<MlResult<T>> TapIfValidAsync<T>(this MlResult<T> source,
                                                                 Action<T>         actionValid)
-        => source.ExecSelfIfValid(actionValid).ToAsync();
+        => source.TapIfValid(actionValid).ToAsync();
 
 
     /// <summary>
@@ -1018,7 +1018,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfValid<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTapIfValid<T>(this MlResult<T>             source,
                                                          Action<T>               actionValid,
                                                          Func<Exception, string> errorMessageBuilder)
         => source.Match(
@@ -1036,10 +1036,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfValid<T>(this MlResult<T> source,
+    public static MlResult<T> TryTapIfValid<T>(this MlResult<T> source,
                                                          Action<T>   actionValid,
                                                          string      errorMessage = null!)
-        => source.TryExecSelfIfValid(actionValid, _ => errorMessage!);
+        => source.TryTapIfValid(actionValid, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1051,7 +1051,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this MlResult<T>             source,
                                                                           Func<T, Task>   actionValidAsync,
                                                                           Func<Exception, string> errorMessageBuilder)
         => await source.MatchAsync(
@@ -1069,10 +1069,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this MlResult<T>   source,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this MlResult<T>   source,
                                                                           Func<T, Task> actionValidAsync,
                                                                           string        errorMessage = null!)
-        => await source.TryExecSelfIfValidAsync(actionValidAsync, _ => errorMessage!);
+        => await source.TryTapIfValidAsync(actionValidAsync, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1084,7 +1084,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                           Func<T, Task>           actionValidAsync,
                                                                           Func<Exception, string> errorMessageBuilder)
         => await sourceAsync.MatchAsync(
@@ -1102,10 +1102,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValidAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                           Func<T, Task>     actionValidAsync,
                                                                           string            errorMessage = null!)
-        => await sourceAsync.TryExecSelfIfValidAsync(actionValidAsync, _ => errorMessage!);
+        => await sourceAsync.TryTapIfValidAsync(actionValidAsync, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1117,10 +1117,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                           Action<T>               actionValid,
                                                                           Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfValidAsync(actionValid.ToFuncTask(), errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfValidAsync(actionValid.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1132,10 +1132,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionValid">Acción que se ejecuta cuando el resultado de origen es válido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfValidAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                           Action<T>         actionValid,
                                                                           string            errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfValidAsync(actionValid.ToFuncTask(), errorMessage);
+        => await (await sourceAsync).TryTapIfValidAsync(actionValid.ToFuncTask(), errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1154,10 +1154,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapIfValidAsync<T>(this MlResult<T>             source,
                                                                    Action<T>               actionValid,
                                                                    Func<Exception, string> errorMessageBuilder)
-        => source.TryExecSelfIfValid(actionValid, errorMessageBuilder).ToAsync();
+        => source.TryTapIfValid(actionValid, errorMessageBuilder).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1176,16 +1176,16 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfValidAsync<T>(this MlResult<T> source,
+    public static Task<MlResult<T>> TryTapIfValidAsync<T>(this MlResult<T> source,
                                                                    Action<T>   actionValid,
                                                                    string      errorMessage = null!)
-        => source.TryExecSelfIfValid(actionValid, errorMessage).ToAsync();
+        => source.TryTapIfValid(actionValid, errorMessage).ToAsync();
 
 
     #endregion
 
 
-    #region ExecSelfIfFail
+    #region TapIfFail
 
 
 
@@ -1201,7 +1201,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIfFail<T>(this MlResult<T>             source,
+    public static MlResult<T> TapIfFail<T>(this MlResult<T>             source,
                                                      Action<MlErrorDetails> actionFail)
         => source.Match(
                             valid: x      => x.ToMlResultValid(),
@@ -1216,7 +1216,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TapIfFailAsync<T>(this MlResult<T>                 source,
                                                                       Func<MlErrorDetails, Task> actionFailAsync)
         => await source.MatchAsync(
                                         validAsync:      x      => x.ToMlResultValid().ToAsync(),
@@ -1231,7 +1231,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                     Func<MlErrorDetails, Task> actionFailAsync)
         => await sourceAsync.MatchAsync(
                                             validAsync: async x      => await sourceAsync,
@@ -1246,9 +1246,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TapFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                     Action<MlErrorDetails> actionFail)
-        => (await sourceAsync).ExecSelfIfFail(actionFail);
+        => (await sourceAsync).TapIfFail(actionFail);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1265,9 +1265,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfIfFailAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TapIfFailAsync<T>(this MlResult<T>             source,
                                                                Action<MlErrorDetails> actionFail)
-        => source.ExecSelfIfFail(actionFail).ToAsync();
+        => source.TapIfFail(actionFail).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1277,9 +1277,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                      Func<MlErrorDetails, Task> actionFailAsync)
-        => await sourceAsync.ExecSelfFailAsync(actionFailAsync);
+        => await sourceAsync.TapFailAsync(actionFailAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1289,9 +1289,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                      Action<MlErrorDetails> actionFail)
-        => await sourceAsync.ExecSelfFailAsync(actionFail);
+        => await sourceAsync.TapFailAsync(actionFail);
 
 
     /// <summary>
@@ -1303,7 +1303,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfFail<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTapFail<T>(this MlResult<T>             source,
                                                       Action<MlErrorDetails> actionFail,
                                                       Func<Exception, string> errorMessageBuilder)
         => source.Match(
@@ -1320,10 +1320,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfFail<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTapFail<T>(this MlResult<T>             source,
                                                       Action<MlErrorDetails> actionFail,
                                                       string                  errorMessage = null!)
-        => source.TryExecSelfFail(actionFail, _ => errorMessage!);
+        => source.TryTapFail(actionFail, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1335,7 +1335,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this MlResult<T>                 source,
                                                                          Func<MlErrorDetails, Task> actionFailAsync,
                                                                          Func<Exception, string>     errorMessageBuilder)
         => await source.MatchAsync(
@@ -1353,10 +1353,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this MlResult<T>                 source,
                                                                          Func<MlErrorDetails, Task> actionFailAsync,
                                                                          string                      errorMessage = null!)
-        => await source.TryExecSelfIfFailAsync(actionFailAsync, _ => errorMessage!);
+        => await source.TryTapIfFailAsync(actionFailAsync, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo de
@@ -1368,7 +1368,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                        Func<MlErrorDetails, Task> actionFailAsync,
                                                                        Func<Exception, string>     errorMessageBuilder)
         => await sourceAsync.MatchAsync(
@@ -1386,10 +1386,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                        Func<MlErrorDetails, Task> actionFailAsync,
                                                                        string                      errorMessage = null!)
-        => await sourceAsync.TryExecSelfFailAsync(actionFailAsync, _ => errorMessage!);
+        => await sourceAsync.TryTapFailAsync(actionFailAsync, _ => errorMessage!);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo de
@@ -1401,10 +1401,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                        Action<MlErrorDetails> actionFail,
                                                                        Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfFailAsync(actionFail.ToFuncTask(), errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfFailAsync(actionFail.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo de
@@ -1416,10 +1416,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                        Action<MlErrorDetails> actionFail,
                                                                        string                  errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfFailAsync(actionFail.ToFuncTask(), errorMessage);
+        => await (await sourceAsync).TryTapIfFailAsync(actionFail.ToFuncTask(), errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1438,10 +1438,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapIfFailAsync<T>(this MlResult<T>             source,
                                                                   Action<MlErrorDetails> actionFail,
                                                                   Func<Exception, string> errorMessageBuilder)
-        => source.TryExecSelfFail(actionFail, errorMessageBuilder).ToAsync();
+        => source.TryTapFail(actionFail, errorMessageBuilder).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1460,10 +1460,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapIfFailAsync<T>(this MlResult<T>             source,
                                                                   Action<MlErrorDetails> actionFail,
                                                                   string                  errorMessage = null!)
-        => source.TryExecSelfFail(actionFail, errorMessage).ToAsync();
+        => source.TryTapFail(actionFail, errorMessage).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1475,10 +1475,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                         Func<MlErrorDetails, Task> actionFailAsync,
                                                                         Func<Exception, string>     errorMessageBuilder)
-        => await sourceAsync.TryExecSelfFailAsync(actionFailAsync, errorMessageBuilder);
+        => await sourceAsync.TryTapFailAsync(actionFailAsync, errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1490,10 +1490,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailAsync">Acción asíncrona que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                         Func<MlErrorDetails, Task> actionFailAsync,
                                                                         string                      errorMessage = null!)
-        => await sourceAsync.TryExecSelfFailAsync(actionFailAsync, errorMessage);
+        => await sourceAsync.TryTapFailAsync(actionFailAsync, errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1505,10 +1505,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                         Action<MlErrorDetails> actionFail,
                                                                         Func<Exception, string> errorMessageBuilder)
-        => await sourceAsync.TryExecSelfFailAsync(actionFail, errorMessageBuilder);
+        => await sourceAsync.TryTapFailAsync(actionFail, errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1520,16 +1520,16 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                         Action<MlErrorDetails> actionFail,
                                                                         string                  errorMessage = null!)
-        => await sourceAsync.TryExecSelfFailAsync(actionFail, errorMessage);
+        => await sourceAsync.TryTapFailAsync(actionFail, errorMessage);
 
 
     #endregion
 
 
-    #region ExecSelfIfFailWithValue
+    #region TapIfFailWithValue
 
 
 
@@ -1544,7 +1544,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIfFailWithValue<T, TValue>(this MlResult<T>    source,
+    public static MlResult<T> TapIfFailWithValue<T, TValue>(this MlResult<T>    source,
                                                                       Action<TValue> actionFailValue)
         => source.Match(
                             valid: x      => x.ToMlResultValid(),
@@ -1568,7 +1568,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>        source,
+    public static async Task<MlResult<T>> TapIfFailWithValueAsync<T, TValue>(this MlResult<T>        source,
                                                                                        Func<TValue, Task> actionFailValueAsync)
         => await source.MatchAsync(
                                         validAsync: x      => x.ToMlResultValidAsync(),
@@ -1592,9 +1592,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>  sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>  sourceAsync,
                                                                                        Func<TValue, Task> actionFailValueAsync)
-        => await (await sourceAsync).ExecSelfIfFailWithValueAsync(actionFailValueAsync);
+        => await (await sourceAsync).TapIfFailWithValueAsync(actionFailValueAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1606,9 +1606,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>> sourceAsync,
                                                                                        Action<TValue>    actionFailValue)
-        => await (await sourceAsync).ExecSelfIfFailWithValueAsync(actionFailValue.ToFuncTask());
+        => await (await sourceAsync).TapIfFailWithValueAsync(actionFailValue.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1627,9 +1627,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>    source,
+    public static Task<MlResult<T>> TapIfFailWithValueAsync<T, TValue>(this MlResult<T>    source,
                                                                                  Action<TValue> actionFailValue)
-        => source.ExecSelfIfFailWithValue<T, TValue>(actionFailValue).ToAsync();
+        => source.TapIfFailWithValue<T, TValue>(actionFailValue).ToAsync();
 
 
 
@@ -1644,7 +1644,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfFailWithValue<T, TValue>(this MlResult<T>             source,
+    public static MlResult<T> TryTapIfFailWithValue<T, TValue>(this MlResult<T>             source,
                                                                          Action<TValue>          actionFailValue,
                                                                          Func<Exception, string> errorMessageBuilder)
         => source.Match(
@@ -1674,10 +1674,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfFailWithValue<T, TValue>(this MlResult<T>    source,
+    public static MlResult<T> TryTapIfFailWithValue<T, TValue>(this MlResult<T>    source,
                                                                          Action<TValue> actionFailValue,
                                                                          string         errorMessage = null!)
-        => source.TryExecSelfIfFailWithValue<T, TValue>(actionFailValue, _ => errorMessage!);
+        => source.TryTapIfFailWithValue<T, TValue>(actionFailValue, _ => errorMessage!);
 
 
     /// <summary>
@@ -1691,7 +1691,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this MlResult<T>             source,
                                                                                           Func<TValue, Task>      actionFailValueAsync,
                                                                                           Func<Exception, string> errorMessageBuilder)
         => await source.MatchAsync(
@@ -1721,10 +1721,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>        source,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this MlResult<T>        source,
                                                                                           Func<TValue, Task> actionFailValueAsync,
                                                                                           string             errorMessage = null!)
-        => await source.TryExecSelfIfFailWithValueAsync(actionFailValueAsync, _ => errorMessage!);
+        => await source.TryTapIfFailWithValueAsync(actionFailValueAsync, _ => errorMessage!);
 
 
     /// <summary>
@@ -1738,10 +1738,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>       sourceAsync,
                                                                                           Func<TValue, Task>      actionFailValueAsync,
                                                                                           Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfFailWithValueAsync(actionFailValueAsync, errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfFailWithValueAsync(actionFailValueAsync, errorMessageBuilder);
 
 
     /// <summary>
@@ -1755,10 +1755,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValueAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>  sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>  sourceAsync,
                                                                                           Func<TValue, Task> actionFailValueAsync,
                                                                                           string             errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfFailWithValueAsync(actionFailValueAsync, errorMessage);
+        => await (await sourceAsync).TryTapIfFailWithValueAsync(actionFailValueAsync, errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1771,10 +1771,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>>       sourceAsync,
                                                                                           Action<TValue>          actionFailValue,
                                                                                           Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfFailWithValueAsync(actionFailValue.ToFuncTask(), errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfFailWithValueAsync(actionFailValue.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1787,10 +1787,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailValue">Valor sobre el que se opera.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this Task<MlResult<T>> sourceAsync,
                                                                                           Action<TValue>    actionFailValue,
                                                                                           string            errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfFailWithValueAsync(actionFailValue.ToFuncTask(), errorMessage);
+        => await (await sourceAsync).TryTapIfFailWithValueAsync(actionFailValue.ToFuncTask(), errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1810,10 +1810,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this MlResult<T>             source,
                                                                                     Action<TValue>          actionFailValue,
                                                                                     Func<Exception, string> errorMessageBuilder)
-        => source.TryExecSelfIfFailWithValue<T, TValue>(actionFailValue, errorMessageBuilder).ToAsync();
+        => source.TryTapIfFailWithValue<T, TValue>(actionFailValue, errorMessageBuilder).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1833,16 +1833,16 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailWithValueAsync<T, TValue>(this MlResult<T>    source,
+    public static Task<MlResult<T>> TryTapIfFailWithValueAsync<T, TValue>(this MlResult<T>    source,
                                                                                     Action<TValue> actionFailValue,
                                                                                     string         errorMessage = null!)
-        => source.TryExecSelfIfFailWithValue<T, TValue>(actionFailValue, errorMessage).ToAsync();
+        => source.TryTapIfFailWithValue<T, TValue>(actionFailValue, errorMessage).ToAsync();
 
 
     #endregion
 
 
-    #region ExecSelfIfFailWithException
+    #region TapIfFailWithException
 
 
 
@@ -1856,7 +1856,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIfFailWithException<T>(this MlResult<T>       source,
+    public static MlResult<T> TapIfFailWithException<T>(this MlResult<T>       source,
                                                                   Action<Exception> actionFailException)
         => source.Match(
                             valid: x      => x.ToMlResultValid(),
@@ -1879,7 +1879,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>           source,
+    public static async Task<MlResult<T>> TapIfFailWithExceptionAsync<T>(this MlResult<T>           source,
                                                                                    Func<Exception, Task> actionFailExceptionAsync)
         => await source.MatchAsync(
                                         validAsync: x      => x.ToMlResultValidAsync(),
@@ -1901,9 +1901,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>>     sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithExceptionAsync<T>(this Task<MlResult<T>>     sourceAsync,
                                                                                    Func<Exception, Task> actionFailExceptionAsync)
-        => await (await sourceAsync).ExecSelfIfFailWithExceptionAsync(actionFailExceptionAsync);
+        => await (await sourceAsync).TapIfFailWithExceptionAsync(actionFailExceptionAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1914,9 +1914,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithExceptionAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                                    Action<Exception> actionFailException)
-        => await (await sourceAsync).ExecSelfIfFailWithExceptionAsync(actionFailException.ToFuncTask());
+        => await (await sourceAsync).TapIfFailWithExceptionAsync(actionFailException.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -1934,9 +1934,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>       source,
+    public static Task<MlResult<T>> TapIfFailWithExceptionAsync<T>(this MlResult<T>       source,
                                                                             Action<Exception> actionFailException)
-        => source.ExecSelfIfFailWithException(actionFailException).ToAsync();
+        => source.TapIfFailWithException(actionFailException).ToAsync();
 
 
 
@@ -1950,7 +1950,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfFailWithException<T>(this MlResult<T>             source,
+    public static MlResult<T> TryTapIfFailWithException<T>(this MlResult<T>             source,
                                                                      Action<Exception>       actionFailException,
                                                                      Func<Exception, string> errorMessageBuilder)
         => source.Match(
@@ -1979,10 +1979,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> TryExecSelfIfFailWithException<T>(this MlResult<T>       source,
+    public static MlResult<T> TryTapIfFailWithException<T>(this MlResult<T>       source,
                                                                      Action<Exception> actionFailException,
                                                                      string            errorMessage = null!)
-        => source.TryExecSelfIfFailWithException<T>(actionFailException, _ => errorMessage!);
+        => source.TryTapIfFailWithException<T>(actionFailException, _ => errorMessage!);
 
 
     /// <summary>
@@ -1995,7 +1995,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>             source,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this MlResult<T>             source,
                                                                                       Func<Exception, Task>   actionFailExceptionAsync,
                                                                                       Func<Exception, string> errorMessageBuilder)
         => await source.MatchAsync(
@@ -2024,10 +2024,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>            source,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this MlResult<T>            source,
                                                                                       Func<Exception, Task>  actionFailExceptionAsync,
                                                                                       string                 errorMessage = null!)
-        => await source.TryExecSelfIfFailWithExceptionAsync(actionFailExceptionAsync, _ => errorMessage!);
+        => await source.TryTapIfFailWithExceptionAsync(actionFailExceptionAsync, _ => errorMessage!);
 
 
     /// <summary>
@@ -2040,10 +2040,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                                       Func<Exception, Task>   actionFailExceptionAsync,
                                                                                       Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfFailWithExceptionAsync(actionFailExceptionAsync, errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfFailWithExceptionAsync(actionFailExceptionAsync, errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2055,10 +2055,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>>      sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this Task<MlResult<T>>      sourceAsync,
                                                                                       Func<Exception, Task>  actionFailExceptionAsync,
                                                                                       string                 errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfFailWithExceptionAsync(actionFailExceptionAsync, errorMessage);
+        => await (await sourceAsync).TryTapIfFailWithExceptionAsync(actionFailExceptionAsync, errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2070,10 +2070,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <param name="errorMessageBuilder">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                                       Action<Exception>       actionFailException,
                                                                                       Func<Exception, string> errorMessageBuilder)
-        => await (await sourceAsync).TryExecSelfIfFailWithExceptionAsync(actionFailException.ToFuncTask(), errorMessageBuilder);
+        => await (await sourceAsync).TryTapIfFailWithExceptionAsync(actionFailException.ToFuncTask(), errorMessageBuilder);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2085,10 +2085,10 @@ public static class MlResultExecSelfExtensions
     /// <param name="actionFailException">Excepción capturada.</param>
     /// <param name="errorMessage">Mensaje descriptivo del error.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this Task<MlResult<T>> sourceAsync,
+    public static async Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this Task<MlResult<T>> sourceAsync,
                                                                                       Action<Exception> actionFailException,
                                                                                       string            errorMessage = null!)
-        => await (await sourceAsync).TryExecSelfIfFailWithExceptionAsync(actionFailException.ToFuncTask(), errorMessage);
+        => await (await sourceAsync).TryTapIfFailWithExceptionAsync(actionFailException.ToFuncTask(), errorMessage);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2107,10 +2107,10 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this MlResult<T>             source,
                                                                                Action<Exception>       actionFailException,
                                                                                Func<Exception, string> errorMessageBuilder)
-        => source.TryExecSelfIfFailWithException<T>(actionFailException, errorMessageBuilder).ToAsync();
+        => source.TryTapIfFailWithException<T>(actionFailException, errorMessageBuilder).ToAsync();
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2129,15 +2129,15 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> TryExecSelfIfFailWithExceptionAsync<T>(this MlResult<T>       source,
+    public static Task<MlResult<T>> TryTapIfFailWithExceptionAsync<T>(this MlResult<T>       source,
                                                                                Action<Exception> actionFailException,
                                                                                string            errorMessage = null!)
-        => source.TryExecSelfIfFailWithException<T>(actionFailException, errorMessage).ToAsync();
+        => source.TryTapIfFailWithException<T>(actionFailException, errorMessage).ToAsync();
 
     #endregion
 
 
-    #region ExecSelfIfFailWithoutException
+    #region TapIfFailWithoutException
 
 
     /// <summary>
@@ -2148,7 +2148,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static MlResult<T> ExecSelfIfFailWithoutException<T>(this MlResult<T>             source,
+    public static MlResult<T> TapIfFailWithoutException<T>(this MlResult<T>             source,
                                                                      Action<MlErrorDetails> actionFail)
         => source.Match(
                             valid: x             => x.ToMlResultValid(),
@@ -2172,7 +2172,7 @@ public static class MlResultExecSelfExtensions
     /// <param name="source">Resultado de origen sobre el que se aplica la operación.</param>
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithoutExceptionAsync<T>(this MlResult<T>                 source,
+    public static async Task<MlResult<T>> TapIfFailWithoutExceptionAsync<T>(this MlResult<T>                 source,
                                                                                       Func<MlErrorDetails, Task> actionFailExceptionAsync)
         => await source.MatchAsync(
                                         validAsync: x             => x.ToMlResultValidAsync(),
@@ -2195,9 +2195,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFailExceptionAsync">Función a aplicar.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithoutExceptionAsync<T>(this Task<MlResult<T>>           sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithoutExceptionAsync<T>(this Task<MlResult<T>>           sourceAsync,
                                                                                       Func<MlErrorDetails, Task> actionFailExceptionAsync)
-        => await (await sourceAsync).ExecSelfIfFailWithoutExceptionAsync(actionFailExceptionAsync);
+        => await (await sourceAsync).TapIfFailWithoutExceptionAsync(actionFailExceptionAsync);
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2208,9 +2208,9 @@ public static class MlResultExecSelfExtensions
     /// <param name="sourceAsync">Tarea que produce el resultado de origen.</param>
     /// <param name="actionFail">Acción que se ejecuta cuando el resultado de origen es fallido.</param>
     /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    public static async Task<MlResult<T>> ExecSelfIfFailWithoutExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
+    public static async Task<MlResult<T>> TapIfFailWithoutExceptionAsync<T>(this Task<MlResult<T>>       sourceAsync,
                                                                                       Action<MlErrorDetails> actionFail)
-        => await (await sourceAsync).ExecSelfIfFailWithoutExceptionAsync(actionFail.ToFuncTask());
+        => await (await sourceAsync).TapIfFailWithoutExceptionAsync(actionFail.ToFuncTask());
 
     /// <summary>
     /// Ejecuta una acción como efecto lateral y devuelve el resultado de origen sin modificarlo unicamente
@@ -2228,9 +2228,9 @@ public static class MlResultExecSelfExtensions
     /// combinadores asíncronos. No admite cancelación.
     /// </para>
     /// </returns>
-    public static Task<MlResult<T>> ExecSelfIfFailWithoutExceptionAsync<T>(this MlResult<T>             source,
+    public static Task<MlResult<T>> TapIfFailWithoutExceptionAsync<T>(this MlResult<T>             source,
                                                                                Action<MlErrorDetails> actionFail)
-        => source.ExecSelfIfFailWithoutException(actionFail).ToAsync();
+        => source.TapIfFailWithoutException(actionFail).ToAsync();
 
 
 

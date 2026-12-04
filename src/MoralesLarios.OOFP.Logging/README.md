@@ -1286,7 +1286,7 @@ return await pipeline.LogGeneralErrorIfFailAsync(_logger);
 6. **Incluye `ex.ToString()` en el mensaje** cuando quieras stack trace: la biblioteca no lo pasa al logger.
 7. **`Trace`/`Debug` para el detalle, `Information` para hitos, `Warning` para fallos de negocio, `Error` para técnicos, `Critical` para lo que despierta a alguien.**
 8. **No temas los bucles grandes**: desde la 2.2.0 se consulta `IsEnabled` **antes** de invocar tus `Func`, así que con el nivel apagado el mensaje **ni se construye** (−69,7 % de asignaciones, −93 % de tiempo).
-9. **Si necesitas campos indexables, usa la familia `…Template`** ([familia 8](#familia-8--registro-estructurado-con-plantillas)): la plantilla llega intacta al registrador y cada marcador se convierte en un campo consultable. Ya no hace falta bajarse a `ILogger` en un `ExecSelf`/`Match`.
+9. **Si necesitas campos indexables, usa la familia `…Template`** ([familia 8](#familia-8--registro-estructurado-con-plantillas)): la plantilla llega intacta al registrador y cada marcador se convierte en un campo consultable. Ya no hace falta bajarse a `ILogger` en un `Tap`/`Match`.
 10. **Decide un idioma para las trazas** y sé coherente: recuerda que `LogActionResult` fuerza inglés, igual que todo el texto que genera la librería.
 11. **`GetErrorsSummary()` para trazas de negocio, `ToErrorsDetailsDescription()` para diagnóstico técnico** (el segundo incluye los `Details`).
 12. **No registres información sensible**: los `MlErrorDetails` pueden arrastrar el valor de entrada completo (`…WithValue`).
@@ -1334,5 +1334,5 @@ return await pipeline.LogGeneralErrorIfFailAsync(_logger);
 - [`MlErrorDetails` — errores, detalles, `GetException`, `GetMetadataValue`](../docs/core-types/MlResultErrors.md)
 - [`Match` — la base del log condicional](../docs/Match/1_Match.md)
 - [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`ExecSelf` — efectos secundarios sin cambiar el resultado](../docs/ExecSelf/1_ExecSelf.md)
+- [`Tap` — efectos secundarios sin cambiar el resultado](../docs/Tap/1_Tap.md)
 - [`MergeErrorsIfExists` y bucles funcionales](../docs/loops/Collections.md)

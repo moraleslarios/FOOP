@@ -450,7 +450,7 @@ public static MlResult<T> LogMlResult<T>(this MlResult<T>                  sourc
 
     if (!logger.IsEnabled(logLevel)) return source;
 
-    source.ExecSelf(
+    source.Tap(
                        valid: x      => { if (validBuildMessage is not null) logger.Log(logLevel, validBuildMessage(x));      },
                        fail : errors => { if (failBuildMessage  is not null) logger.Log(logLevel, failBuildMessage(errors)); }
                    );
@@ -461,7 +461,7 @@ public static MlResult<T> LogMlResult<T>(this MlResult<T>                  sourc
 
 Tres cambios en seis líneas: la guarda `IsEnabled` que ahorra el coste (US-28), el
 `ArgumentNullException.ThrowIfNull` de la [épica 3](Epica-03-Correccion-Funcional-y-Validacion.md), y
-el `ExecSelf` en lugar del `Match` que devolvía `null!` —hallazgo `D7`, cuyo rediseño completo queda
+el `Tap` (antes `ExecSelf`) en lugar del `Match` que devolvía `null!` —hallazgo `D7`, cuyo rediseño completo queda
 para la 3.0.0, pero que aquí deja de hacer falta—.
 
 > **Nota.** Los `null!` pasan a `null` con tipo anulable sólo si `D3` se resuelve en esa dirección;

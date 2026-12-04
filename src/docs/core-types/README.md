@@ -1,6 +1,6 @@
 ﻿# MoralesLarios.OOFP — Documentación por tipos (`Types`)
 
-Esta sección documenta la librería **por clase/archivo**, y complementa la documentación por conceptos (`../Bind`, `../Map`, `../Match`, `../ExecSelf`, `../Several`, `../Bucle`, `../Transformations`, `../EnsureFp`, `../Extensions`).
+Esta sección documenta la librería **por clase/archivo**, y complementa la documentación por conceptos (`../Bind`, `../Map`, `../Match`, `../Tap`, `../Several`, `../Bucle`, `../Transformations`, `../EnsureFp`, `../Extensions`).
 - Si buscas **"qué métodos existen en un archivo concreto"** → usa esta sección.
 - Si buscas **"cómo se usa una familia de métodos en profundidad"** → usa la documentación por conceptos.
 
@@ -15,7 +15,7 @@ Esta sección documenta la librería **por clase/archivo**, y complementa la doc
 | [`MlResultBindExtensions`](MlResultBindExtensions.md) | `Types/MlResultBindExtensions.cs` | Encadenar operaciones que devuelven `MlResult<T>` (mónada). |
 | [`MlResultMapExtensions`](MlResultMapExtensions.md) | `Types/MlResultMapExtensions.cs` | Transformar el valor sin salir del raíl (functor). |
 | [`MlResultMatchExtensions`](MlResultMatchExtensions.md) | `Types/MlResultMatchExtensions.cs` | Salir del raíl y materializar un valor final. |
-| [`MlResultExecSelfExtensions`](MlResultExecSelfExtensions.md) | `Types/MlResultExecSelfExtensions.cs` | Efectos laterales (log, auditoría) preservando el resultado. |
+| [`MlResultTapExtensions`](MlResultTapExtensions.md) | `Types/MlResultTapExtensions.cs` | Efectos laterales (log, auditoría) preservando el resultado. |
 | [`MlResultSeveralExtensions`](MlResultSeveralExtensions.md) | `Types/MlResultSeveralExtensions.cs` | `FailIfEmpty`, `FailIfNull`, `FailIfFalse`, `CombineAll`, `Do`. |
 | [`MlResultExtensions`](MlResultExtensions.md) | `Types/MlResultExtensions.cs` | Enriquecer detalles, acumular datos y accesos "seguros" al valor. |
 | [`MlResultErrorDetailsExtensions`](MlResultErrorDetailsExtensions.md) | `Types/MlResultErrorDetailsExtensions.cs` | Leer/fusionar el diccionario `Details` de un fallo. |
@@ -40,14 +40,14 @@ Casi todas las familias siguen el mismo esquema de composición de nombre:
 
 | Pieza | Significado | Ejemplo |
 |---|---|---|
-| *Operación* | La acción base. | `Bind`, `Map`, `Match`, `ExecSelf` |
+| *Operación* | La acción base. | `Bind`, `Map`, `Match`, `Tap` |
 | `Try` (prefijo) | Envuelve la ejecución en `try/catch`: la excepción se convierte en `Fail` y se guarda en `Details["Ex"]`. | `TryBind`, `TryMap` |
 | `Async` (sufijo) | Acepta y/o devuelve `Task<...>`. | `BindAsync`, `MapAsync` |
 | `If` | Se ejecuta condicionalmente según un predicado. | `BindIf`, `MapIf` |
 | `IfFail` | Solo se ejecuta cuando el resultado es `Fail` (recuperación). | `BindIfFail`, `MapIfFail` |
 | `IfFailWithValue` | Solo si es `Fail` **y** el fallo transporta un valor en `Details["Value"]`. | `MapIfFailWithValue` |
 | `IfFailWithException` | Solo si es `Fail` **y** el fallo transporta una excepción en `Details["Ex"]`. | `BindIfFailWithException` |
-| `IfFailWithoutException` | Solo si es `Fail` **y** el fallo **no** transporta excepción (error de negocio). | `ExecSelfIfFailWithoutException` |
+| `IfFailWithoutException` | Solo si es `Fail` **y** el fallo **no** transporta excepción (error de negocio). | `TapIfFailWithoutException` |
 
 ### Por qué hay tantos overloads
 
@@ -122,16 +122,16 @@ malas prácticas a evitar. **Si estás aprendiendo, empieza por aquí.**
 | [`1_Match`](../Match/1_Match.md) | ⭐ `Match` y `TryMatch`: materializar el resultado final |
 | [`2_MatchAll`](../Match/2_MatchAll.md) | Sobrecargas «todo en uno» y patrones de salida |
 
-### `ExecSelf` — efectos laterales sin alterar el resultado
+### `Tap` — efectos laterales sin alterar el resultado
 
 | Documento | Tema |
 |-----------|------|
-| [`1_ExecSelf`](../ExecSelf/1_ExecSelf.md) | ⭐ `ExecSelf` y `TryExecSelf`: instrumentar la tubería |
-| [`2_ExecSelfIfValid`](../ExecSelf/2_ExecSelfIfValid.md) | Solo en la rama válida |
-| [`3_ExecSelfIfFail`](../ExecSelf/3_ExecSelfIfFail.md) | Solo en la rama de fallo |
-| [`4_ExecSelfIfFailWithValue`](../ExecSelf/4_ExecSelfIfFailWithValue.md) | Al fallar, con el valor original |
-| [`5_ExecSelfIfFailWithException`](../ExecSelf/5_ExecSelfIfFailWithException.md) | Al fallar, con la excepción |
-| [`6_ExecSelfIfFailWithoutException`](../ExecSelf/6_ExecSelfIfFailWithoutException.md) | Al fallar sin excepción |
+| [`1_Tap`](../Tap/1_Tap.md) | ⭐ `Tap` y `TryTap`: instrumentar la tubería |
+| [`2_TapIfValid`](../Tap/2_TapIfValid.md) | Solo en la rama válida |
+| [`3_TapIfFail`](../Tap/3_TapIfFail.md) | Solo en la rama de fallo |
+| [`4_TapIfFailWithValue`](../Tap/4_TapIfFailWithValue.md) | Al fallar, con el valor original |
+| [`5_TapIfFailWithException`](../Tap/5_TapIfFailWithException.md) | Al fallar, con la excepción |
+| [`6_TapIfFailWithoutException`](../Tap/6_TapIfFailWithoutException.md) | Al fallar sin excepción |
 
 ### `Several` — puentes desde el mundo imperativo
 

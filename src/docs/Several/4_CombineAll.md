@@ -357,7 +357,7 @@ var r = await ObtenerClienteAsync(id)
 
 💡 **Cuándo usarlo:** casi nunca. Si tu intención es reaccionar al fallo, usa
 [`MapIfFail`](../Map/4_MapIfFail.md) o [`BindIfFail`](../Bind/6_BindIfFail.md); si es
-observar sin alterar, [`ExecSelf`](../ExecSelf/1_ExecSelf.md). `Pipe` solo se justifica para
+observar sin alterar, [`Tap`](../Tap/1_Tap.md). `Pipe` solo se justifica para
 integrar funciones externas cuya firma ya trabaja con `MlResult<T>`.
 
 ---
@@ -435,7 +435,7 @@ public async Task<MlResult<Informe>> GenerarAsync(int ejercicio, string departam
                                        gastos.Sum(g => g.Importe),
                                        plantilla);
                 })
-                .ExecSelfIfFail(err => _log.LogWarning("Informe no generado: {Desc}",
+                .TapIfFail(err => _log.LogWarning("Informe no generado: {Desc}",
                                                        err.GetErrorsSummary()));
 }
 ```
@@ -508,8 +508,8 @@ var r = a.Bind(cliente => ConstruirContexto(cliente)).Map(Calcular);
 // ❌ Usar Pipe para observar el resultado
 var r = resultado.Pipe(res => { _log.LogInformation("{R}", res); return res; });
 
-// ✅ ExecSelf está hecho para eso
-var r = resultado.ExecSelf(v => _log.LogInformation("OK {V}", v),
+// ✅ Tap está hecho para eso
+var r = resultado.Tap(v => _log.LogInformation("OK {V}", v),
                            e => _log.LogWarning("KO {E}", e.GetErrorsSummary()));
 ```
 
@@ -532,7 +532,7 @@ var r = resultado.ExecSelf(v => _log.LogInformation("OK {V}", v),
 7. **Añade `!` en las sobrecargas asíncronas de la familia B** si trabajas con *nullable
    reference types* activados.
 8. **Reserva `Pipe` para integrar código legado** que ya opera con `MlResult<T>`. Para
-   observar usa `ExecSelf`; para recuperar, `MapIfFail`/`BindIfFail`.
+   observar usa `Tap`; para recuperar, `MapIfFail`/`BindIfFail`.
 9. **Nombra las variables intermedias** cuando la tubería sea larga: `MlResult<(Cliente,
    Tarifa)> conTarifa = ...` es más claro que una cadena de veinte líneas.
 
@@ -566,6 +566,6 @@ var r = resultado.ExecSelf(v => _log.LogInformation("OK {V}", v),
 - [`Bind`](../Bind/3_Bind.md) — encadenar operaciones que pueden fallar
 - [`Map`](../Map/1_Map.md) — transformar el valor del carril
 - [`Bucles y proyecciones`](../loops/Collections.md) — recorrer colecciones acumulando errores
-- [`ExecSelf`](../ExecSelf/1_ExecSelf.md) — observar sin alterar el carril
+- [`Tap`](../Tap/1_Tap.md) — observar sin alterar el carril
 - [`MlResultErrors`](../core-types/MlResultErrors.md) — `MlErrorDetails` y la fusión de errores
 - [`Transformations`](../Transformations/Transformations.md) — `ToMlResultValid`, `ToAsync`

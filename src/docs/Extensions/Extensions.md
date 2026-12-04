@@ -164,15 +164,15 @@ un operador `*Async` que espera un delegado asíncrono.
 // Un logger síncrono ya existente
 void Registrar(MlErrorDetails err) => _log.LogWarning(err.GetErrorsSummary());
 
-// ❌ No encaja: ExecSelfIfFailAsync espera Func<MlErrorDetails, Task>
-// await resultado.ExecSelfIfFailAsync(Registrar);
+// ❌ No encaja: TapIfFailAsync espera Func<MlErrorDetails, Task>
+// await resultado.TapIfFailAsync(Registrar);
 
 // ✅ Con ToFuncTask
 Action<MlErrorDetails> accion = Registrar;
-await resultado.ExecSelfIfFailAsync(accion.ToFuncTask());
+await resultado.TapIfFailAsync(accion.ToFuncTask());
 
 // ✅ Alternativa sin ToFuncTask: lambda con ToAsync
-await resultado.ExecSelfIfFailAsync(err => { Registrar(err); return Task.CompletedTask; });
+await resultado.TapIfFailAsync(err => { Registrar(err); return Task.CompletedTask; });
 ```
 
 ⚠️ Las dos sobrecargas específicas de `MlErrorDetails` existen porque el compilador **no
@@ -368,7 +368,7 @@ public static class EnsureFpMessages
 var ex = resultado.FailureDetails.Metadata["Ex"];
 
 // ✅ Accesor oficial
-resultado.ExecSelfIfFailWithException(ex => _log.LogError(ex, "…"));
+resultado.TapIfFailWithException(ex => _log.LogError(ex, "…"));
 ```
 
 ---
@@ -455,7 +455,7 @@ public class AuditoriaService
         Action<MlErrorDetails> onKo = RegistrarFallo;
 
         return await ObtenerPedidoAsync(id)
-                         .ExecSelfAsync(onOk.ToFuncTask(), onKo.ToFuncTask())
+                         .TapAsync(onOk.ToFuncTask(), onKo.ToFuncTask())
                          .MapAsync(p => p.ToDto().ToAsync());
     }
 }
@@ -537,7 +537,7 @@ var detalles = new Dictionary<string, object> { ["UsuarioExportacion"] = usuario
 var ex = (Exception)resultado.FailureDetails.Metadata["Ex"];
 
 // ✅ Accesor oficial
-resultado.ExecSelfIfFailWithException(ex => _log.LogError(ex, "…"));
+resultado.TapIfFailWithException(ex => _log.LogError(ex, "…"));
 
 
 // ❌ ValidateObject a pelo para validar entidades de dominio
@@ -596,7 +596,7 @@ var errores = dto.ValidateObject();
 - [`MlResultErrors`](../core-types/MlResultErrors.md) — `AppendExErrorDetail`, `GetException`, `GetMetadataValue`
 - [`MlResult`](../core-types/MlResult.md) — el tipo central
 - [`EnsureFp`](../EnsureFp/EnsureFp.md) — guardas de entrada al carril
-- [`ExecSelf`](../ExecSelf/1_ExecSelf.md) — efectos laterales, donde `ToFuncTask` es más útil
+- [`Tap`](../Tap/1_Tap.md) — efectos laterales, donde `ToFuncTask` es más útil
 - [`MapIfFailWithValue`](../Map/5_MapIfFailWithValue.md) — uso de `ValueMetadataKey`
 - [`MapIfFailWithException`](../Map/6_MapIfFailWithException.md) — uso de `ExceptionMetadataKey`
 - [`Bucles y proyecciones`](../loops/Collections.md) — recorrido de colecciones

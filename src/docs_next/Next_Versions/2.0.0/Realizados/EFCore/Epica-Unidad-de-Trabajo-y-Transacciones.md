@@ -1166,13 +1166,13 @@ public class CrudServiceFp<TEntity, TDto>(IEfRepository<TEntity>                
                   .BindAsync( _     => EnsureFp.NotNull(dto, $"{nameof(dto)} can't be null"))
                   .TryMapAsync( _    => dto.Adapt<TEntity>())          // cf. punto 53
                   .BindAsync(bdData => _repo.TryAddAsync(bdData, ct))
-                  .ExecSelfIfValidAsync(async _ => await _uow.TryCommitAsync(ct))   // ✅
+                  .TapIfValidAsync(async _ => await _uow.TryCommitAsync(ct))   // ✅
                   .MapAsync (bdData => bdData.Adapt<TDto>())
                   .LogCompletedResultAsync(...);
 }
 ```
 
-> ⚠️ `ExecSelfIfValidAsync` **descarta** el resultado del commit. Si se quiere que un fallo de
+> ⚠️ `TapIfValidAsync` **descarta** el resultado del commit. Si se quiere que un fallo de
 > confirmación propague (y debe propagar), hay que usar `BindAsync` conservando el valor:
 >
 > ```csharp

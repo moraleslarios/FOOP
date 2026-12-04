@@ -173,7 +173,7 @@ var respuesta = resultado.Match(valid: c => Ok(c), fail: e => BadRequest(e.GetEr
 | Salir de la tubería y el delegado puede lanzar | `TryMatch` / `TryMatchAsync` |
 | Seguir dentro de `MlResult` transformando el valor válido | [`Map`](MlResultMapExtensions.md) |
 | Seguir dentro de `MlResult` con una operación que puede fallar | [`Bind`](MlResultBindExtensions.md) |
-| Solo observar (log, métrica) sin cambiar nada | [`ExecSelf`](MlResultExecSelfExtensions.md) |
+| Solo observar (log, métrica) sin cambiar nada | [`Tap`](MlResultTapExtensions.md) |
 | Obtener el valor con garantías dentro de la tubería | `GetValueOrThrow` ([`MlResultExtensions`](MlResultExtensions.md)) |
 
 ---

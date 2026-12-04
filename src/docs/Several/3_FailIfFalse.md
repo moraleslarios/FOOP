@@ -366,7 +366,7 @@ public class DocumentoService
                         .BindAsync(_ => _repo.ObtenerAsync(docId)
                                              .FailIfNullAsync("El documento no existe"))
                         .MapAsync(d => d.ConMarcaDeAgua(usuario.Nombre).ToAsync())
-                        .ExecSelfIfFailAsync(err => _auditoria.RegistrarAsync(usuario.Id, docId,
+                        .TapIfFailAsync(err => _auditoria.RegistrarAsync(usuario.Id, docId,
                                                                               err.GetErrorsSummary()));
 }
 ```
@@ -409,7 +409,7 @@ public static MlResult<AppOpciones> Verificar(AppOpciones opciones)
                                          $"La ruta temporal '{o.RutaTemporal}' no existe"))
                .Bind(o => o.FailIfFalse(o.TiempoEsperaSegundos is > 0 and <= 300,
                                          "El tiempo de espera debe estar entre 1 y 300 segundos"))
-               .ExecSelfIfFail(err => Console.Error.WriteLine(err.GetErrorsSummary()));
+               .TapIfFail(err => Console.Error.WriteLine(err.GetErrorsSummary()));
 ```
 
 ### Ejemplo 5: qué no hacer
@@ -504,4 +504,4 @@ var r = pedido.ToMlResultValid()
 - [`MapIf`](../Map/3_MapIf.md) y [`BindIf`](../Bind/5_BindIf.md) — bifurcar según una condición
 - [`EnsureFp`](../EnsureFp/EnsureFp.md) — `That`, `NotNull`, `NotEmpty` para validar argumentos
 - [`MlResultErrors`](../core-types/MlResultErrors.md) — `MlError`, `MlErrorDetails` y sus fábricas
-- [`ExecSelfIfFail`](../ExecSelf/3_ExecSelfIfFail.md) — registrar el fallo sin alterar el carril
+- [`TapIfFail`](../Tap/3_TapIfFail.md) — registrar el fallo sin alterar el carril

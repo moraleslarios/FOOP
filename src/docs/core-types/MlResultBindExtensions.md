@@ -153,7 +153,7 @@ MlResult<PaymentReceipt> result = orderResult
     .BindSaveValueInDetailsIfFailedFuncResult(order => paymentGateway.Charge(order));
 
 // Más adelante, al tratar el error:
-result.ExecSelfIfFailWithValue<PaymentReceipt, Order>(
+result.TapIfFailWithValue<PaymentReceipt, Order>(
     (errors, failedOrder) => logger.LogError("Falló el cobro del pedido {Id}", failedOrder.Id));
 ```
 
@@ -191,7 +191,7 @@ MlResult<RespuestaApi> respuesta = ProcesarLote(lote)
 ```
 
 > Si lo único que quieres es **observar** (log, métrica) sin cambiar el resultado, no uses `BindAlways`:
-> usa [`ExecSelf`](MlResultExecSelfExtensions.md), que devuelve el `MlResult` original intacto.
+> usa [`Tap`](MlResultTapExtensions.md), que devuelve el `MlResult` original intacto.
 
 ### `TryBindBuild`: construir un objeto a partir de N funciones
 

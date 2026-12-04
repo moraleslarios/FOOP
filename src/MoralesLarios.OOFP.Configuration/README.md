@@ -507,8 +507,8 @@ builder.Services.AddMlConfigurationReader(builder.Configuration);
 var configManager = new MlConfigurationReader(builder.Configuration);
 
 configManager.ReadConnectionStringKey("DemoDb", "Falta la cadena de conexión 'DemoDb'")
-             .ExecSelf(cs => builder.Services.AddDbContext<DemoDbContext>(o => o.UseSqlServer(cs)))
-             .ExecSelfIfFail(e => throw new InvalidOperationException(e.GetErrorsSummary()));
+             .Tap(cs => builder.Services.AddDbContext<DemoDbContext>(o => o.UseSqlServer(cs)))
+             .TapIfFail(e => throw new InvalidOperationException(e.GetErrorsSummary()));
 ```
 
 ### Ejemplo 5 — Combinado con logging

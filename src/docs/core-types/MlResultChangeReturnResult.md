@@ -207,7 +207,7 @@ public async Task<IActionResult> RegistrarUsuarioAsync(RegistroDto dto)
         // 3) El id numérico no interesa fuera: cambiamos el tipo de retorno.
         .ChangeReturnResultAsync(new RegistroConfirmado(dto.Email, DateTime.UtcNow))
         // 4) El envío del correo de bienvenida no debe tumbar el registro.
-        .ExecSelfIfValidAsync(async c => await _correo.EnviarBienvenidaAsync(c.Email))
+        .TapIfValidAsync(async c => await _correo.EnviarBienvenidaAsync(c.Email))
         .MatchAsync(valid: c       => Created($"/usuarios/{c.Email}", c),
                     fail : errores => BadRequest(new { errores = errores.GetErrorMessages() }));
 }

@@ -130,7 +130,7 @@ MlResult<Tarifa> tarifa = await _servicio.ObtenerTarifaAsync(divisa)
     .AddMlErrorDetailIfFailAsync("Intento"      , intento);
 
 // En el manejador de errores:
-tarifa.ExecSelfIfFail(errores =>
+tarifa.TapIfFail(errores =>
 {
     string divisaFallida = errores.GetDetail<string>("Divisa").Match(valid: d => d, fail: _ => "?");
     int    numIntento    = errores.GetDetail<int>("Intento").Match(valid: i => i, fail: _ => 0);
@@ -190,14 +190,14 @@ public async Task<IActionResult> ProcesarPagoAsync(PagoDto dto)
         .TryBindAsync(funcAsync          : p  => _pasarela.CobrarAsync(p),
                       errorMessageBuilder: ex => $"Error en la pasarela: {ex.Message}")
         .AddMlErrorDetailIfFailAsync("Pasarela", _pasarela.Nombre)
-        .ExecSelfIfFailAsync(errores =>
+        .TapIfFailAsync(errores =>
         {
             // 1) ¿Excepción técnica?
-            errores.GetException().ExecSelfIfValid(ex =>
+            errores.GetException().TapIfValid(ex =>
                 _log.LogError(ex, "Fallo técnico procesando el pago"));
 
             // 2) ¿Tenemos el DTO original para reintentar?
-            errores.GetMetadataValue<PagoDto>().ExecSelfIfValid(p =>
+            errores.GetMetadataValue<PagoDto>().TapIfValid(p =>
                 _colaReintentos.Encolar(p));
         })
         .MatchAsync(
@@ -216,4 +216,4 @@ public async Task<IActionResult> ProcesarPagoAsync(PagoDto dto)
 - [`MlResultExtensions`](MlResultExtensions.md) — `AddMlErrorDetailIfFail`, `AddValueDetailIfFail`.
 - [`MlResultMapExtensions`](MlResultMapExtensions.md) — `MapIfFailWithException`, `MapIfFailWithValue`.
 - [`MlResultBindExtensions`](MlResultBindExtensions.md) — `BindIfFailWithException`, `BindIfFailWithValue`.
-- [`MlResultExecSelfExtensions`](MlResultExecSelfExtensions.md) — efectos laterales sobre los detalles del error.
+- [`MlResultTapExtensions`](MlResultTapExtensions.md) — efectos laterales sobre los detalles del error.

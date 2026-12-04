@@ -234,7 +234,7 @@ MlResult<RespuestaApi> respuesta = ProcesarLote(lote)
 ```
 
 > Si solo quieres **observar** sin transformar (log, métrica, auditoría), usa
-> [`ExecSelf`](MlResultExecSelfExtensions.md), que devuelve el `MlResult` original intacto.
+> [`Tap`](MlResultTapExtensions.md), que devuelve el `MlResult` original intacto.
 > Si vas a **consumir** definitivamente el resultado y salir de la tubería, usa
 > [`Match`](MlResultMatchExtensions.md).
 
@@ -285,5 +285,5 @@ Cada familia tiene su propio documento con la lista completa de sobrecargas y m�
 
 - [`MlResultBindExtensions`](MlResultBindExtensions.md) — cuando la función devuelve `MlResult<T>`.
 - [`MlResultMatchExtensions`](MlResultMatchExtensions.md) — salida final de la tubería.
-- [`MlResultExecSelfExtensions`](MlResultExecSelfExtensions.md) — efectos laterales sin transformar.
+- [`MlResultTapExtensions`](MlResultTapExtensions.md) — efectos laterales sin transformar.
 - [`EnsureFp`](../EnsureFp/EnsureFp.md) — creación de resultados validados al inicio de la cadena.

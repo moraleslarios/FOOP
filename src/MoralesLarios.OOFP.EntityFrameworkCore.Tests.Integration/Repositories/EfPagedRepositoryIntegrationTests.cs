@@ -16,9 +16,9 @@ public class EfPagedRepositoryIntegrationTests
         var filter = (Expression<Func<Vino, bool>>)(vino => vino.Nombre.StartsWith("sin selector"));
 
         var firstPage = await repository.TryGetDataPaginationAsync(
-            new PageRequest(1, 2), SortDirection.Descending, filter: filter);
+            new PageRequest(1, 2), filter, SortDirection.Descending);
         var secondPage = await repository.TryGetDataPaginationAsync(
-            new PageRequest(2, 2), SortDirection.Descending, filter: filter);
+            new PageRequest(2, 2), filter, SortDirection.Descending);
 
         firstPage.GetValueOrThrow().Items.Select(vino => vino.Id)
             .Concat(secondPage.GetValueOrThrow().Items.Select(vino => vino.Id))
@@ -34,9 +34,9 @@ public class EfPagedRepositoryIntegrationTests
         var filter = (Expression<Func<Vino, bool>>)(vino => vino.Nombre.StartsWith("selector empatado"));
 
         var firstPage = await repository.TryGetDataPaginationAsync(
-            new PageRequest(1, 2), SortDirection.Ascending, vino => vino.Año, filter);
+            new PageRequest(1, 2), filter, SortDirection.Ascending, vino => vino.Año);
         var secondPage = await repository.TryGetDataPaginationAsync(
-            new PageRequest(2, 2), SortDirection.Ascending, vino => vino.Año, filter);
+            new PageRequest(2, 2), filter, SortDirection.Ascending, vino => vino.Año);
 
         firstPage.GetValueOrThrow().Items.Select(vino => vino.Id)
             .Concat(secondPage.GetValueOrThrow().Items.Select(vino => vino.Id))
@@ -68,7 +68,7 @@ public class EfPagedRepositoryIntegrationTests
         var repository = database.Scope.ServiceProvider.GetRequiredService<IEfPagedRepository<Vino>>();
         Expression<Func<Vino, bool>> filter = vino => vino.Nombre.StartsWith(prefix);
 
-        var result = repository.TryGetDataPagination(new PageRequest(1, 2), filter: filter);
+        var result = repository.TryGetDataPagination(new PageRequest(1, 2), filter);
         var page = result.GetValueOrThrow();
 
         page.TotalCount.Should().Be(3);
@@ -100,8 +100,8 @@ public class EfPagedRepositoryIntegrationTests
             .GetRequiredService<IEfPagedRepository<UnitOfWorkTransactionTests.CompositeKeyVino>>();
         Expression<Func<UnitOfWorkTransactionTests.CompositeKeyVino, bool>> filter = row => row.Tag == tag;
 
-        var firstPage = repository.TryGetDataPagination(new PageRequest(1, 2), filter: filter);
-        var secondPage = repository.TryGetDataPagination(new PageRequest(2, 2), filter: filter);
+        var firstPage = repository.TryGetDataPagination(new PageRequest(1, 2), filter);
+        var secondPage = repository.TryGetDataPagination(new PageRequest(2, 2), filter);
 
         firstPage.GetValueOrThrow().Items.Concat(secondPage.GetValueOrThrow().Items)
             .Select(row => (row.BodegaId, row.VinoId))

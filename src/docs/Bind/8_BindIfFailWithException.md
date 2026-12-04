@@ -232,7 +232,7 @@ public async Task<MlResult<Tarifa>> ObtenerAsync(int id)
                                ex => $"Error validando la tarifa: {ex.Message}")
                  .BindIfFailWithExceptionAsync<Tarifa, TimeoutException>(
                         async ex => await _cache.LeerAsync(id))
-                 .ExecSelfIfFailAsync(errores =>
+                 .TapIfFailAsync(errores =>
                         _log.LogWarning("Tarifa {Id} no disponible: {Errores}",
                                         id, errores.GetErrorsSummary()));
 ```
@@ -302,7 +302,7 @@ public class ServicioTarifas
                     ex => $"La caché de tarifas tampoco está disponible: {ex.Message}")
 
              // 3) Cualquier otro fallo se registra pero no se recupera
-             .ExecSelfIfFail(errores =>
+             .TapIfFail(errores =>
                     _log.LogError("Tarifa {Id} irrecuperable: {Detalle}",
                                   id, errores.GetMetadataSummary()));
 }
@@ -378,7 +378,7 @@ var r1 = "El importe no puede ser negativo".ToMlResultFail<Factura>()
             .BindIfFailWithException(ex => Recuperar());   // ← Recuperar() nunca se llama
 
 // ✅ Compruébalo antes de dar por buena la recuperación
-r1.ExecSelfIfFail(errores =>
+r1.TapIfFail(errores =>
     errores.GetException()
            .Match(valid: ex => _log.LogError(ex, "Fallo técnico"),
                   fail : _  => _log.LogWarning("Fallo de negocio: {M}",
@@ -428,5 +428,5 @@ var r2 = "El importe no puede ser negativo".ToMlResultFail<Factura>()
 - [`3_Bind.md`](3_Bind.md) — el encadenamiento básico y `TryBind`, origen habitual de `Details["Ex"]`.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException`, `GetException<TException>`, `MergeErrorsDetailsIfFail`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — claves convencionales `Ex`, `Ex2`, `Value` y factorías de `MlErrorDetails`.
-- [`../ExecSelf/5_ExecSelfIfFailWithException.md`](../ExecSelf/5_ExecSelfIfFailWithException.md) — el mismo filtro, pero solo para efectos laterales.
+- [`../Tap/5_TapIfFailWithException.md`](../Tap/5_TapIfFailWithException.md) — el mismo filtro, pero solo para efectos laterales.
 - [`../Map/6_MapIfFailWithException.md`](../Map/6_MapIfFailWithException.md) — cuando la recuperación no puede fallar.

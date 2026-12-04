@@ -151,11 +151,11 @@ var saldo = _repo.ConsultarSaldo(cuenta).MapIfFail(_ => 0m);
 
 Ese `0m` es indistinguible de un saldo real de cero. Dos medidas obligatorias:
 
-**1. Registra antes de tragarte el error.** Usa [`ExecSelfIfFail`](../ExecSelf/3_ExecSelfIfFail.md), que observa sin modificar:
+**1. Registra antes de tragarte el error.** Usa [`TapIfFail`](../Tap/3_TapIfFail.md), que observa sin modificar:
 
 ```csharp
 var saldo = _repo.ConsultarSaldo(cuenta)
-                 .ExecSelfIfFail(errores => _log.LogWarning("Saldo no disponible para {Cuenta}: {Detalle}",
+                 .TapIfFail(errores => _log.LogWarning("Saldo no disponible para {Cuenta}: {Detalle}",
                                                             cuenta, errores.GetErrorsSummary()))
                  .MapIfFail(_ => 0m);
 ```
@@ -165,7 +165,7 @@ var saldo = _repo.ConsultarSaldo(cuenta)
 ```csharp
 // ✅ El consumidor sabe que es un valor degradado
 var saldo = _repo.ConsultarSaldo(cuenta)
-                 .ExecSelfIfFail(e => _log.LogWarning("{Detalle}", e.GetErrorsSummary()))
+                 .TapIfFail(e => _log.LogWarning("{Detalle}", e.GetErrorsSummary()))
                  .MapIfFail(errores => new SaldoInfo(Importe: 0m,
                                                      EsFiable: false,
                                                      Motivo: errores.GetErrorsSummary()));
@@ -253,7 +253,7 @@ Fíjate en que en la Forma B **las dos ramas están protegidas**.
 
 ```csharp
 var cfg = LeerConfiguracion(ruta)
-              .ExecSelfIfFail(e => _log.LogWarning("Config principal no disponible: {D}", e.GetErrorsSummary()))
+              .TapIfFail(e => _log.LogWarning("Config principal no disponible: {D}", e.GetErrorsSummary()))
               .TryMapIfFail(_ => JsonSerializer.Deserialize<Configuracion>(File.ReadAllText(rutaRespaldo))!,
                             ex => $"Tampoco se pudo leer la configuración de respaldo '{rutaRespaldo}': {ex.Message}");
 ```
@@ -271,7 +271,7 @@ public async Task<MlResult<PreferenciasUsuario>> ObtenerPreferenciasAsync(int us
     => await _repo.ObtenerPreferenciasAsync(usuarioId)
 
         // 1. Observar SIN silenciar: el fallo queda registrado
-        .ExecSelfIfFailAsync(errores => _log.LogWarning(
+        .TapIfFailAsync(errores => _log.LogWarning(
                 "Preferencias no disponibles para el usuario {UsuarioId}. Se usarán las de por defecto. Detalle: {Detalle}",
                 usuarioId, errores.GetErrorsSummary()))
 
@@ -319,7 +319,7 @@ public MlResult<CadenaConexion> ResolverConexion(string entorno)
        LeerDesdeFichero($"appsettings.{entorno}.json")
 
         // 2º intento: variable de entorno (puede lanzar si el formato es inválido)
-        .ExecSelfIfFail(e => _log.LogInformation("Sin fichero de configuración: {D}", e.GetErrorsSummary()))
+        .TapIfFail(e => _log.LogInformation("Sin fichero de configuración: {D}", e.GetErrorsSummary()))
         .TryMapIfFail(_ => CadenaConexion.Parsear(
                                Environment.GetEnvironmentVariable("DB_CONN")
                                    ?? throw new InvalidOperationException("La variable DB_CONN no está definida")),
@@ -341,7 +341,7 @@ public MlResult<CadenaConexion> ResolverConexion(string entorno)
 var total = CalcularTotal(pedido).MapIfFail(_ => 0m);
 // ✅ Observa primero
 var total2 = CalcularTotal(pedido)
-                 .ExecSelfIfFail(e => _log.LogError("Cálculo fallido: {D}", e.GetErrorsSummary()))
+                 .TapIfFail(e => _log.LogError("Cálculo fallido: {D}", e.GetErrorsSummary()))
                  .MapIfFail(_ => 0m);
 
 
@@ -359,7 +359,7 @@ var mal3 = _repo.Obtener(id).MapIfFail(_ => Pedido.Vacio)
                             .MapEnsure(p => p.Lineas.Any(), "Sin líneas");   // ahora falla por el valor FALSO
 // ✅ Coloca la recuperación al FINAL, cuando ya has validado
 var bien3 = _repo.Obtener(id).MapEnsure(p => p.Lineas.Any(), "Sin líneas")
-                             .ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))
+                             .TapIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))
                              .MapIfFail(_ => Pedido.Vacio);
 
 
@@ -367,7 +367,7 @@ var bien3 = _repo.Obtener(id).MapEnsure(p => p.Lineas.Any(), "Sin líneas")
 var mal4 = Principal().TryMapIfFail(_ => Respaldo(), "El respaldo también falló");
 //    Si el respaldo lanza, el error de Principal() ya no está en ninguna parte.
 // ✅ Registra o fusiona antes
-var bien4 = Principal().ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))
+var bien4 = Principal().TapIfFail(e => _log.LogWarning("{D}", e.GetErrorsSummary()))
                        .TryMapIfFail(_ => Respaldo(), ex => $"El respaldo también falló: {ex.Message}");
 ```
 
@@ -375,7 +375,7 @@ var bien4 = Principal().ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSu
 
 ## Mejores Prácticas
 
-1. **Nunca uses `MapIfFail` sin observar antes el fallo.** Combínalo siempre con [`ExecSelfIfFail`](../ExecSelf/3_ExecSelfIfFail.md) o con un `AddMlErrorDetailIfFail` previo. Un error silenciado es un error que depurarás dos semanas después.
+1. **Nunca uses `MapIfFail` sin observar antes el fallo.** Combínalo siempre con [`TapIfFail`](../Tap/3_TapIfFail.md) o con un `AddMlErrorDetailIfFail` previo. Un error silenciado es un error que depurarás dos semanas después.
 
 2. **Colócalo al final de la tubería.** `MapIfFail` cierra la rama de error; todo lo que pongas después trabajará ya con el valor de reemplazo.
 
@@ -401,7 +401,7 @@ var bien4 = Principal().ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSu
 - Recuento: `MapIfFail` **2** síncronas y **12** asíncronas; `TryMapIfFail` **4** síncronas y **24** asíncronas.
 - `TryMapIfFail` protege la recuperación con `TryToMlResult` (excepción a `Details["Ex"]`), pero **pierde los errores originales** si el delegado lanza.
 - La Forma B se diferencia de [`Match`](../Match/1_Match.md) en que **devuelve `MlResult<TResult>`** y permite seguir la tubería, mientras que `Match` devuelve el tipo crudo y sale de ella.
-- Es la operación más peligrosa de la familia: **combínala siempre con `ExecSelfIfFail`** y haz visible que el valor es degradado.
+- Es la operación más peligrosa de la familia: **combínala siempre con `TapIfFail`** y haz visible que el valor es degradado.
 - Si el plan B puede fallar → [`BindIfFail`](../Bind/6_BindIfFail.md). Si solo debe recuperarse ante fallos de negocio → [`MapIfFailWithoutException`](7_MapIfFailWithoutException.md).
 
 ---
@@ -414,6 +414,6 @@ var bien4 = Principal().ExecSelfIfFail(e => _log.LogWarning("{D}", e.GetErrorsSu
 - [`7_MapIfFailWithoutException.md`](7_MapIfFailWithoutException.md) — recuperar solo ante fallos sin excepción.
 - [`8_MapAlways.md`](8_MapAlways.md) — transformar sea válido o fallido.
 - [`../Bind/6_BindIfFail.md`](../Bind/6_BindIfFail.md) — recuperación que también puede fallar.
-- [`../ExecSelf/3_ExecSelfIfFail.md`](../ExecSelf/3_ExecSelfIfFail.md) — observar el fallo sin modificarlo.
+- [`../Tap/3_TapIfFail.md`](../Tap/3_TapIfFail.md) — observar el fallo sin modificarlo.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — salir del mundo `MlResult`.
 - [`../Types/MlResultMapExtensions.md`](../core-types/MlResultMapExtensions.md) — inventario completo de la clase.

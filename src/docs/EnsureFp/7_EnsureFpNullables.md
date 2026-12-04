@@ -1,6 +1,6 @@
-# `EnsureFp` — Tipos `Nullable<T>`: validar y desenvolver a la vez
+﻿# `EnsureFp` — Tipos `Nullable<T>`: validar y desenvolver a la vez
 
-> Archivo fuente: `Helpers/EnsureFp.Types.cs` (región *Nullables*).
+> Archivos fuente: `Helpers/EnsureFp.Types.cs` (región *Nullables*) y `Helpers/EnsureFp.AsyncRules.cs`.
 
 ## Índice
 
@@ -167,7 +167,9 @@ public async Task<MlResult<decimal>> ObtenerSaldoAsync(Guid clienteId) =>
 Es el patrón idiomático para los `FirstOrDefaultAsync()` de Entity Framework que devuelven
 `Nullable<T>`: convierte «no encontrado» en un fallo del carril sin `if` ni excepciones.
 
-Más sobrecargas asíncronas en [8. Variantes asíncronas](8_EnsureFpAsync.md).
+Además de esta sobrecarga, que espera una fuente `Task<T?>`, hay contrapartes envolventes que
+reciben directamente `T?` y ofrecen las variantes con mensaje, `MlErrorDetails` y `…Arg`; devuelven
+una tarea ya completada. Más detalles en [8. Variantes asíncronas](8_EnsureFpAsync.md).
 
 ---
 

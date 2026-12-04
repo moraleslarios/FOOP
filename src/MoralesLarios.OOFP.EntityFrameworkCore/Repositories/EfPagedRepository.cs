@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -162,18 +162,18 @@ public class EfPagedRepository<TEntity, TContext> : EfRepository, IEfPagedReposi
          => _repoReaderPaginatorFp.TryAllPaginationAsync(paginationInfo, orderBy, orderByField, ct);
 
     /// <inheritdoc/>
-    public virtual MlResult<PagedResult<TEntity>> TryGetDataPagination(PageRequest              paginationInfo,
-                                                                          SortDirection                     orderBy      = SortDirection.Ascending, 
-                                                                          Expression<Func<TEntity, object>>? orderByField = null,
-                                                                          Expression<Func<TEntity, bool>>?   filter       = null)
-         => _repoReaderPaginatorFp.TryGetDataPagination(paginationInfo, orderBy, orderByField, filter);
+    public virtual MlResult<PagedResult<TEntity>> TryGetDataPagination(PageRequest                       paginationInfo,
+                                                                         Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                         SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                         Expression<Func<TEntity, object>>? orderByField = null)
+         => _repoReaderPaginatorFp.TryGetDataPagination(paginationInfo, filter, orderBy, orderByField);
 
     /// <inheritdoc/>
-    public virtual Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest paginationInfo,
-                                                                                     SortDirection                     orderBy      = SortDirection.Ascending, 
-                                                                                     Expression<Func<TEntity, object>>? orderByField = null,
-                                                                                     Expression<Func<TEntity, bool>>?   filter       = null,
-                                                                                     CancellationToken ct                     = default!)
-         => _repoReaderPaginatorFp.TryGetDataPaginationAsync(paginationInfo, orderBy, orderByField, filter, ct);
+    public virtual Task<MlResult<PagedResult<TEntity>>> TryGetDataPaginationAsync(PageRequest                       paginationInfo,
+                                                                                    Expression<Func<TEntity, bool>>?   filter       = null,
+                                                                                    SortDirection                      orderBy      = SortDirection.Ascending,
+                                                                                    Expression<Func<TEntity, object>>? orderByField = null,
+                                                                                    CancellationToken                  ct           = default!)
+         => _repoReaderPaginatorFp.TryGetDataPaginationAsync(paginationInfo, filter, orderBy, orderByField, ct);
 }
 

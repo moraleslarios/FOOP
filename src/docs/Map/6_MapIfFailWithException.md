@@ -372,7 +372,7 @@ necesitas trazabilidad completa de una cadena de respaldos, esta es la familia a
 | Necesito los mensajes **y** la excepción | `MapIfFailWithExceptionError<…>` |
 | La recuperación puede lanzar | `Try…` (conserva el error original vía `MergeErrorsDetailsIfFail`) |
 | Quiero recuperarme de fallos **de negocio** | `MapIfFailWithoutException` |
-| Solo quiero registrar, no recuperar | `ExecSelfIfFailWithException` |
+| Solo quiero registrar, no recuperar | `TapIfFailWithException` |
 
 ---
 
@@ -390,7 +390,7 @@ public class ServicioTarifas
     public MlResult<Tarifa> Obtener(string sku)
         => ValidarSku(sku)                                        // negocio: puede fallar sin excepción
                .Bind(ConsultarServicioRemoto)                     // técnico: Try* interno
-               .ExecSelfIfFail(e => _log.LogWarning("Tarifa {Sku}: {Detalle}", sku, e.GetErrorsSummary()))
+               .TapIfFail(e => _log.LogWarning("Tarifa {Sku}: {Detalle}", sku, e.GetErrorsSummary()))
                .MapIfFailWithException(ex => _cache.UltimaConocida(sku) with
                                              {
                                                  EsFiable    = false,
@@ -451,7 +451,7 @@ public MlResult<Documento> Recuperar(Guid documentoId)
            .TryMapIfFailWithException<Documento, StorageException>(
                 funcException      : _  => LeerDeDiscoLocal(documentoId),   // puede lanzar IOException
                 errorMessageBuilder: ex => $"El respaldo local falló: {ex.Message}")
-           .ExecSelfIfFail(e => _log.LogError("Documento {Id} irrecuperable. {Detalle}",
+           .TapIfFail(e => _log.LogError("Documento {Id} irrecuperable. {Detalle}",
                                               documentoId, e.GetErrorsSummary()));
 ```
 
@@ -489,7 +489,7 @@ resultado.MapIfFailWithException<Pedido, TimeoutException>(_ => Pedido.Reintenta
 resultado.MapIfFailWithException<Pedido, TimeoutException>(ex => …);
 
 // 4) lee la excepción con la API prevista
-resultado.ExecSelfIfFail(e => e.GetException()
+resultado.TapIfFail(e => e.GetException()
                                .Match(valid: ex => _log.LogError(ex, "Fallo técnico"),
                                       fail : _  => _log.LogWarning("Fallo de negocio: {M}",
                                                                    e.GetErrorMessages())));
@@ -505,7 +505,7 @@ resultado.ExecSelfIfFail(e => e.GetException()
    excepción» suele esconder un `catch (Exception)` disfrazado.
 3. **Escribe los genéricos completos** en las formas C y D (`<T, TException>`,
    `<T, TResult, TException>`); la inferencia no funciona.
-4. **Registra antes de recuperar** con `ExecSelfIfFail`: una vez recuperado, el resultado es
+4. **Registra antes de recuperar** con `TapIfFail`: una vez recuperado, el resultado es
    válido y nadie sabrá que hubo un incidente.
 5. **Marca el valor degradado** (`EsFiable = false`, `MotivoCache`, un aviso) para que el
    consumidor pueda distinguir un dato de primera de uno de respaldo.
@@ -550,7 +550,7 @@ resultado.ExecSelfIfFail(e => e.GetException()
 - [`8_MapAlways.md`](8_MapAlways.md) — cuando quieres actuar pase lo que pase.
 - [`../Bind/8_BindIfFailWithException.md`](../Bind/8_BindIfFailWithException.md) — la versión cuya recuperación sí puede volver a fallar.
 - [`../Bind/9_BindIfFailWithoutException.md`](../Bind/9_BindIfFailWithoutException.md) — su espejo en la familia `Bind`.
-- [`../ExecSelf/5_ExecSelfIfFailWithException.md`](../ExecSelf/5_ExecSelfIfFailWithException.md) — registrar sin recuperar.
+- [`../Tap/5_TapIfFailWithException.md`](../Tap/5_TapIfFailWithException.md) — registrar sin recuperar.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException`, `GetException<TException>`, `MergeErrorsDetailsIfFail`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — estructura real de `MlErrorDetails` y la clave `Ex`.
 - [`../Types/MlResultMapExtensions.md`](../core-types/MlResultMapExtensions.md) — inventario completo de la familia `Map`.

@@ -2,7 +2,8 @@
 
 > Documento índice de la familia. Archivos fuente: `Helpers/EnsureFp.cs`,
 > `EnsureFp.Core.cs`, `EnsureFp.Aggregation.cs`, `EnsureFp.Strings.cs`, `EnsureFp.Numbers.cs`,
-> `EnsureFp.Collections.cs`, `EnsureFp.Types.cs`, `EnsureFp.Async.cs`, `EnsureFpMessages.cs`.
+> `EnsureFp.Collections.cs`, `EnsureFp.Types.cs`, `EnsureFp.Async.cs`, `EnsureFp.AsyncRules.cs`,
+> `EnsureFpMessages.cs`.
 
 ## Índice
 
@@ -55,7 +56,7 @@ public MlResult<Factura> Emitir(Pedido pedido, string serie)
 
 ## El problema que resuelve
 
-Todos los operadores del carril (`Map`, `Bind`, `MapEnsure`, `ExecSelf`…) son extensiones de
+Todos los operadores del carril (`Map`, `Bind`, `MapEnsure`, `Tap`…) son extensiones de
 `MlResult<T>`: **necesitan que ya estés dentro del carril**. Pero cuando escribes un método
 público, los argumentos llegan como valores desnudos de C#.
 
@@ -105,8 +106,9 @@ muchas validaciones y escribe directamente `NotNullArg(...)`, `MaxLength(...)`, 
 
 ## Mapa de la familia: las nueve páginas
 
-La API es amplia, así que está documentada por familias. Cada página incluye el inventario
-completo de firmas, la semántica defensiva, los detalles emitidos y ejemplos.
+La API es amplia, así que está documentada por familias. Las páginas 1–7 detallan cada familia,
+su semántica defensiva, los detalles emitidos y ejemplos; la página 8 explica las contrapartes
+`Async` y cómo distinguir los envoltorios de las operaciones realmente asíncronas.
 
 | # | Página | Contenido |
 |---|--------|-----------|
@@ -117,7 +119,7 @@ completo de firmas, la semántica defensiva, los detalles emitidos y ejemplos.
 | 5 | [`5_EnsureFpCollections.md`](5_EnsureFpCollections.md) | `NotEmptyCollection` conservando el tipo, cardinalidad, `AllMatch`/`NoneMatch`/`AnyMatch` con índices fallidos, duplicados, nulos, `ContainsItem` |
 | 6 | [`6_EnsureFpTypes.md`](6_EnsureFpTypes.md) | `Guid`, enumerados, fechas (`InFuture`/`InPast`), `NotDefault`, `Uri`, email, ficheros y directorios |
 | 7 | [`7_EnsureFpNullables.md`](7_EnsureFpNullables.md) | `NotNullValue` y `NotNullValueThat`: validar un `T?` y **desenvolverlo** a `MlResult<T>` |
-| 8 | [`8_EnsureFpAsync.md`](8_EnsureFpAsync.md) | Fuentes `Task<T>`, predicados `Func<T, Task<bool>>`, `CancellationToken`, `TryThatAsync` |
+| 8 | [`8_EnsureFpAsync.md`](8_EnsureFpAsync.md) | Contrapartes `Async` de reglas síncronas, fuentes `Task<T>`, predicados `Func<T, Task<bool>>`, `CancellationToken` |
 | 9 | [`9_EnsureFpMessages.md`](9_EnsureFpMessages.md) | `EnsureFpMessages` y las claves de detalle (`ParamName`, `Value`, `Expected`, `FailedIndexes`, `Ex`) |
 
 ---
@@ -171,7 +173,7 @@ Resumen de un vistazo. El inventario exhaustivo de sobrecargas está en cada pá
 | `AllResults<T>` | igual, partiendo de `MlResult<T>` ya calculados |
 | `AllOrFirst<T>` | *fail-fast*: se detiene en la primera regla que falla |
 | `Any<T>` | válido si al menos una regla pasa |
-| `AllAsync` · `AllOrFirstAsync` · `AnyAsync` | equivalentes con reglas `Func<T, Task<MlResult<T>>>` |
+| `AllAsync` · `AllOrFirstAsync` · `AnyAsync` | aceptan validadores `Func<T, Task<MlResult<T>>>`; también tienen sobrecargas envolventes para reglas síncronas |
 
 ### Cadenas — [detalle](3_EnsureFpStrings.md)
 
@@ -199,14 +201,15 @@ Resumen de un vistazo. El inventario exhaustivo de sobrecargas está en cada pá
 
 ### Asíncronas — [detalle](8_EnsureFpAsync.md)
 
-`ThatAsync` (fuente `Task<T>`, predicado `Func<T,Task<bool>>`, con `CancellationToken`) ·
-`ThatArgAsync` · `TryThatAsync` · `NotNullAsync` · `NotEmptyAsync` ·
-`NotNullEmptyOrWhitespaceAsync` · `NotNullValueAsync` y sus variantes `…ArgAsync`.
+Las reglas síncronas tienen contrapartes `…Async` para sus variantes con mensaje, `MlErrorDetails`
+y `…Arg`; ejecutan la misma validación en el hilo actual y devuelven una tarea ya completada.
+Además, `ThatAsync`, `TryThatAsync` y guardas como `NotNullAsync` aceptan fuentes `Task<T>` o
+predicados asíncronos; esas sobrecargas sí esperan operaciones asíncronas y pueden propagar
+`CancellationToken`.
 
-> 🔑 A diferencia de las primeras versiones de la librería, **sí hay sobrecargas realmente
-> asíncronas**: aceptan `Task<T>` como fuente y `Func<T, Task<bool>>` como predicado, con soporte
-> de `CancellationToken`. Los envoltorios históricos de `EnsureFp.cs` (simples `.ToAsync()`) se
-> mantienen por compatibilidad.
+> 🔑 El nombre `Async` por sí solo no implica E/S ni trabajo asíncrono. Consulta la firma del
+> primer argumento y del predicado para distinguir las sobrecargas envolventes de las que esperan
+> una tarea.
 
 ---
 
@@ -441,7 +444,7 @@ EnsureFp.InRangeArg(dto.Edad, 18, 120);
 
 ## Resumen
 
-- `EnsureFp` es una **clase estática parcial** (no extensiones) repartida en ocho ficheros de
+- `EnsureFp` es una **clase estática parcial** (no extensiones) repartida en nueve ficheros de
   reglas más `EnsureFpMessages`, que convierte argumentos de C# en `MlResult<T>` **sin lanzar
   excepciones**.
 - Cubre **ocho familias**: núcleo, agregación, cadenas, números, colecciones, tipos concretos,
@@ -452,8 +455,9 @@ EnsureFp.InRangeArg(dto.Edad, 18, 120);
   (`Func<string>`, `Func<T,string>`).
 - `TryThat` **captura la excepción** del predicado y la publica en `Details["Ex"]`.
 - `All` **acumula todos los errores**; `AllOrFirst` es *fail-fast*; `Any` acepta alternativas.
-- Las variantes asíncronas admiten **fuentes `Task<T>`, predicados asíncronos y
-  `CancellationToken`**.
+- Todas las reglas síncronas tienen contrapartes `Async` que devuelven una tarea ya completada;
+  las sobrecargas con fuentes `Task<T>` o predicados asíncronos realizan trabajo asíncrono real y
+  pueden aceptar `CancellationToken`.
 - Todos los fallos llevan `Details["ParamName"]` y `Details["Value"]`; muchos añaden
   `Expected` o `FailedIndexes`.
 - Dentro del carril, prefiere [`MapEnsure`](../Map/2_MapEnsure.md).

@@ -259,7 +259,7 @@ public async Task<MlResult<Reserva>> ReservarAsync(ReservaDto dto)
 
             .AddMlErrorDetailIfFailAsync($"[Reservas] Sala {dto.SalaId}, franja {dto.Franja}")
 
-            .ExecSelfIfFailAsync(errores =>
+            .TapIfFailAsync(errores =>
             {
                 _log.LogWarning("Reserva rechazada por {N} motivo(s):\n{Detalle}",
                                 errores.Errors.Count(), errores.GetErrorsSummary());

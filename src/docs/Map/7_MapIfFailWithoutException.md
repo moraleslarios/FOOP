@@ -286,7 +286,7 @@ Tampoco existen sobrecargas con `TException`: no tiene sentido filtrar por tipo 
 | Recuperación que puede **lanzar** una excepción | `TryMapIfFailWithoutException` |
 | Convertir éxito y fallo de negocio a un **tipo común** | Forma B (`funcValid` + `funcFail`) |
 | Ejecutar algo **siempre**, ignorando el estado | [`MapAlways`](8_MapAlways.md) |
-| Solo **registrar** el fallo sin alterar el resultado | [`ExecSelfIfFailWithoutException`](../ExecSelf/6_ExecSelfIfFailWithoutException.md) |
+| Solo **registrar** el fallo sin alterar el resultado | [`TapIfFailWithoutException`](../Tap/6_TapIfFailWithoutException.md) |
 
 ---
 
@@ -374,7 +374,7 @@ public async Task<MlResult<Precio>> CalcularPrecioAsync(string sku, int cantidad
                          _log.LogWarning(ex, "Servicio de tarifas caído para {Sku}", sku);
                          return (_cache.UltimoPrecio(sku) with { EsFiable = false }).ToAsync();
                      })
-                     .ExecSelfIfValidAsync(p => _metricas.RegistrarPrecioAsync(sku, p));
+                     .TapIfValidAsync(p => _metricas.RegistrarPrecioAsync(sku, p));
 ```
 
 Se lee como una tabla de políticas: primero el negocio, luego la degradación técnica, y al final la instrumentación.
@@ -412,7 +412,7 @@ var stock3 = await _almacen.ConsultarStockAsync(sku)
 
 4. **No pierdas el error de negocio original en las variantes `Try`.** A diferencia de `TryMapIfFailWithException`, aquí no hay merge automático; añade `.MergeErrorsDetailsIfFail(origen)` si necesitas conservarlo.
 
-5. **Registra antes de recuperar.** Una recuperación silenciosa dificulta el diagnóstico. Un `ExecSelfIfFail` previo, o un log dentro del propio delegado, deja rastro de que se aplicó el valor por defecto.
+5. **Registra antes de recuperar.** Una recuperación silenciosa dificulta el diagnóstico. Un `TapIfFail` previo, o un log dentro del propio delegado, deja rastro de que se aplicó el valor por defecto.
 
 6. **Marca los valores degradados.** Si el valor por defecto no es tan bueno como el real, señálalo en el propio modelo (`EsFiable = false`, `Origen = "PorDefecto"`) para que las capas superiores puedan decidir.
 
@@ -444,7 +444,7 @@ var stock3 = await _almacen.ConsultarStockAsync(sku)
 - [`1_Map.md`](1_Map.md) — la operación base de transformación.
 - [`../Bind/9_BindIfFailWithoutException.md`](../Bind/9_BindIfFailWithoutException.md) — la versión `Bind`, cuando la recuperación devuelve `MlResult`.
 - [`../Bind/8_BindIfFailWithException.md`](../Bind/8_BindIfFailWithException.md) — su complementaria en la familia `Bind`.
-- [`../ExecSelf/6_ExecSelfIfFailWithoutException.md`](../ExecSelf/6_ExecSelfIfFailWithoutException.md) — efectos secundarios sin alterar el resultado.
+- [`../Tap/6_TapIfFailWithoutException.md`](../Tap/6_TapIfFailWithoutException.md) — efectos secundarios sin alterar el resultado.
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `GetException()`, `MergeErrorsDetailsIfFail` y el resto de utilidades de detalles.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — estructura real de `MlError` y `MlErrorDetails`.
 - [`../Types/MlResultMapExtensions.md`](../core-types/MlResultMapExtensions.md) — inventario completo de la familia `Map`.

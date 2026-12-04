@@ -113,12 +113,12 @@ elegir cómo se escribe ni cómo se lee el JSON que viaja por esa URL.**
 ```csharp
 var result = await MlResult.EmptyAsync()
     .TryMapAsync         ( _     => _httpClientFactory.CreateClient(clientName))
-    .ExecSelfIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
+    .TapIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
     .TryMapAsync         (client => client.SendAsync(requestMessage, ct))
     .BindAsync           (async response => response.IsSuccessStatusCode
                                              ? response.ToMlResultValid()
                                              : (await response.ReadErrorDescriptionAsync()).ToMlResultFail<HttpResponseMessage>())
-    //.ExecSelfIfValidAsync(actionValid: response => response.Dispose())      // ← COMENTADO
+    //.TapIfValidAsync(actionValid: response => response.Dispose())      // ← COMENTADO
     .TryMapAsync(response => response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: ct))
 ```
 
@@ -990,12 +990,12 @@ protected virtual async Task<MlResult<TResponse?>> InternalHttpActionAsync<TRequ
 {
     var result = await MlResult.EmptyAsync()
         .TryMapAsync         ( _     => _httpClientFactory.CreateClient(clientName))
-        .ExecSelfIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
+        .TapIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
         .TryMapAsync         (client => client.SendAsync(requestMessage, ct))
         .BindAsync           (async response => response.IsSuccessStatusCode
                                                  ? response.ToMlResultValid()
                                                  : (await response.ReadErrorDescriptionAsync()).ToMlResultFail<HttpResponseMessage>())
-        //.ExecSelfIfValidAsync(actionValid: response => response.Dispose())      // ← COMENTADO
+        //.TapIfValidAsync(actionValid: response => response.Dispose())      // ← COMENTADO
         .TryMapAsync(response => response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: ct))
         .MyMethodFinalLogAsync(_logger, $"{nameof(InternalHttpActionAsync)}<{typeof(TRequest).Name}, {typeof(TResponse).Name}>");
     return result;
@@ -1007,7 +1007,7 @@ Traza de lo que pasaría al descomentar esa línea:
 ```text
 1. SendAsync → HttpResponseMessage con un Content que envuelve un Stream de red
 2. BindAsync comprueba IsSuccessStatusCode → válido, propaga la respuesta
-3. ExecSelfIfValidAsync → response.Dispose()
+3. TapIfValidAsync → response.Dispose()
      → libera el HttpContent y, con él, el Stream subyacente
 4. TryMapAsync → response.Content.ReadFromJsonAsync<TResponse>(...)
      → ObjectDisposedException: Cannot access a disposed object.
@@ -1036,7 +1036,7 @@ protected virtual async Task<MlResult<TResponse?>> InternalHttpActionAsync<TRequ
 {
     var result = await MlResult.EmptyAsync()
         .TryMapAsync         ( _     => _httpClientFactory.CreateClient(clientName))
-        .ExecSelfIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
+        .TapIfValidAsync(client => InternalLogUrl(_logger, client.BaseAddress?.ToString()!, url))
         .TryMapAsync         (client => client.SendAsync(requestMessage, ct))
         .BindAsync           (async response =>
                               {

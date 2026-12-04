@@ -128,7 +128,7 @@ public async Task<IActionResult> GetCustomer(int id)
                      .BindAsync(validId => repository.FindAsync(validId))            // acceso a datos
                      .BindAsync(customer => customer.FailIfNull($"No existe el cliente {id}"))
                      .MapAsync(customer => mapper.Map<CustomerDto>(customer))        // proyección a DTO
-                     .ExecSelfIfFailAsync(errors => logger.LogWarning(errors.GetErrorsSummary()))
+                     .TapIfFailAsync(errors => logger.LogWarning(errors.GetErrorsSummary()))
                      .MatchAsync(                                                    // salida al mundo real
                          valid: dto    => Ok(dto),
                          fail : errors => NotFound(errors.GetErrorsSummary()));
@@ -139,7 +139,7 @@ Puntos clave del ejemplo:
 1. `EnsureFp.That` entra en el raíl validando una precondición.
 2. `Bind` encadena operaciones que **también** devuelven `MlResult`.
 3. `Map` transforma el valor con una función que **no** devuelve `MlResult`.
-4. `ExecSelfIfFail` registra el error **sin alterar** el resultado.
+4. `TapIfFail` registra el error **sin alterar** el resultado.
 5. `Match` es el único punto donde se abandona el raíl.
 
 ---
@@ -151,7 +151,7 @@ Puntos clave del ejemplo:
 | Encadenar operaciones que devuelven `MlResult` | [`Bind`](MlResultBindExtensions.md) |
 | Transformar el valor con una función normal | [`Map`](MlResultMapExtensions.md) |
 | Obtener un valor final (HTTP response, DTO, string) | [`Match`](MlResultMatchExtensions.md) |
-| Loguear/auditar sin romper la cadena | [`ExecSelf`](MlResultExecSelfExtensions.md) |
+| Loguear/auditar sin romper la cadena | [`Tap`](MlResultTapExtensions.md) |
 | Validar nulos, vacíos, booleanos o combinar resultados | [`Several`](MlResultSeveralExtensions.md) |
 | Recorrer colecciones | [`MlResultCollections`](MlResultCollections.md) |
 | Envolver código que lanza excepciones | [`MlResultConversions`](MlResultConversions.md) |

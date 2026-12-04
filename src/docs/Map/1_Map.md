@@ -136,7 +136,7 @@ var r = LeerConfiguracion()
                     ex => $"El timeout configurado no es un número válido: {ex.Message}");
 
 // El fallo lleva la excepción dentro y las familias WithException pueden actuar sobre ella
-r.ExecSelfIfFailWithException(ex => _log.LogError(ex, "Configuración inválida"));
+r.TapIfFailWithException(ex => _log.LogError(ex, "Configuración inválida"));
 ```
 
 Las dos formas de construir el mensaje aparecen en toda la biblioteca:
@@ -187,7 +187,7 @@ public Task<MlResult<ClienteDto>> ObtenerDtoAsync(int id)
 | Comprobar una condición sobre el valor | [`MapEnsure`](2_MapEnsure.md) |
 | Transformar solo si se cumple una condición | [`MapIf`](3_MapIf.md) |
 | Transformar el fallo en un valor | [`MapIfFail`](4_MapIfFail.md) |
-| Mirar el valor sin transformarlo (log, métrica) | [`ExecSelf`](../ExecSelf/1_ExecSelf.md) |
+| Mirar el valor sin transformarlo (log, métrica) | [`Tap`](../Tap/1_Tap.md) |
 | Salir del `MlResult` con un valor final | [`Match`](../Match/1_Match.md) |
 
 ---
@@ -277,14 +277,14 @@ resultado.Map(p => { _log.LogInformation("{P}", p); return p; });
 // ✅ Cada caso con su herramienta
 resultado.Bind(p => Facturar(p));
 resultado.TryMap(t => int.Parse(t), ex => $"Valor no numérico: {ex.Message}");
-resultado.ExecSelf(p => _log.LogInformation("{P}", p));
+resultado.Tap(p => _log.LogInformation("{P}", p));
 ```
 
 ---
 
 ## Mejores Prácticas
 
-1. **Mantén `Map` puro.** Si la lambda escribe en un log, en disco o en una variable externa, lo que quieres es [`ExecSelf`](../ExecSelf/1_ExecSelf.md).
+1. **Mantén `Map` puro.** Si la lambda escribe en un log, en disco o en una variable externa, lo que quieres es [`Tap`](../Tap/1_Tap.md).
 
 2. **Ante la duda, mira el tipo de retorno de tu lambda.** ¿Devuelve `MlResult<...>`? → `Bind`. ¿Un valor normal? → `Map`. ¿Puede lanzar? → `TryMap`.
 
@@ -320,5 +320,5 @@ resultado.ExecSelf(p => _log.LogInformation("{P}", p));
 - [`8_MapAlways.md`](8_MapAlways.md) — transformar siempre, sea válido o fallido.
 - [`../Bind/3_Bind.md`](../Bind/3_Bind.md) — la operación hermana para funciones que fallan.
 - [`../Match/1_Match.md`](../Match/1_Match.md) — salir del `MlResult`.
-- [`../ExecSelf/1_ExecSelf.md`](../ExecSelf/1_ExecSelf.md) — efectos secundarios sin transformar.
+- [`../Tap/1_Tap.md`](../Tap/1_Tap.md) — efectos secundarios sin transformar.
 - [`../Types/MlResultMapExtensions.md`](../core-types/MlResultMapExtensions.md) — inventario completo de la clase.

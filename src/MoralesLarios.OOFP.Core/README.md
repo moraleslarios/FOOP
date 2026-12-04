@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP / MoralesLarios.FOOP
+# MoralesLarios.OOFP / MoralesLarios.FOOP
 
 `MoralesLarios.OOFP` es el núcleo funcional del ecosistema. Su objetivo es centralizar la validación, el control de errores y el flujo de negocio con un patrón consistente basado en `MlResult<T>` y composición funcional.
 
@@ -10,7 +10,7 @@ La librería se usa de base por capas posteriores como `ValueObjects`, `Validati
 
 - `MlResult<T>` para éxito/error con valor explícito.
 - Validaciones funcionales con `EnsureFp`: más de 90 reglas listas para usar (cadenas, números, colecciones, `Guid`, enumerados, fechas, `Uri`, email, rutas y `Nullable<T>`), con agregación de errores, captura de excepciones y variantes asíncronas.
-- `Bind`, `Map`, `Match`, `ExecSelf` y variantes `Try*` / `Async`.
+- `Bind`, `Map`, `Match`, `Tap` y variantes `Try*` / `Async`.
 - `MlError` y `MlErrorDetails` para errores detallados.
 - Extensiones para colecciones, acciones y conversiones funcionales.
 - Soporte natural de asincronía con `Task<MlResult<T>>`.
@@ -27,7 +27,7 @@ MoralesLarios.OOFP.Core/
 │   ├── MlResultBindExtensions.cs
 │   ├── MlResultMapExtensions.cs
 │   ├── MlResultMatchExtensions.cs
-│   ├── MlResultExecSelfExtensions.cs
+│   ├── MlResultTapExtensions.cs
 │   ├── MlResultSeveralExtensions.cs
 │   ├── MlResultConversions.cs
 │   ├── MlResultCollections.cs
@@ -62,7 +62,7 @@ MoralesLarios.OOFP.Core/
 4. [`Bind`: encadenar operaciones](#4-bind-encadenar-operaciones)
 5. [`Map`: transformar el valor válido](#5-map-transformar-el-valor-válido)
 6. [`Match`: decidir por rama válida o errónea](#6-match-decidir-por-rama-válida-o-errónea)
-7. [`ExecSelf`: ejecutar efectos secundarios sin perder el flujo](#7-execself-ejecutar-efectos-secundarios-sin-perder-el-flujo)
+7. [`Tap`: ejecutar efectos secundarios sin perder el flujo](#7-tap-ejecutar-efectos-secundarios-sin-perder-el-flujo)
 8. [Utilidades de `MlResultExtensions`](#8-utilidades-de-mlresultextensions)
 9. [`MlResultSeveralExtensions`](#9-mlresultseveralextensions)
 10. [`MlResultConversions`](#10-mlresultconversions)
@@ -78,7 +78,7 @@ MoralesLarios.OOFP.Core/
 
 ## 1. El tipo central: `MlResult<T>`
 
-`MlResult<T>` es el punto de entrada del diseño funcional de la librería: la práctica totalidad de operaciones, validaciones y transformaciones del ecosistema se apoyan en el mismo contrato de éxito o fallo. Entender bien este tipo es entender el 80 % de la librería, porque el resto de familias de métodos (`Bind`, `Map`, `Match`, `ExecSelf`, `EnsureFp`, `Traverse*`…) no son más que formas distintas de operar sobre él.
+`MlResult<T>` es el punto de entrada del diseño funcional de la librería: la práctica totalidad de operaciones, validaciones y transformaciones del ecosistema se apoyan en el mismo contrato de éxito o fallo. Entender bien este tipo es entender el 80 % de la librería, porque el resto de familias de métodos (`Bind`, `Map`, `Match`, `Tap`, `EnsureFp`, `Traverse*`…) no son más que formas distintas de operar sobre él.
 
 ### La idea de fondo: el error como dato, no como excepción
 
@@ -445,17 +445,26 @@ var result = EnsureFp.NotNullEmptyOrWhitespaceArg(nombre)
                      .Bind(n => EnsureFp.GreaterOrEqualArg(edad, 18).Map(_ => n));
 ```
 
-Es una `static partial class` repartida en ocho ficheros de reglas (`EnsureFp.Core.cs`, `.Aggregation.cs`, `.Strings.cs`, `.Numbers.cs`, `.Collections.cs`, `.Types.cs`, `.Async.cs`, más el histórico `EnsureFp.cs`) y un catálogo de mensajes (`EnsureFpMessages.cs`).
+Es una `static partial class` repartida en nueve ficheros de reglas: `EnsureFp.Core.cs`,
+`EnsureFp.Aggregation.cs`, `EnsureFp.Strings.cs`, `EnsureFp.Numbers.cs`, `EnsureFp.Collections.cs`,
+`EnsureFp.Types.cs`, `EnsureFp.Async.cs`, `EnsureFp.AsyncRules.cs` y el histórico `EnsureFp.cs`.
+El catálogo de mensajes vive en `EnsureFpMessages.cs`.
 
-### Las tres variantes de cada regla
+### Las tres formas de indicar el error
 
-Todos los métodos comparten la misma forma: **reciben el valor a validar y el error a devolver si la validación no se cumple**, y devuelven `MlResult<T>` con el propio valor si todo va bien. Cada regla existe en tres sabores:
+Todos los métodos síncronos devuelven `MlResult<T>` con el propio valor si la validación pasa. Cada regla permite indicar el error de tres formas:
 
 | Variante | Ejemplo | Qué aporta |
 |----------|---------|------------|
 | Con `string` | `MaxLength(nombre, 50, "Nombre demasiado largo")` | mensaje pensado para el usuario final |
 | Con `MlErrorDetails` | `MaxLength(nombre, 50, detalles)` | error enriquecido con tus propias claves |
 | Con sufijo `…Arg` | `MaxLengthArg(nombre, 50)` | mensaje, nombre del parámetro y detalles **automáticos** |
+
+Además, todas las reglas síncronas tienen contrapartes `Async` con las mismas variantes de error.
+Estas ejecutan la validación en el hilo actual y devuelven una tarea ya completada: sirven para
+continuar una cadena asíncrona, pero no realizan E/S ni aceptan cancelación. Las operaciones que
+esperan una fuente `Task<T>` o un predicado asíncrono se explican en
+[Variantes asíncronas](../docs/EnsureFp/8_EnsureFpAsync.md).
 
 Las variantes `…Arg` aprovechan `[CallerArgumentExpression]`, así que capturan la expresión escrita en la llamada:
 
@@ -516,7 +525,11 @@ var r = EnsureFp.All(dto,
 | `AllResults` | igual, partiendo de `MlResult<T>` ya calculados |
 | `AllOrFirst` | *fail-fast*: se detiene en la primera regla que falla |
 | `Any` | válido si al menos una regla pasa (alternativas) |
-| `AllAsync` · `AllOrFirstAsync` · `AnyAsync` | equivalentes con reglas asíncronas |
+| `AllAsync` · `AllOrFirstAsync` · `AnyAsync` | aceptan reglas asíncronas y también sobrecargas síncronas que devuelven una tarea ya completada |
+
+`AllResultsAsync` ofrece la misma variante envolvente para resultados ya calculados. Consulta la
+[guía de agregación asíncrona](../docs/EnsureFp/2_EnsureFpAggregation.md#5-variantes-asíncronas)
+para distinguir ambos usos.
 
 ### Reglas especializadas
 
@@ -544,7 +557,11 @@ Las reglas de predicado sobre colecciones informan además de **qué posiciones*
 
 ### Variantes asíncronas
 
-Las sobrecargas asíncronas admiten **fuentes `Task<T>`**, **predicados `Func<T, Task<bool>>`** y `CancellationToken`, así que ya no hace falta resolver la consulta fuera de la cadena:
+Hay dos grupos distintos. Las contrapartes `Async` de las reglas síncronas (todas las familias,
+incluidas cadenas, números, colecciones y tipos) ejecutan la validación inmediatamente y devuelven
+una tarea ya completada. Las operaciones asíncronas reales aceptan **fuentes `Task<T>`**,
+**predicados `Func<T, Task<bool>>`** y, cuando corresponde, `CancellationToken`; estas permiten
+validar sin resolver la consulta fuera de la cadena:
 
 ```csharp
 public Task<MlResult<Cliente>> AltaAsync(AltaDto dto, CancellationToken ct)
@@ -557,7 +574,12 @@ public Task<MlResult<Cliente>> AltaAsync(AltaDto dto, CancellationToken ct)
                .MapAsync(d => new Cliente(d.Nif, d.Nombre).ToAsync());
 ```
 
-Disponibles: `ThatAsync`, `ThatArgAsync`, `TryThatAsync`, `NotNullAsync`, `NotEmptyAsync`, `NotNullEmptyOrWhitespaceAsync`, `NotNullValueAsync` y sus variantes `…ArgAsync`.
+Cada regla síncrona también dispone de su equivalente `…Async`, incluidas sus formas con
+`MlErrorDetails` y `…Arg`; por ejemplo, `MaxLengthAsync`, `CountAtLeastArgAsync` o
+`IsValidEmailAsync`. Estas sobrecargas envuelven el resultado síncrono en una tarea ya completada,
+no hacen E/S y no admiten `CancellationToken`. Para operaciones realmente asíncronas, usa las
+sobrecargas descritas en [la guía detallada](../docs/EnsureFp/8_EnsureFpAsync.md): aceptan tareas
+como fuente o predicados asíncronos.
 
 ### Mensajes y claves de detalle
 
@@ -584,7 +606,7 @@ Todos los mensajes automáticos se generan en `EnsureFpMessages`, de forma que e
 | Colecciones | `CountBetween`, `AllMatch`, `NoDuplicates`… | procesas lotes o listas |
 | Tipos | `NotEmptyGuid`, `IsDefined`, `IsValidEmail`… | el dato llega de una ruta, un JSON o un formulario |
 | `Nullable<T>` | `NotNullValue`, `NotNullValueThat` | necesitas validar y desenvolver un `T?` |
-| Asíncronas | `ThatAsync`, `TryThatAsync`, `NotNullAsync`… | la condición requiere E/S o la cadena es `async` |
+| Asíncronas | `ThatAsync`, `TryThatAsync`, `NotNullAsync`, `MaxLengthAsync`… | la condición requiere E/S, o necesitas encajar una regla síncrona en una cadena asíncrona |
 
 📚 Documentación detallada de cada bloque en [`docs/EnsureFp/EnsureFp.md`](../docs/EnsureFp/EnsureFp.md) y sus nueve páginas de familia.
 
@@ -921,28 +943,28 @@ var result = MlResult<int>.Valid(5)
 
 ---
 
-## 7. `ExecSelf`: ejecutar efectos secundarios sin perder el flujo
+## 7. `Tap`: ejecutar efectos secundarios sin perder el flujo
 
-`ExecSelf` sirve para ejecutar **efectos secundarios** —registrar trazas, emitir métricas, notificar, auditar— sin destruir ni alterar el resultado que ya se está propagando. Es una de las piezas más útiles cuando se quiere añadir observabilidad a un flujo sin complicar el camino principal.
+`Tap` sirve para ejecutar **efectos secundarios** —registrar trazas, emitir métricas, notificar, auditar— sin destruir ni alterar el resultado que ya se está propagando. Es una de las piezas más útiles cuando se quiere añadir observabilidad a un flujo sin complicar el camino principal.
 
-La diferencia con `Map` es fundamental: `Map` **transforma** el valor y devuelve otro distinto; `ExecSelf` **no toca nada** y devuelve exactamente el mismo `MlResult` que recibió. Por eso se puede intercalar en cualquier punto de una cadena sin cambiar su tipo ni su semántica:
+La diferencia con `Map` es fundamental: `Map` **transforma** el valor y devuelve otro distinto; `Tap` **no toca nada** y devuelve exactamente el mismo `MlResult` que recibió. Por eso se puede intercalar en cualquier punto de una cadena sin cambiar su tipo ni su semántica:
 
 ```csharp
 var result = ObtenerPedido(id)
-    .ExecSelf(p => _log.Info($"Pedido {p.Id} localizado."),      // no altera el flujo
+    .Tap(p => _log.Info($"Pedido {p.Id} localizado."),      // no altera el flujo
               e => _log.Warn($"No se encontró el pedido: {e}"))
     .Bind(p => Facturar(p))                                       // la cadena sigue igual
-    .ExecSelf(f => _metricas.Incrementar("facturas.emitidas"),
+    .Tap(f => _metricas.Incrementar("facturas.emitidas"),
               e => _metricas.Incrementar("facturas.fallidas"));
 ```
 
-### `ExecSelf`
+### `Tap`
 
 Ejecuta una acción u otra según el estado y devuelve el resultado original intacto. Recibe dos delegados: uno para la rama válida (con el valor) y otro para la rama de error (con el detalle).
 
 ```csharp
 var result = MlResult<int>.Valid(10)
-    .ExecSelf(
+    .Tap(
         x => Console.WriteLine($"Procesado: {x}"),
         e => Console.WriteLine($"Error: {e}")
     );
@@ -954,20 +976,20 @@ Es el punto ideal para trazas de auditoría, porque el registro queda **junto al
 
 ```csharp
 var resultado = EnsureFp.NotNullEmptyOrWhitespace(usuario, "Usuario obligatorio.")
-    .ExecSelf(u => _log.Debug($"Intento de acceso de '{u}'."),
+    .Tap(u => _log.Debug($"Intento de acceso de '{u}'."),
               e => _log.Warn ($"Intento de acceso sin usuario: {e}"))
     .Bind(u => Autenticar(u))
-    .ExecSelf(sesion => _auditoria.Registrar(sesion.UsuarioId, "LOGIN_OK"),
+    .Tap(sesion => _auditoria.Registrar(sesion.UsuarioId, "LOGIN_OK"),
               errors => _auditoria.Registrar(null,             "LOGIN_KO"));
 ```
 
-### `ExecSelfAsync`
+### `TapAsync`
 
 Versión asíncrona: los efectos secundarios pueden ser `async` (escribir un fichero, publicar un evento, llamar a un servicio de telemetría). Igual que en la versión síncrona, el resultado devuelto es el original, sin modificar.
 
 ```csharp
 var result = await MlResult<string>.Valid("abc")
-    .ExecSelfAsync(
+    .TapAsync(
         async x => await File.WriteAllTextAsync("out.txt", x),
         async e => await Console.Out.WriteLineAsync(e.ToString())
     );
@@ -976,19 +998,19 @@ var result = await MlResult<string>.Valid("abc")
 ```csharp
 // Caso real: publicar un evento de integración sin condicionar el flujo principal.
 var pedido = await GuardarPedidoAsync(nuevo)
-    .ExecSelfAsync(
+    .TapAsync(
         async p => await _bus.PublicarAsync(new PedidoCreado(p.Id)),
         async e => await _log.ErrorAsync($"No se pudo guardar el pedido: {e}")
     );
 ```
 
-### `TryExecSelf`
+### `TryTap`
 
-`TryExecSelf` protege el propio efecto secundario. Es un detalle importante: **un fallo al registrar una traza no debería tumbar una operación de negocio que ya había ido bien**. Con `TryExecSelf`, si la acción lanza una excepción, ésta se captura y se convierte en un `fail` controlado mediante el constructor de mensaje, en lugar de propagarse fuera de la cadena.
+`TryTap` protege el propio efecto secundario. Es un detalle importante: **un fallo al registrar una traza no debería tumbar una operación de negocio que ya había ido bien**. Con `TryTap`, si la acción lanza una excepción, ésta se captura y se convierte en un `fail` controlado mediante el constructor de mensaje, en lugar de propagarse fuera de la cadena.
 
 ```csharp
 var result = MlResult<int>.Valid(3)
-    .TryExecSelf(
+    .TryTap(
         x  => throw new InvalidOperationException("boom"),
         e  => Console.WriteLine($"Error: {e}"),
         ex => $"Se produjo: {ex.Message}"
@@ -999,7 +1021,7 @@ var result = MlResult<int>.Valid(3)
 // Caso real: el sistema de logging externo puede estar caído; queremos enterarnos,
 // pero de forma controlada y sin excepciones sueltas.
 var resultado = ProcesarLote(lote)
-    .TryExecSelf(
+    .TryTap(
         r  => _telemetriaRemota.Enviar(r.Resumen),   // puede lanzar por red
         e  => _log.Warn(e.ToString()),
         ex => $"No se pudo enviar la telemetría: {ex.Message}"
@@ -1010,9 +1032,9 @@ var resultado = ProcesarLote(lote)
 ```
 | Método | Efecto | Devuelve | Úsalo cuando… |
 |--------|--------|----------|---------------|
-| `ExecSelf` | acción síncrona | el mismo resultado | logging y trazas simples. |
-| `ExecSelfAsync` | acción asíncrona | el mismo resultado | eventos, ficheros, telemetría. |
-| `TryExecSelf` | acción protegida | el mismo resultado o `fail` | el efecto puede lanzar excepción. |
+| `Tap` | acción síncrona | el mismo resultado | logging y trazas simples. |
+| `TapAsync` | acción asíncrona | el mismo resultado | eventos, ficheros, telemetría. |
+| `TryTap` | acción protegida | el mismo resultado o `fail` | el efecto puede lanzar excepción. |
 ```
 
 ---
@@ -1792,7 +1814,7 @@ El estilo de trabajo que propone la librería sigue siempre el mismo orden. No e
 1. Validar        → EnsureFp / MapEnsure / FailIfNull      (¿puedo empezar?)
 2. Transformar    → Map / TryMap                              (adapto los datos)
 3. Encadenar      → Bind / BindAsync / TryBind                (pasos que pueden fallar)
-4. Observar       → ExecSelf / ExecSelfAsync                   (logs, métricas, eventos)
+4. Observar       → Tap / TapAsync                   (logs, métricas, eventos)
 5. Cerrar         → Match / MatchAsync                         (una sola vez, al final)
 ```
 
@@ -1826,7 +1848,7 @@ public async Task<IActionResult> CrearPedido(CrearPedidoRequest request)
                                         .MapAsync(_ => pedido))
         .BindAsync(async pedido => await _repo.GuardarAsync(pedido))                   // 3. encadenar
 
-        .ExecSelfAsync(                                                                // 4. observar
+        .TapAsync(                                                                // 4. observar
             async pedido  => await _bus.PublicarAsync(new PedidoCreado(pedido.Id)),
             async errores => await _log.WarnAsync($"Pedido rechazado: {errores}"))
 
@@ -1841,7 +1863,7 @@ Cinco reglas prácticas que se derivan de este patrón:
 1. **Valida cuanto antes.** Cuanto más arriba se detecte un dato inválido, menos trabajo inútil se ejecuta y más claro es el mensaje de error.
 2. **Un solo `Match`, y al final.** Varios `Match` intermedios son la señal más habitual de que falta un `Bind`.
 3. **`Try*` sólo donde puede lanzarse una excepción.** Envolver todo en `Try*` oculta qué partes son realmente peligrosas.
-4. **Los efectos secundarios, en `ExecSelf`.** Nunca dentro de un `Map`: `Map` debe ser una transformación pura y predecible.
+4. **Los efectos secundarios, en `Tap`.** Nunca dentro de un `Map`: `Map` debe ser una transformación pura y predecible.
 5. **Enriquece el error, no lo sustituyas.** Usa `AddValueDetailIfFail` / `AddMlErrorDetailIfFail` para añadir contexto conservando el mensaje original.
 
 ---
@@ -1863,7 +1885,7 @@ Esta tabla resume, en una sola vista, la decisión que hay que tomar en cada pun
 | Parsear o convertir con riesgo de excepción | `Map` protegido | `TryMap` |
 | Aplicar una regla de negocio en medio de la cadena | `Map` | `MapEnsure` |
 | Validar varias reglas del mismo objeto y ver **todos** los errores | `Bind` | `BindMulti` |
-| Registrar trazas, métricas o eventos | `ExecSelf` | `ExecSelf`, `ExecSelfAsync`, `TryExecSelf` |
+| Registrar trazas, métricas o eventos | `Tap` | `Tap`, `TapAsync`, `TryTap` |
 | Añadir contexto de diagnóstico al error | `MlResultExtensions` | `AddValueDetailIfFail` |
 | Combinar dos resultados independientes | `MlResultExtensions` | `CreateCompleteMlResult` |
 | Procesar una colección (todo o nada) | `MlResultCollections` | `Traverse` |
@@ -1912,7 +1934,7 @@ Las familias que exponen variantes `Try*` son:
 | `EnsureFp` | `TryThat`, `TryThatAsync` |
 | `MlResultBindExtensions` | `TryBind`, `TryBindIf`, `TryBindIfFail`, `TryBindIfFailWithValue`, `TryBindIfFailWithException` (+ `Async`) |
 | `MlResultMapExtensions` | `TryMap`, `TryMapIf`, `TryMapIfFail` (+ `Async`) |
-| `MlResultExecSelfExtensions` | `TryExecSelf`, `TryExecSelfIfFail`, `TryExecSelfIfFailWithValue` (+ `Async`) |
+| `MlResultTapExtensions` | `TryTap`, `TryTapIfFail`, `TryTapIfFailWithValue` (+ `Async`) |
 | `MlResultMatchExtensions` | `TryMatch`, `TryMatchAsync` |
 | `MlResultConversions` | `TryToMlResult`, `TryToMlResultAsync` |
 
@@ -1993,7 +2015,7 @@ filosofía, convención de nombres y el
 | [`MlResultBindExtensions`](../docs/core-types/MlResultBindExtensions.md) | Todas las sobrecargas de `Bind*` |
 | [`MlResultMapExtensions`](../docs/core-types/MlResultMapExtensions.md) | Todas las sobrecargas de `Map*` |
 | [`MlResultMatchExtensions`](../docs/core-types/MlResultMatchExtensions.md) | Todas las sobrecargas de `Match*` |
-| [`MlResultExecSelfExtensions`](../docs/core-types/MlResultExecSelfExtensions.md) | Todas las sobrecargas de `ExecSelf*` |
+| [`MlResultTapExtensions`](../docs/core-types/MlResultTapExtensions.md) | Todas las sobrecargas de `Tap*` |
 | [`MlResultSeveralExtensions`](../docs/core-types/MlResultSeveralExtensions.md) | `FailIfEmpty`, `FailIfNull`, `FailIfFalse`, `CombineAll`, `Do` |
 | [`MlResultErrorDetailsExtensions`](../docs/core-types/MlResultErrorDetailsExtensions.md) | Leer y fusionar el diccionario `Details` |
 | [`MlResultCollections`](../docs/core-types/MlResultCollections.md) | `Traverse*`, `TraverseSplit*`, `Fusion*` |
@@ -2039,14 +2061,14 @@ El overload aditivo `TryGetMetadata<T>(key, out value, out failureReason)` disti
 
 - [`1_Match`](../docs/Match/1_Match.md) ⭐ · [`2_MatchAll`](../docs/Match/2_MatchAll.md)
 
-**`ExecSelf` — efectos laterales sin alterar el resultado**
+**`Tap` — efectos laterales sin alterar el resultado**
 
-- [`1_ExecSelf`](../docs/ExecSelf/1_ExecSelf.md) ⭐ ·
-  [`2_ExecSelfIfValid`](../docs/ExecSelf/2_ExecSelfIfValid.md) ·
-  [`3_ExecSelfIfFail`](../docs/ExecSelf/3_ExecSelfIfFail.md)
-- [`4_ExecSelfIfFailWithValue`](../docs/ExecSelf/4_ExecSelfIfFailWithValue.md) ·
-  [`5_ExecSelfIfFailWithException`](../docs/ExecSelf/5_ExecSelfIfFailWithException.md) ·
-  [`6_ExecSelfIfFailWithoutException`](../docs/ExecSelf/6_ExecSelfIfFailWithoutException.md)
+- [`1_Tap`](../docs/Tap/1_Tap.md) ⭐ ·
+  [`2_TapIfValid`](../docs/Tap/2_TapIfValid.md) ·
+  [`3_TapIfFail`](../docs/Tap/3_TapIfFail.md)
+- [`4_TapIfFailWithValue`](../docs/Tap/4_TapIfFailWithValue.md) ·
+  [`5_TapIfFailWithException`](../docs/Tap/5_TapIfFailWithException.md) ·
+  [`6_TapIfFailWithoutException`](../docs/Tap/6_TapIfFailWithoutException.md)
 
 **`Several` — puentes desde el mundo imperativo**
 

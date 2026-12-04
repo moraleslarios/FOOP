@@ -1,4 +1,4 @@
-﻿# Renombrados de la versión 2.0.0
+# Renombrados de la versión 2.0.0
 
 > Documento generado automáticamente desde [`_registro.csv`](./_registro.csv) por
 > `scripts/generar-cambios-realizados.ps1`. **No lo edites a mano**: edita el CSV y vuelve a generarlo.
@@ -1092,9 +1092,27 @@ siguiente versión están documentados en
 
 ---
 
+## Adenda — renombrado `ExecSelf` → `Tap`
+
+La familia pública de efectos laterales de `MlResult<T>` usa ahora `Tap*`/`TryTap*` y el contenedor
+canónico `MlResultTapExtensions`. Se renombraron también las llamadas internas, las pruebas y las
+páginas de `docs/ExecSelf/` a `docs/Tap/`.
+
+| Superficie | Antes | Ahora | Compatibilidad |
+|---|---|---|---|
+| Métodos de extensión (121 overloads) | `ExecSelf*` / `TryExecSelf*` | `Tap*` / `TryTap*` | Los nombres antiguos reenvían con `[Obsolete]` hasta 3.0.0. |
+| Contenedor intermedio de 2.0.0 | `MlResultExecSelfExtensions` | `MlResultTapExtensions` | El tipo anterior y sus métodos se conservan como puente `[Obsolete]`. |
+| Contenedor 1.x | `MlResultActionsExecSelf` | `MlResultTapExtensions` | No hay puente para el tipo 1.x; actualiza las llamadas estáticas. |
+
+La semántica de las acciones y el resultado devuelto no cambian. El mapa de reemplazos y el procedimiento
+para detectar usos están en el punto 95 de `oofp-upgrade-2.prompt.md` y en su anexo de renombrados.
+
+---
+
 ## Validación
 
-Estado tras aplicar **todos** los cambios de este documento:
+La tabla siguiente conserva la línea base de la campaña original de nomenclatura; la validación del
+renombrado `ExecSelf` → `Tap` se realiza en esta tanda de cambios.
 
 | Comprobación | Resultado |
 |---|---|

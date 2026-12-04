@@ -78,6 +78,19 @@ Incluye la auditoría con evidencia, el [plan maestro](general_old_version/03-Pl
 
 G3 está completada y archivada en [`Realizados/Core`](../Realizados/Core/Epica-G3-Nucleo-MlResult-Robustez.md).
 
+### 1.5 · Estudios de viabilidad · propuestas pendientes de decisión
+
+Estudios que **no son épicas comprometidas**: dimensionan una evolución, comparan opciones y piden una decisión
+del propietario antes de abrir historias de usuario. No suman al cómputo de épicas pendientes.
+
+| Estudio | Pregunta | Opciones | Esfuerzo | Riesgo |
+|---|---|---|---|---|
+| [`MlResult<T>` basado en *unions* de C# 15](MlResult-Union-CSharp15/README.md) | ¿Qué costaría migrar el `record` actual a una *union* o a una jerarquía `closed`, y qué se ganaría? | **C** sin *unions* · **B** `closed` · **A** *union* `struct` | **S** (C) · **L** (B, ≈ 6-8 j) · **XL** (A, ≈ 13-21 j) | 🟢 / 🟡 / 🔴 |
+
+Recomendación del estudio: hacer **C** ya (−152 B por éxito, sin ruptura), decidir **B** o **A** tras un *spike*
+de 1 jornada y, si se rompe `MlResult`, hacerlo **antes de publicar 2.0.0**. Detalle de decisiones abiertas en
+[su README](MlResult-Union-CSharp15/README.md#5-decisiones-abiertas-del-propietario).
+
 > **Leyenda de esfuerzo:** XS (<2 h) · S (½ jornada) · M (1 jornada) · L (2 jornadas) · XL (3+ jornadas)
 > **Leyenda de riesgo:** 🟢 bajo · 🟡 medio · 🟠 alto · 🔴 muy alto (rompe compatibilidad)
 

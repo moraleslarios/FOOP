@@ -173,7 +173,7 @@ Tienes dos vías, según lo que quieras hacer.
 **Vía 1 — leerlo para diagnosticar**, con `GetMetadataValue<T>()`:
 
 ```csharp
-resultado.ExecSelfIfFail(errores =>
+resultado.TapIfFail(errores =>
     errores.GetMetadataValue<Pedido>()
            .Match(
                valid: pedido => _log.LogError("Fallo facturando el pedido {Id} de {Importe} €: {E}",
@@ -250,7 +250,7 @@ var r = ObtenerPedido(id)
                 pedido => _pasarela.Cobrar(pedido),
                 ex     => $"Error de pasarela: {ex.Message}")
 
-        .ExecSelfIfFail(errores =>
+        .TapIfFail(errores =>
         {
             var pedido    = errores.GetMetadataValue<Pedido>();
             var excepcion = errores.GetException();
@@ -350,7 +350,7 @@ public async Task<MlResult<Confirmacion>> EnviarNotificacionAsync(NotificacionDt
             async n => await _email.EnviarAsync(n))
 
         // 3) Y si también falla el correo, se registra con todo el contexto
-        .ExecSelfIfFailAsync(async errores =>
+        .TapIfFailAsync(async errores =>
             await _auditoria.RegistrarAsync(
                 asunto : "Notificación no entregada por ningún canal",
                 detalle: errores.GetMetadataSummary()));
@@ -367,7 +367,7 @@ public MlResult<RespuestaScoring> ConsultarScoring(SolicitudCredito solicitud)
             s  => _clienteHttp.PostScoring(s),
             ex => $"El servicio de scoring no respondió correctamente: {ex.Message}")
 
-        .ExecSelfIfFail(errores =>
+        .TapIfFail(errores =>
         {
             var esTecnico = errores.GetException().IsSuccess;
 
@@ -405,7 +405,7 @@ ObtenerExpediente(id)
 
 2. **No lo apiles.** Como `AddMetadataOrThrow` usa `Dictionary.Add`, dos guardados sobre el mismo fallo lanzan `ArgumentException`. Un único punto de guardado por rama de fallo.
 
-3. **Piensa en el par con `BindIfFailWithValue`.** Si guardas el valor, es normalmente porque alguien lo va a recoger. Si nadie lo recoge y solo quieres registrar, un `ExecSelfIfFail` con el dato en la clausura puede ser más simple.
+3. **Piensa en el par con `BindIfFailWithValue`.** Si guardas el valor, es normalmente porque alguien lo va a recoger. Si nadie lo recoge y solo quieres registrar, un `TapIfFail` con el dato en la clausura puede ser más simple.
 
 4. **Cuidado con los datos sensibles y los objetos grandes.** Lo que entra en `Details` suele terminar en un log. Prefiere `AddValueIfFail` con una proyección reducida (`new { Id, Estado }`).
 
@@ -438,4 +438,4 @@ ObtenerExpediente(id)
 - [`../Types/MlResultErrorDetailsExtensions.md`](../core-types/MlResultErrorDetailsExtensions.md) — `AddValueIfFail`, `GetMetadataValue<T>`, `GetException`.
 - [`../Types/MlResultExtensions.md`](../core-types/MlResultExtensions.md) — `AddValueDetailIfFail`, `AddMlErrorDetailIfFail`.
 - [`../Types/MlResultErrors.md`](../core-types/MlResultErrors.md) — la estructura real de `MlErrorDetails`.
-- [`../ExecSelf/4_ExecSelfIfFailWithValue.md`](../ExecSelf/4_ExecSelfIfFailWithValue.md) — observar el valor guardado sin alterar el resultado.
+- [`../Tap/4_TapIfFailWithValue.md`](../Tap/4_TapIfFailWithValue.md) — observar el valor guardado sin alterar el resultado.
