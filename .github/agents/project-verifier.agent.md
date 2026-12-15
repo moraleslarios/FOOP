@@ -101,8 +101,9 @@ tus herramientas habituales (`read`, `search`, `execute`) sin bloquear el trabaj
    - **aditiva**: no rompe nada, segura para una versión menor.
    - **de comportamiento**: compila igual pero cambia el comportamiento en tiempo de ejecución —
      riesgo de ruptura silenciosa, debe documentarse explícitamente.
-   - **rupturista**: rompe la compilación de un consumidor; requiere puente `[Obsolete]` (ver
-     `CONTRIBUTING.md`, sección "Cambios que rompen compatibilidad") y versión mayor.
+   - **rupturista**: rompe la compilación de un consumidor; requiere versión mayor y migración
+     documentada. No propongas un puente `[Obsolete]` por defecto: la versión `2.0.0` retira la API
+     antigua sin aliases de compatibilidad (ver `CONTRIBUTING.md`).
 
 5. **Redactar el documento** siguiendo al pie de la letra la plantilla de la sección siguiente,
    usando las cifras medidas en el paso 2 y los hallazgos clasificados en el paso 4.

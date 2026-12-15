@@ -8,7 +8,7 @@ namespace MoralesLarios.OOFP.Core.Tests.Unit.Helpers;
 
 /// <summary>
 /// Tests de la epica 01 de la 2.1.1: constantes, literales de mensaje y nomenclatura.
-/// Verifican que los nombres <c>PascalCase</c> y los puentes <c>[Obsolete]</c> conviven
+/// Verifican que los nombres vigentes de <c>Constants</c> siguen siendo coherentes.
 /// con el mismo valor y con un mecanismo de declaracion homogeneo.
 /// </summary>
 public class ConstantsTests
@@ -62,33 +62,9 @@ public class ConstantsTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("ex");
     }
 
-#pragma warning disable CS0618 // Se comprueba a proposito el puente [Obsolete].
-
-    [Fact]
-    public void Constants_DefaultExErrorMessage_DelegaEnEnsureFpMessages()
-    {
-        var ex = new InvalidOperationException("boom");
-
-        Constants.DEFAULT_EX_ERROR_MESSAGE(ex).Should().Be(EnsureFpMessages.DefaultExceptionError(ex));
-    }
-
-    #endregion
+#endregion
 
     #region US-05 · Gemelos PascalCase
-
-    [Fact]
-    public void Constants_NombresNuevos_CoincidenConLosAntiguos()
-    {
-        Constants.DefaultErrorMessage .Should().Be(Constants.DEFAULT_ERROR_MESSAGE);
-        Constants.NotFoundKey         .Should().Be(Constants.NOT_FOUND_KEY);
-        Constants.ParameterNameKey    .Should().Be(Constants.PARAM_NAME_KEY);
-        Constants.FailedIndexesKey    .Should().Be(Constants.FAILED_INDEXES_KEY);
-        Constants.ExpectedKey         .Should().Be(Constants.EXPECTED_KEY);
-        Constants.ExceptionMetadataKey.Should().Be(Constants.EX_DESC_KEY);
-        Constants.ValueMetadataKey    .Should().Be(Constants.VALUE_KEY);
-    }
-
-#pragma warning restore CS0618
 
     [Fact]
     public void Constants_ClavesDeMetadatos_MecanismoHomogeneo()
@@ -111,32 +87,6 @@ public class ConstantsTests
             campo.Should().NotBeNull($"'{nombre}' debe declararse como campo static readonly");
             campo!.IsInitOnly.Should().BeTrue($"'{nombre}' debe ser readonly");
             campo .IsLiteral .Should().BeFalse($"'{nombre}' no debe ser const: se hornearia en el consumidor");
-        }
-    }
-
-    [Fact]
-    public void Constants_MiembrosConGuionBajo_EstanObsoletos()
-    {
-        string[] antiguos =
-        [
-            "DEFAULT_ERROR_MESSAGE",
-            "NOT_FOUND_KEY",
-            "PARAM_NAME_KEY",
-            "FAILED_INDEXES_KEY",
-            "EXPECTED_KEY",
-            "EX_DESC_KEY",
-            "VALUE_KEY",
-            "DEFAULT_EX_ERROR_MESSAGE"
-        ];
-
-        foreach (var nombre in antiguos)
-        {
-            MemberInfo? miembro = typeof(Constants).GetProperty(nombre, BindingFlags.Public | BindingFlags.Static)
-                               ?? (MemberInfo?)typeof(Constants).GetMethod(nombre, BindingFlags.Public | BindingFlags.Static);
-
-            miembro.Should().NotBeNull($"'{nombre}' debe seguir existiendo como puente");
-            miembro!.GetCustomAttribute<ObsoleteAttribute>()
-                    .Should().NotBeNull($"'{nombre}' debe estar marcado como [Obsolete]");
         }
     }
 

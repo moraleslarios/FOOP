@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -52,30 +52,5 @@ public class MlHttpRequestExtensionsTests
         mockHttp.VerifyNoOutstandingExpectation();
     }
 
-
-    [Fact]
-    public void HttpClientHeaderExtensions_AreObsoleteAndHavePerRequestAlternatives()
-    {
-        var clientMethods = typeof(MlHttpRequestExtensions)
-            .GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(method => method.Name.StartsWith("Add", StringComparison.Ordinal) &&
-                             method.GetParameters()[0].ParameterType == typeof(HttpClient))
-            .ToArray();
-
-        clientMethods.Should().HaveCount(10);
-
-        foreach (var method in clientMethods)
-        {
-            var obsolete = method.GetCustomAttribute<ObsoleteAttribute>();
-            obsolete.Should().NotBeNull();
-            obsolete!.Message.Should().Contain("HttpRequestMessage");
-
-            typeof(MlHttpRequestExtensions)
-                .GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Should().Contain(candidate =>
-                    candidate.Name == method.Name &&
-                    candidate.GetParameters()[0].ParameterType == typeof(HttpRequestMessage));
-        }
-    }
 }
 

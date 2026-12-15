@@ -57,18 +57,6 @@ public class MlResultLogExtensionsNomenclaturaTests
     }
 
 
-    #pragma warning disable CS0618 // se inspecciona a proposito la clase obsoleta
-    [Fact]
-    public void La_clase_antigua_Extensions_esta_marcada_como_obsoleta()
-    {
-        var atributo = typeof(Extensions).GetCustomAttribute<ObsoleteAttribute>();
-
-        atributo.Should().NotBeNull();
-        atributo!.Message.Should().Contain("MlResultLogActionExtensions");
-        atributo!.IsError.Should().BeFalse();
-    }
-#pragma warning restore CS0618
-
     [Fact]
     public void La_clase_nueva_MlResultLogActionExtensions_no_esta_obsoleta()
     {

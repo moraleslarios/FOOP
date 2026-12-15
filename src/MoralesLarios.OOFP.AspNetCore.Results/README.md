@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.AspNetCore.Results — el puente entre el raíl `MlResult<T>` y ASP.NET Core MVC
+# MoralesLarios.OOFP.AspNetCore.Results — el puente entre el raíl `MlResult<T>` y ASP.NET Core MVC
 
 Este proyecto es la **capa de salida HTTP** del ecosistema FOOP. Su única responsabilidad es traducir un `MlResult<T>` —el tipo del raíl funcional del núcleo— en un `IActionResult` de ASP.NET Core, con el código de estado correcto y un cuerpo `ProblemDetails` (RFC 7807) enriquecido. También ofrece el camino inverso: leer cabeceras HTTP y convertirlas en *value objects* validados que entran limpiamente en el raíl.
 
@@ -18,7 +18,7 @@ La idea de fondo es simple: **tu controlador no debería contener ni un solo `if
 8. [`MlErrorDetailsExtensions` — el puente por reflexión](#mlerrordetailsextensions--el-puente-por-reflexión)
 9. [`MlResultActionResultExtensions` — la capa recomendada](#mlresultactionresultextensions--la-capa-recomendada)
 10. [`HttpRequestPaginationExtensions` — cabeceras HTTP al raíl](#httprequestpaginationextensions--cabeceras-http-al-raíl)
-11. [`MlResultActionResultExtensionsLegacy` — capa legacy (`[Obsolete]`)](#mlresultactionresultextensionslegacy--capa-legacy-obsolete)
+11. [API legacy retirada en 2.0.0](#api-legacy-retirada-en-200)
 12. [⚠️ Particularidades reales del código fuente](#️-particularidades-reales-del-código-fuente)
 13. [⚠️ Lo que NO incluye](#️-lo-que-no-incluye)
 14. [Ejemplos prácticos](#ejemplos-prácticos)
@@ -117,8 +117,7 @@ MoralesLarios.OOFP.AspNetCore.Results/
 ├── Helpers/
 │   ├── MlResultActionResultExtensions.cs      → ⭐ capa recomendada (ToGetPd…, ToPostPd…, ToPutPd…)
 │   ├── MlErrorDetailsExtensions.cs      → MlErrorDetails → ProblemDetailsInfo (por reflexión)
-│   ├── HttpRequestPaginationExtensions.cs         → HttpRequest → MlResult<value object>
-│   └── MlResultActionResultExtensionsLegacy.cs          → ⛔ capa legacy, la clase entera está [Obsolete]
+│   └── HttpRequestPaginationExtensions.cs         → HttpRequest → MlResult<value object>
 └── GlobalUsings.cs
 ```
 
@@ -463,37 +462,13 @@ public Task<IActionResult> Informe()
 
 ---
 
-## `MlResultActionResultExtensionsLegacy` — capa legacy (`[Obsolete]`)
+## API legacy retirada en 2.0.0
 
-```csharp
-[Obsolete("This class is deprecated and should not be used.")]
-public static class MlResultActionResultExtensionsLegacy
-```
+`MlResultActionResultExtensionsLegacy` y sus métodos `ToRepo*ActionResult` / `ToCreatedResult` se
+retiraron antes de la versión final `2.0.0`; no se distribuye una clase de compatibilidad. Si migras
+código 1.x, sustituye esas llamadas por la API vigente:
 
-**La clase entera está marcada como obsoleta.** Se documenta aquí únicamente para que puedas **reconocerla y migrarla** en código existente; no la uses en desarrollo nuevo.
-
-Su diferencia conceptual es importante: en lugar de leer el detalle `"ProblemsDetails"`, **adivina** el código de estado inspeccionando el texto del error:
-
-```csharp
-private static IEnumerable<string> notFoundKeys =
-    [ "NotFound", "Not Found", "Not_Found", "not found", "NoEncontrado", /* … */ ];
-```
-
-Lógica de `ToRepoActionResult`:
-
-| Condición | Resultado |
-|---|---|
-| `IsSuccess` | lo que devuelva el `OkHandler` que le pases |
-| la descripción del error contiene alguna `notFoundKeys` | `NotFoundObjectResult` |
-| `errors.ContainsMetadata("NotFound")` | `NotFoundObjectResult` |
-| `errors.ContainsException()` | `ObjectResult` con `StatusCode = 500` y la descripción de la excepción |
-| resto | `ObjectResult` con `StatusCode = 500` |
-
-Métodos que expone (todos obsoletos): `ToRepoGetActionResult` (+2 `Async`), `ToRepoPutActionResult` (+`Async`), `ToRepoPostActionResult` (×2 +3 `Async`), `ToCreatedResult` (+2 `Async`), `ToRepoDeleteActionResult` (+2 `Async`), `ToRepoActionResult` (+2 `Async`).
-
-**Tabla de migración:**
-
-| Legacy (`MlResultActionResultExtensionsLegacy`) | Reemplazo (`MlResultActionResultExtensions`) |
+| API anterior | Reemplazo vigente |
 |---|---|
 | `ToRepoGetActionResult` / `…Async` | `ToOkProblemDetailsResult` / `ToOkProblemDetailsResultAsync` |
 | `ToRepoPostActionResult` / `ToCreatedResult` | `ToCreatedProblemDetailsResult(uri)` / `ToPostActionResultAsync(uri)` |
@@ -501,7 +476,8 @@ Métodos que expone (todos obsoletos): `ToRepoGetActionResult` (+2 `Async`), `To
 | `ToRepoDeleteActionResult` / `…Async` | `ToDeletedProblemDetailsResult` / `ToDeletedProblemDetailsResultAsync` |
 | `ToRepoActionResult` / `…Async` | combinación de `GetProblemDetails()` + `ToMlActionResult()` |
 
-> ❗ **Defectos conocidos de la capa legacy** (motivo de su obsolescencia): `ToRepoPostActionResult` invoca `controllerBase.Created("NotUri", new object())` —literal `"NotUri"` como `Location` y **descarta el valor**—; `ToCreatedResult` devuelve `Created` **incluso cuando el resultado es fallido**; la detección de "no encontrado" por comparación de cadenas es intrínsecamente frágil; y hay mensajes y nombres de método en español mezclados (`ContainsAnyKey`).
+La implementación anterior infería códigos de estado comparando textos y podía devolver `Created` en
+caso de fallo. No repliques esa lógica: clasifica el error en la capa de servicio con `MlProblemDetails`.
 
 ---
 
@@ -527,7 +503,7 @@ Cosas que **no** deducirías de las firmas y que conviene conocer antes de apoya
 
 9. **`MlResults` duplica el catálogo de `MlProblemDetails`.** Las mismas 15 variantes existen dos veces en la solución, con la misma firma y los mismos textos, en proyectos distintos. Cualquier cambio hay que hacerlo en los dos sitios.
 
-10. **`MlResultActionResultExtensionsLegacy` está `[Obsolete]` al completo pero se sigue distribuyendo**, con los defectos descritos en la sección anterior (`"NotUri"`, `Created` en fallo, detección de 404 por cadenas, identificadores en español).
+10. **`MlResultActionResultExtensionsLegacy` se retiró en `2.0.0`**; no hay alias de compatibilidad. Migra cualquier llamada heredada a los métodos de la tabla anterior.
 
 11. **Los nombres de las cabeceras de paginación son literales privados.** `"X-Page-Number"` y `"X-Page-Size"` no se exponen como constantes.
 
@@ -767,9 +743,9 @@ return MlResults.NotFound("No encontrado", $"El cliente {id} no existe",
                                 "https://miapi.example.com/errors/not-found");
 ```
 
-**Seguir usando la capa legacy:**
+**Migrar una llamada de la capa legacy retirada:**
 ```csharp
-// ❌ clase completa [Obsolete]; además puede devolver 201 en caso de fallo
+// ❌ ToCreatedResultAsync ya no está disponible en 2.0.0
 return await _service.CreateAsync(dto).ToCreatedResultAsync();
 
 // ✅
@@ -816,7 +792,7 @@ return resultado.ToOkProblemDetailsResult();
 
 ## Mejores prácticas
 
-1. **Usa siempre `MlResultActionResultExtensions`, nunca `MlResultActionResultExtensionsLegacy`.** La segunda está `[Obsolete]` al completo y adivina los códigos de estado comparando cadenas.
+1. **Usa `MlResultActionResultExtensions`.** La clase legacy `MlResultActionResultExtensionsLegacy` se retiró en `2.0.0`; clasifica los errores con `MlProblemDetails` en lugar de inferir estados a partir de cadenas.
 
 2. **Que el error nazca ya clasificado.** El código de estado es una decisión de negocio: constrúyelo con `MlProblemDetails.*` (proyecto `Application`) en el momento en que detectas el problema, no en el controlador.
 
@@ -854,7 +830,7 @@ return resultado.ToOkProblemDetailsResult();
 4. **`MlErrorDetailsExtensions`** es el puente: lee el detalle `"ProblemsDetails"` del `MlErrorDetails` y lo convierte —**por reflexión**— en `ProblemDetailsInfo`.
 5. **El código de estado lo decide la capa que genera el error**, no el controlador. Si el error no viene clasificado, la respuesta será un `500`.
 6. **`HttpRequestPaginationExtensions`** cierra el círculo en la dirección de entrada: cabeceras HTTP → *value objects* validados dentro del raíl.
-7. **`MlResultActionResultExtensionsLegacy` está obsoleta al completo** y contiene defectos reales; migra con la tabla de la sección correspondiente.
+7. **`MlResultActionResultExtensionsLegacy` se retiró en `2.0.0`**; migra las llamadas antiguas con la tabla de la sección correspondiente.
 8. **No hay `RegisterServices`**: basta con referenciar el proyecto, todo son extensiones estáticas.
 9. **Puntos a vigilar**: `type` y `Location` con valores literales del autor, nomenclatura asimétrica en POST y el contrato por reflexión con `MlProblemDetails`.
 

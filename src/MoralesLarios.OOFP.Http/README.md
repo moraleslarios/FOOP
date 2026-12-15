@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Http — consumo de APIs REST sin `try/catch` y sin excepciones
+# MoralesLarios.OOFP.Http — consumo de APIs REST sin `try/catch` y sin excepciones
 
 `MoralesLarios.OOFP.Http` es la **capa cliente** de la solución: convierte cualquier llamada HTTP
 (`GET`, `POST`, `PUT`, `DELETE`, paginada o no) en un **`MlResult<T>`**. Nunca lanza excepciones al llamador,
@@ -635,8 +635,8 @@ Devuelve `string.Empty` si la respuesta fue correcta y, si no, el bloque de tres
 > dentro de tuberías `async` —un bloqueo de hilo que podía agotar el *thread pool*— y era el que usaba
 > todo el `HttpApiInvoker`. **Se ha eliminado.** El asíncrono se ha renombrado a
 > `ReadErrorDescriptionAsync` y es el único disponible; el `HttpApiInvoker` la consume con
-> `await` dentro de `BindAsync`. El nombre antiguo se conserva como puente `[Obsolete]` y
-> desaparecerá en la 3.0.0.
+> `await` dentro de `BindAsync`. El nombre antiguo no se distribuye como puente en la versión final
+> `2.0.0`; actualiza las llamadas a `ReadErrorDescriptionAsync`.
 
 ---
 

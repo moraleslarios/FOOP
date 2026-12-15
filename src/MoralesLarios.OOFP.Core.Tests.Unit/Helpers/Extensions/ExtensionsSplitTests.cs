@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -73,27 +73,6 @@ public class ExtensionsSplitTests
         contador.Should().Be(11);
     }
 
-
-    [Fact]
-    public void Extensions_PuentesEstaticos_EstanObsoletos()
-    {
-        var puentes = typeof(LegacyExtensions)
-                            .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
-
-        puentes.Should().NotBeEmpty("la clase de compatibilidad debe conservar la forma estatica de los metodos movidos");
-
-        foreach (var puente in puentes)
-        {
-            var obsoleto = puente.GetCustomAttribute<ObsoleteAttribute>();
-
-            obsoleto.Should().NotBeNull($"el puente '{puente.Name}' debe estar marcado como obsoleto");
-            obsoleto!.IsError.Should().BeFalse($"el puente '{puente.Name}' debe avisar, no romper la compilacion");
-            obsoleto.Message.Should().Contain("3.0.0", $"el puente '{puente.Name}' debe indicar cuando desaparece");
-
-            puente.IsDefined(typeof(ExtensionAttribute), inherit: false)
-                  .Should().BeFalse($"el puente '{puente.Name}' no debe ser metodo de extension, para no duplicar la resolucion");
-        }
-    }
 
 
     [Fact]

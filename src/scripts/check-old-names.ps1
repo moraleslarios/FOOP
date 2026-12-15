@@ -61,22 +61,7 @@ Write-Output ('coincidencias = ' + $tot + ' -> ' + $MarkdownOutputPath)
 
 if ($IncludeCs) {
     $tokens = @('Alwais', 'Lenght', 'lenght', 'Faild', 'faild', 'Diferent', 'diferent', 'Erros', 'Scopedt', 'Adress', 'Enumrable', 'IAsyncf', 'soported', 'Bydouble', 'Fromdouble')
-    $whitelist = @{
-        'MoralesLarios.OOFP.Core\Types\MlResultBindExtensions.Obsolete.cs|Faild' = 15
-        'MoralesLarios.OOFP.Core\Types\MlResultChangeReturnResult.Obsolete.cs|Alwais' = 15
-        'MoralesLarios.OOFP.Core\Types\MlResultCollections.Obsolete.cs|Erros' = 6
-        'MoralesLarios.OOFP.Core\Types\MlResultErrorDetailsExtensions.Obsolete.cs|Diferent' = 5
-        'MoralesLarios.OOFP.ValueObjects\IntBetween.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\IntLessThan.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\IntMoreThan.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\MemberName.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\ServiceKey.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\StringLengthBetween.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\StringMaxLength.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects\StringMinLength.Obsolete.cs|Lenght' = 1
-        'MoralesLarios.OOFP.ValueObjects.Tests.Unit\ObsoleteBridgeContractTests.cs|Lenght' = 9
-        'MoralesLarios.OOFP.Logging.Tests.Unit\MlResultLogExtensionsNomenclaturaTests.cs|faild' = 2
-    }
+    $whitelist = @{}
     $falsePositives = @{
         'MoralesLarios.OOFP.Core\Types\MlResultBindExtensions.cs|3443|diferent' = $true
         'MoralesLarios.OOFP.Core\Types\MlResultMapExtensions.cs|2872|diferent' = $true

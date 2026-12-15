@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Validation.FluentValidation — FluentValidation en el raíl funcional
+# MoralesLarios.OOFP.Validation.FluentValidation — FluentValidation en el raíl funcional
 
 Puente entre [FluentValidation](https://docs.fluentvalidation.net/) y el modelo funcional de la solución: ejecuta un `AbstractValidator<T>` y traduce su `ValidationResult` a un **[`MlResult<T>`](../docs/core-types/MlResult.md)** encadenable.
 
@@ -125,7 +125,7 @@ public static class Extensions
 | `ValidateWithFluentValidationResult<T, TValidator>()` | `ValidationResult` | Expone los diagnósticos nativos: `PropertyName`, `ErrorCode`, severidad y estado |
 | `FluentValidationValidator.Validate/ValidateAsync<T, TValidator>()` | `MlResult<T>` / `Task<MlResult<T>>` | Fachada uniforme; rechaza objeto nulo y colección nula o vacía mediante `MlResult` fallido |
 
-> La antigua grafía `ValidateWitHFluentValidations` se mantiene como alias marcado `[Obsolete]`. Usa `ValidateWithFluentValidation` en código nuevo.
+> La antigua grafía `ValidateWitHFluentValidations` no se incluye en la API final `2.0.0`; actualiza las llamadas a `ValidateWithFluentValidation`.
 
 Uso mínimo:
 

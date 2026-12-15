@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.ValueObjects — tipos con significado en vez de primitivos
+# MoralesLarios.OOFP.ValueObjects — tipos con significado en vez de primitivos
 
 Librería de **value objects** (objetos de valor) que sustituyen los primitivos anónimos (`string`, `int`, `decimal`, `double`) por tipos que **llevan su propia validación dentro**.
 
@@ -129,8 +129,9 @@ El nombre del método `From…` depende del tipo primitivo de origen. Merece la 
 
 > ✅ **Resuelto en 2.0.0:** en la 1.x las factorías seguras se llamaban `By…` (`ByString`, `ByIntLength`,
 > `ByStringLength`…) y varias llevaban la errata *"Lenght"* (`FromIntLenght`, `FromStringLenght`).
-> Desde la 2.0.0 el patrón es uniforme: **`From…` devuelve `MlResult<T>`** y **`CreateFrom…` lanza**.
-> Los nombres antiguos se conservan como puentes `[Obsolete]` y **se eliminan en la 3.0.0**.
+> En la versión final `2.0.0` el patrón es uniforme: **`From…` devuelve `MlResult<T>`** y
+> **`CreateFrom…` lanza**. Los nombres antiguos no se distribuyen como puentes: migra directamente
+> a la factoría vigente.
 
 > ⚠️ **Única excepción pendiente:** `Id` sigue invertido (`FromDouble` es la directa y `ByDouble` la
 > segura). Se normalizará en una versión futura.
@@ -411,7 +412,8 @@ Antes eran `public static` (en `IntNonNegative`, incluso un campo sin `readonly`
 
 > ✅ **Corregido en 2.0.0.** Los tres límites son `private const`: están fijados en compilación y no hay forma de alterarlos. Si necesitas un umbral propio, usa el tipo paramétrico (`IntMoreThan`, `DecimalMoreThan`, `DoubleMoreThan`).
 >
-> Los puentes `DecimalNonNegative.limit` y `DoubleNonNegative.limit` se conservan marcados como `[Obsolete]` y se eliminarán en la 3.0.0.
+> Las propiedades públicas `DecimalNonNegative.limit` y `DoubleNonNegative.limit` no forman parte de
+> la versión final `2.0.0`; usa las factorías o los tipos paramétricos correspondientes.
 
 ### 3. ⚠️ Los constructores públicos han pasado a `protected` (2.0.0)
 

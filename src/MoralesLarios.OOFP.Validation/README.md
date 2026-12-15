@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Validation — el contrato de los objetos auto-validables
+# MoralesLarios.OOFP.Validation — el contrato de los objetos auto-validables
 
 Proyecto **mínimo y deliberadamente vacío de implementación**: contiene un único tipo, `IMlSelfValidatable<T>`, que define el contrato común *"este objeto sabe validarse a sí mismo y devuelve un [`MlResult<T>`](../docs/core-types/MlResult.md)"*.
 
@@ -94,9 +94,8 @@ public interface IMlSelfValidatable<T>
 
 > ✅ **Cambio en 2.0.0.** Hasta la 1.x el contrato era una clase abstracta, `MlSelfValidatable<T>`,
 > que consumía la única posición de clase base del consumidor. Ahora es la interfaz
-> `IMlSelfValidatable<T>`. La clase antigua se conserva como puente `[Obsolete]` (implementa la
-> interfaz nueva) y **desaparecerá en la 3.0.0**: cambia `: MlSelfValidatable<X>` por
-> `: IMlSelfValidatable<X>`.
+> `IMlSelfValidatable<T>`. La clase antigua no se distribuye como puente en la versión final
+> `2.0.0`: cambia `: MlSelfValidatable<X>` por `: IMlSelfValidatable<X>`.
 
 El patrón de uso es **autorreferencial** (*self-referential generic*): la clase se pasa a sí misma como parámetro genérico.
 
@@ -260,7 +259,7 @@ Consecuencias prácticas:
 
 - **No consume la posición de clase base.** Un DTO que ya herede de otra clase (por ejemplo una base con auditoría) **sí puede** implementar `IMlSelfValidatable<T>`. ✅ Esta era la principal limitación de la 1.x, donde el contrato era `abstract class MlSelfValidatable<T>`.
 - **No sirve para `record struct` ni `struct`** (por `where T : class`). Los `record` de referencia sí valen, y al ser una interfaz conservan toda su comodidad sintáctica.
-- **El puente antiguo sigue disponible**: `MlSelfValidatable<T>` existe marcada como `[Obsolete]` e implementa la interfaz nueva, así que el código de la 1.x compila con una advertencia. Se elimina en la 3.0.0.
+- **El tipo base antiguo ya no está disponible**: `MlSelfValidatable<T>` se retiró en `2.0.0`; implementa `IMlSelfValidatable<T>` directamente.
 
 ### 2. `Validate()` no tiene implementación por defecto
 
@@ -499,7 +498,7 @@ EnsureFp.NotNull(Clave, "Clave obligatoria")
 
 ## Resumen
 
-- `MoralesLarios.OOFP.Validation` contiene **un único contrato**: `public interface IMlSelfValidatable<T> where T : class`, con **un único miembro**: `MlResult<T> Validate()`. (Más la clase `MlSelfValidatable<T>` marcada como `[Obsolete]`, puente desde la 1.x que desaparece en la 3.0.0.)
+- `MoralesLarios.OOFP.Validation` contiene **un único contrato**: `public interface IMlSelfValidatable<T> where T : class`, con **un único miembro**: `MlResult<T> Validate()`. El tipo base antiguo de la 1.x no se incluye en `2.0.0`.
 - Su función es **normalizar la validación**: todo objeto validable falla igual y encadena igual que el resto de la solución.
 - Se usa con el patrón autorreferencial `class X : IMlSelfValidatable<X>` y devolviendo `this` cuando es válido.
 - **Cortocircuito con `Bind`**, **acumulación con `BindMulti`**: la elección depende de si el error lo lee un humano o un proceso.

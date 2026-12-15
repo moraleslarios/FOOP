@@ -6,13 +6,15 @@ tools: ['codebase', 'search', 'editFiles', 'runCommands', 'problems', 'usages', 
 
 # /oofp-upgrade-2 — Migración de MoralesLarios.OOFP 1.x → 2.0.0
 
+> **Versión final 2.0.0:** todos los puentes `[Obsolete]`, ficheros `*.Obsolete.cs` y aliases de compatibilidad se retiraron antes de la entrega. Migra las referencias antiguas a la API vigente; no se mantienen aliases.
+
 Eres un agente de migración. Tu misión es **actualizar un proyecto de terceros que consume la librería
 `MoralesLarios.OOFP` en una versión 1.x** para que compile y funcione con la **versión 2.0.0 o posterior**.
 
 La versión 2.0.0 es una **release mayor con cambios de ruptura**: se renombraron **14 paquetes/proyectos** y
 **888 elementos de nomenclatura** (métodos, tipos, interfaces, propiedades, records, genéricos y parámetros).
-Muchos cambios tienen **puentes `[Obsolete]`** que permiten seguir compilando con avisos, pero **otros no**, y
-esos rompen la compilación de inmediato.
+La API final no conserva los nombres anteriores mediante puentes `[Obsolete]`: las referencias antiguas
+que se retiraron deben migrarse directamente al sustituto vigente.
 
 > ⚠️ **REGLA DE ORO**: esto es una **migración**, no una refactorización. Cambia **solo** lo que exige la
 > nueva versión de la librería. No reformatees, no reordenes, no renombres nada propio del usuario, no
@@ -375,17 +377,17 @@ Además de los renombrados, la 2.0.0 **corrige defectos de la 1.x**. Esas correc
 | 35 | `TryRemoveRangeAsync` | guarda sincrónica, `Task` sin `await` | guarda asíncrona esperada | Contrato (ahora sí corta con `null`) |
 | 36 | `TotalCount` de la paginación sincrónica | contaba la tabla **completa**, ignorando el filtro | cuenta **con el filtro aplicado** | Contrato (nº de páginas) |
 | 37 | Paginación imperativa | `OrderBy` **después** de `Skip`/`Take` | `OrderBy` **antes** de `Skip`/`Take` | Contrato (contenido de cada página) |
-| 38 | Constantes y literales de mensaje del núcleo (**2.1.1**) | nombres `MAYUSCULAS`, `const`, mensajes con erratas | `PascalCase`, `static readonly`, mensajes corregidos | **Compilación** (`CS0618`) + Contrato (texto de los mensajes) + **binario** |
-| 39 | El tipo `ErrorMessage` queda retirado (**2.1.1**) | `public record ErrorMessage(string Message)` público y vivo | `[Obsolete]` + `[EditorBrowsable(Never)]`; se usa `MlError`; se **elimina** en 3.0.0 | **Compilación** (`CS0618` en 2.1.1 → `CS0246` en 3.0.0) |
+| 38 | Constantes y literales de mensaje del núcleo (**2.1.1**, planificación) | nombres `MAYUSCULAS`, `const`, mensajes con erratas | `PascalCase`, `static readonly`, mensajes corregidos; sin aliases anteriores | **Compilación** (`CS0117`/`CS1061`) + Contrato (texto de los mensajes) + **binario** |
+| 39 | El tipo `ErrorMessage` queda retirado (**2.1.1**, planificación) | `public record ErrorMessage(string Message)` público y vivo | se retira sin puente; se usa `MlError` | **Compilación** (`CS0246`) |
 | 40 | Contenedor de metadatos de `MlErrorDetails` (**2.1.1**) | 7 defectos funcionales: claves de excepción mal discriminadas, `Merge` que lanza, `AddMetadataRange` NO-OP, lectores que mutan, diccionario compartido | claves `Ex`/`Ex2`/`Ex3` densas, `Merge` que sufija, lectores no destructivos, metadatos **inmutables**, igualdad **estructural** | ⚠️ **Contrato · 9 de 12 cambios son SILENCIOSOS** |
 | 41 | `TryGetValue` / `TryGetErrors` y los convenios `Try*` / `Async` (**2.1.1**) | no existían; los dos convenios no estaban documentados | dos miembros nuevos con semántica BCL (`bool` + `out`) y los convenios documentados en el `README.md` del núcleo | ✅ **Ninguna** · aditivo y documental |
-| 42 | Troceado de la clase `Extensions` del núcleo (**2.1.1**) | 11 métodos de extensión en una única clase `Extensions` | repartidos en `NullableExtensions`, `ExceptionMetadataExtensions`, `MutationExtensions` y `TaskLiftExtensions`; `Extensions` queda como puentes `[Obsolete]` | **Compilación** (`CS0618`) **solo** si se invocaban en forma **estática** |
-| 43 | El miembro `_` de `MlResult` queda retirado (**2.1.1**) | `MlResult._` era la implementación y `Discard` su alias | `Discard` es la **implementación**; `_` queda como puente `[Obsolete]` y se **elimina** en 3.0.0 | **Compilación** (`CS0618` en 2.1.1 → `CS0117` en 3.0.0) |
+| 42 | Troceado de la clase `Extensions` del núcleo (**2.1.1**, planificación) | 11 métodos de extensión en una única clase `Extensions` | repartidos en `NullableExtensions`, `ExceptionMetadataExtensions`, `MutationExtensions` y `TaskLiftExtensions`; la clase contenedora anterior se retiró | **Compilación** (`CS0246`/`CS0117`) **solo** si se invocaba en forma **estática** |
+| 43 | El miembro `_` de `MlResult` queda retirado (**2.1.1**, planificación) | `MlResult._` era la implementación y `Discard` su alias | `Discard` es la **implementación**; `MlResult._` se retiró sin puente | **Compilación** (`CS0117`) |
 | 44 | `LogMlResultIfFailWithExceptionAsync` sobre `Task<MlResult<T>>` (**2.2.0**) | delegaba en `LogMlResultIfFailWithValueAsync` y **nunca** registraba la excepción | delega en la sobrecarga correcta de su propia familia y **sí** registra la excepción | ⚠️ **Contrato · SILENCIOSA** (aparecen trazas donde antes no había ninguna) |
 | 45 | Parámetro `validBuilMessage` de la familia `LogMlResult*` (**2.2.0**) | 107 parámetros públicos con la errata `Buil` | `validBuildMessage` | **Compilación** (`CS1739`) **solo** si usabas **argumentos con nombre** |
 | 46 | Parámetro `faildMessage` de la familia `LogMlResult*` (**2.2.0**) | 84 parámetros públicos con la errata `faild` | `failBuildMessage` | **Compilación** (`CS1739`) **solo** si usabas **argumentos con nombre** |
-| 47 | `MyMethodFinalLog[Async]` (**2.2.0**) | nombre sin relación con la familia `LogMlResult*` | `LogActionResult[Async]`; el antiguo queda como puente `[Obsolete]` y se **elimina** en 3.0.0 | **Compilación** (`CS0618` en 2.2.0 → `CS1061` en 3.0.0) |
-| 48 | Clase estática `Extensions` de `MoralesLarios.OOFP.Logging` (**2.2.0**) | `public static class Extensions` | `MlResultLogActionExtensions`; `Extensions` queda como puente `[Obsolete]` | **Compilación** (`CS0618`) **solo** si se invocaba en forma **estática** |
+| 47 | `MyMethodFinalLog[Async]` (**2.2.0**, planificación) | nombre sin relación con la familia `LogMlResult*` | `LogActionResult[Async]`; los nombres antiguos se retiraron sin puente | **Compilación** (`CS1061`) |
+| 48 | Clase estática `Extensions` de `MoralesLarios.OOFP.Logging` (**2.2.0**, planificación) | `public static class Extensions` | `MlResultLogActionExtensions`; la clase anterior se retiró | **Compilación** (`CS0246`) si se invocaba en forma **estática** |
 | 49 | Idioma y texto de los mensajes que construye la librería (**2.2.0**) | mezcla de castellano e inglés y un `Error` duplicado en `MyMethodFinalLog` | **inglés** en todos los mensajes propios y prefijo `Error when <acción>: ` sin duplicar | ⚠️ **Contrato · SILENCIOSA** (cambia el texto escrito en el log) |
 | 50 | La familia `LogMlResult*` consulta `IsEnabled` antes de construir el mensaje (**2.2.0**) | el constructor de mensaje se **invocaba siempre**, incluso con el nivel de log apagado | el constructor **no se invoca** si `logger.IsEnabled(logLevel)` devuelve `false` | ⚠️ **Contrato · SILENCIOSA** (los constructores con efectos colaterales dejan de ejecutarse) |
 | 51 | Sobrecargas de `LogMlResult*` con `EventId` (**2.2.0**) | no existían | **35 firmas nuevas** que aceptan un `EventId` y lo trasladan al `ILogger` | ✅ **Ninguna** · aditivo |
@@ -395,7 +397,7 @@ Además de los renombrados, la 2.0.0 **corrige defectos de la 1.x**. Esas correc
 | 55 | Cruce del eje `EventId` con las plantillas de registro estructurado (**2.3.0**) | había que elegir: o `EventId` (punto 51) o plantilla con campos (punto 53), nunca las dos en la misma llamada | **35 firmas nuevas** en `MlResultLogExtensions.TemplateEventId.cs` que aceptan `EventId` **y** plantilla: 5 en la familia genérica `LogMlResultTemplate` y 5 en cada uno de los seis niveles | ✅ **Ninguna** · aditivo; corrige la nota del punto 51 que decía que los ejes «no se combinan» |
 | 56 | Los **ámbitos de registro** (`ILogger.BeginScope`) siguen sin existir, y es **deliberado** (**2.3.0**) | el `README.md` decía solamente «no hay `scopes` ni `BeginScope`», sin decir si era un olvido o una decisión | el recuento de `BeginScope` en la librería es **`0`** y queda **documentado y justificado**: los ámbitos se han desgajado a la **épica 9 de la versión 2.4.0** porque plantean tres preguntas de diseño propias | ✅ **Ninguna** · no hay código nuevo; es **documentación de semántica no obvia** |
 | 57 | Los parámetros de plantilla se anotan con `[StringSyntax("MessageTemplate")]` (**2.3.0**) | el parámetro `messageTemplate` era un `string` cualquiera: el editor no lo coloreaba y los analizadores no lo reconocían como plantilla de registro | **241 parámetros anotados** en los nueve ficheros de plantilla, de modo que el editor y los analizadores del consumidor tratan la cadena como lo que es; `CA2254 = 0` medido en una sonda con analizadores estrictos | ✅ **Ninguna** · anotación declarativa; no cambia ninguna firma ni ningún comportamiento |
-| 58 | La sobrecarga `async` de `LogCompletedResult` recupera el sufijo `Async` (**2.3.0**) | `LogCompletedResult(this Task<MlResult<T>>, ILogger, string, string)`: era `async`, devolvía `Task<MlResult<T>>` y **no** terminaba en `Async`, el único incumplimiento del convenio que sobrevivió a la épica 4 de la 2.2.0 | `LogCompletedResultAsync`; el nombre sin sufijo queda como puente `[Obsolete(…, false)]` + `[EditorBrowsable(Never)]` y se **elimina** en 3.0.0 | **Compilación** (`CS0618` en 2.3.0 → `CS1061` en 3.0.0) |
+| 58 | La sobrecarga `async` de `LogCompletedResult` recupera el sufijo `Async` (**2.3.0**, planificación) | `LogCompletedResult(this Task<MlResult<T>>, ILogger, string, string)`: era `async`, devolvía `Task<MlResult<T>>` y **no** terminaba en `Async`, el único incumplimiento del convenio que sobrevivió a la épica 4 de la 2.2.0 | `LogCompletedResultAsync`; la sobrecarga anterior se retiró sin puente en la versión final | **Compilación** (`CS1061`) |
 | 59 | El `README.md` de `MoralesLarios.OOFP.Logging` **ya no dice que no haya registro estructurado** (**2.3.0**) | el `README.md` afirmaba en **seis** sitios que «no hay logging estructurado», que las sobrecargas con plantilla «NO existen» y que, si hacían falta campos, había que bajarse a `ILogger` en un `Tap`/`Match` | una **familia 8** nueva documenta el raíl de plantillas de extremo a extremo —marcadores, captura silenciosa del punto 30, `MlResultLogErrorFields` y recuentos— y las seis afirmaciones falsificadas quedan corregidas | ✅ **Ninguna** · documentación; pero **invalida una recomendación anterior**, así que conviene leerlo |
 | 60 | Familia `WithLogScope` de **ámbitos de registro** sobre `ILogger.BeginScope` (**2.4.0**) | el recuento de `BeginScope` en la librería era **`0`** (punto 56): para correlacionar las trazas de una misma ejecución había que abrir el ámbito a mano alrededor de la tubería, saliéndose del raíl | **16 firmas nuevas** en cuatro ficheros `partial`: `WithLogScope` y `WithLogScopeAsync`, que envuelven un **tramo recibido como función**, y `TryWithLogScope` y `TryWithLogScopeAsync`, que convierten en **fallo** la excepción que lance el tramo. El ámbito **no emite traza propia** y se cierra siempre en un `finally` | ✅ **Ninguna** · aditivo; deja sin efecto la afirmación del punto 56 de que los ámbitos no existían |
 | 61 | La planificación del repositorio se **centraliza en una sola versión `2.0.0`** y las carpetas `2.1`, `2.1.1`, `2.2.0`, `2.3.0` y `2.4.0` desaparecen (**2.0.0**) ✅ SIN RUPTURAS | `docs_next/Next_Versions/` tenía **cinco** carpetas de versión, y los puntos 38 a 60 de esta sección las citan como si cada una fuera un paquete publicado | una sola carpeta `docs_next/Next_Versions/2.0.0/` con `Pendientes/` (lo que queda por hacer) y `Realizados/Core/` + `Realizados/Logging/` (lo ya implementado). **Ninguna** de esas versiones llegó a publicarse: todo el código que describen los puntos 38 a 60 **está dentro de la 2.0.0**, y los 17 paquetes del repositorio declaran `2.0.0` | ✅ **Ninguna** · documental; no cambia ni una firma. Solo afecta a quien **enlazara** a esos documentos del repositorio |
@@ -428,11 +430,22 @@ Además de los renombrados, la 2.0.0 **corrige defectos de la 1.x**. Esas correc
 | 88 | Los fallos sin errores reciben un error predeterminado (**2.0.0**) | `Fail` podía crear un fallo sin errores y `MlErrorDetails.ToString()` devolvía vacío | las fábricas añaden un error predeterminado si no hay errores y `ToString()` devuelve el fallback cuando no hay datos | ⚠️ **Contrato · SILENCIOSA** (cambia `Errors` y el texto de `ToString()`) |
 | 89 | `TryGetMetadata` informa la razón de una búsqueda fallida (**2.0.0**) | el overload existente solo devolvía `false` ante cualquier fallo | un overload aditivo devuelve `MlMetadataLookupFailureReason`; el overload booleano se conserva | ✅ **Aditivo** (sin cambios necesarios a las llamadas existentes) |
 | 90 | El cuerpo HTTP remoto deja de incluirse por defecto (**2.0.0**) | `IncludeResponseBodyInErrors` empezaba en `true` y los errores podían incorporar el cuerpo remoto | empieza en `false`; el consumidor puede activar explícitamente el cuerpo | ⚠️ **Contrato · SILENCIOSA** (cambia el texto del error; mitiga filtración de datos) |
-| 91 | Los overloads y helper de cabeceras sobre `HttpClient` quedan obsoletos (**2.0.0**) | `AddHeader*`, `AddIntHeader*`, `Add*Page*` e `InternalAddPagInfoAsync` mutaban `DefaultRequestHeaders` | generan `CS0618`; usa overloads de `HttpRequestMessage` | **Compilación** (warning `[Obsolete]`, puede ser error con warnings-as-errors) |
+| 91 | Se retiran los overloads y el helper de cabeceras sobre `HttpClient` (**2.0.0**) | `AddHeader*`, `AddIntHeader*`, `Add*Page*` e `InternalAddPagInfoAsync` mutaban `DefaultRequestHeaders` | los miembros ya no existen; usa overloads de `HttpRequestMessage` | **Compilación** (`CS1061`/`CS0117` según la forma de llamada) |
 | 92 | Los identificadores REST se codifican como segmentos y las claves compuestas se separan antes de decodificar (**2.0.0**) | IDs interpolados sin escape; una coma de dato podía confundirse con el separador y `/` creaba más segmentos | clientes OOFP codifican el ID; el servidor divide las claves compuestas antes de decodificar cada parte | ⚠️ **Contrato · SILENCIOSA** (cambia las URLs emitidas y la interpretación de claves reservadas) |
 | 93 | `filter` pasa al segundo parámetro de `TryGetDataPagination[Async]` (**2.0.0**) | `paginationInfo, orderBy, orderByField, filter` | `paginationInfo, filter, orderBy, orderByField` en `IEfPaginator<TEntity>` y sus implementaciones | **Compilación y binaria** (cambian las llamadas posicionales y la firma pública) |
 | 94 | Familia completa de validaciones `EnsureFp` con variantes `Async` (**2.0.0**) | algunas validaciones públicas no tenían contraparte con sufijo `Async` | añade 172 sobrecargas `Async` que delegan en las validaciones síncronas y devuelven tareas ya completadas | ✅ **Ninguna** · aditivo; no cambia el comportamiento de las llamadas existentes |
-| 95 | La familia `ExecSelf` se renombra a `Tap` (**2.0.0**) | métodos `ExecSelf*` y `TryExecSelf*`; el contenedor se llamaba `MlResultExecSelfExtensions` | métodos `Tap*` y `TryTap*` en `MlResultTapExtensions`; los nombres antiguos quedan como puentes `[Obsolete]` hasta 3.0.0 | **Compilación** (`CS0618`, puede ser error con warnings-as-errors) |
+| 95 | La familia `ExecSelf` se renombra a `Tap` (**2.0.0**) | métodos `ExecSelf*` y `TryExecSelf*`; el contenedor se llamaba `MlResultExecSelfExtensions` | solo se distribuyen `Tap*` y `TryTap*` en `MlResultTapExtensions`; los nombres y contenedor anteriores se retiraron | **Compilación** (`CS1061`/`CS0117` según la forma de llamada) |
+| 96 | Retirada completa de los puentes y aliases de compatibilidad (**2.0.0**) | el plan provisional incluía nombres antiguos, tipos y miembros marcados `[Obsolete]` | la versión final solo incluye la API vigente; actualiza todas las referencias heredadas | **Compilación** (`CS0246`, `CS0117`, `CS1061` o nombre faltante según el miembro) |
+
+#### 96 — Retirada completa de puentes y aliases de compatibilidad (2.0.0)
+
+La versión final `2.0.0` no distribuye ficheros `*.Obsolete.cs`, tipos marcados como obsoletos ni miembros de compatibilidad. El plan intermedio llegó a incluirlos, pero se retiraron antes de la entrega. No hay sustitución automática: migra cada referencia antigua a la alternativa vigente indicada por los puntos anteriores y el anexo.
+
+**Antes:** una llamada antigua podía compilar con `CS0618` y delegar en la API vigente.
+
+**Ahora:** la llamada antigua no existe y el compilador produce el error correspondiente.
+
+**Acción:** elimina las referencias antiguas y usa exclusivamente los nombres vigentes recogidos en el anexo de renombrados. Busca atributos `[Obsolete]`, métodos con nombres antiguos y ficheros `*.Obsolete.cs`; elimina esas referencias, no las recrees como compatibilidad.
 
 #### 17 — El cuerpo del error HTTP se trunca
 
@@ -2392,15 +2405,15 @@ En 1.x, `ReadErrorDescriptionAsync` incluía por defecto el cuerpo de una respue
 
 **Ruptura silenciosa:** las llamadas compilan igual, pero el cuerpo remoto deja de aparecer en el texto de error por defecto.
 
-#### 91 — Los overloads de cabeceras sobre `HttpClient` quedan obsoletos
+#### 91 — Retirada de los overloads de cabeceras sobre `HttpClient`
 
-En 1.x, `AddHeader[Async]`, `AddIntHeader[Async]`, `AddPageNumberHeader[Async]`, `AddPageSizeHeader[Async]`, `AddPaginationHeaders[Async]` e `InternalAddPagInfoAsync` mutaban `HttpClient.DefaultRequestHeaders`. En 2.0.0 se conservan como puentes funcionales, pero `[Obsolete]` genera `CS0618` y recomienda los overloads de `HttpRequestMessage`, que limitan las cabeceras a una sola petición.
+En 1.x, `AddHeader[Async]`, `AddIntHeader[Async]`, `AddPageNumberHeader[Async]`, `AddPageSizeHeader[Async]`, `AddPaginationHeaders[Async]` e `InternalAddPagInfoAsync` mutaban `HttpClient.DefaultRequestHeaders`. Esos miembros no se distribuyen en la versión final `2.0.0`; usa las extensiones de `HttpRequestMessage`, que limitan las cabeceras a una sola petición.
 
-**Qué hacer:** crea un `HttpRequestMessage` por llamada y migra los diez overloads a las extensiones equivalentes sobre ese mensaje. Si derivabas de `HttpApiInvoker` y llamabas a `InternalAddPagInfoAsync`, construye la petición con `BuildPagedRequest`. No desactives el warning globalmente: `TreatWarningsAsErrors` puede convertirlo en error.
+**Qué hacer:** crea un `HttpRequestMessage` por llamada y migra los diez overloads a las extensiones equivalentes sobre ese mensaje. Si derivabas de `HttpApiInvoker` y llamabas a `InternalAddPagInfoAsync`, construye la petición con `BuildPagedRequest`.
 
 **Cómo detectarlo:** busca `(?:AddHeader|AddIntHeader|AddPageNumberHeader|AddPageSizeHeader|AddPaginationHeaders)Async?\s*\(|InternalAddPagInfoAsync` y usos de `HttpClient.DefaultRequestHeaders`. Reemplaza cada mutación por la variante `HttpRequestMessage`/`BuildPagedRequest` y verifica que dos peticiones consecutivas con valores distintos no se contaminan.
 
-**Ruptura de compilación:** las firmas siguen presentes, pero cada llamada a los overloads `HttpClient` o al helper protegido emite `CS0618` hasta migrarse.
+**Ruptura de compilación:** las llamadas antiguas fallan porque los overloads `HttpClient` y el helper protegido no existen en la versión final.
 
 #### 92 — Los identificadores REST se codifican como segmentos
 
@@ -2473,13 +2486,13 @@ La API añade 172 sobrecargas `Async` para las validaciones públicas de `Ensure
 
 #### 95 — `ExecSelf` se renombra a `Tap`
 
-La familia completa pasa a usar `Tap*` y `TryTap*`, con `MlResultTapExtensions` como contenedor canónico. Los métodos antiguos se conservan como puentes `[Obsolete(..., false)]` en `MlResultExecSelfExtensions`, con `[EditorBrowsable(Never)]`, y se eliminarán en 3.0.0. No cambia la semántica de las acciones ni el resultado devuelto.
+La familia completa pasa a usar `Tap*` y `TryTap*`, con `MlResultTapExtensions` como contenedor canónico. Los métodos antiguos y los contenedores intermedios se retiraron sin puentes en la versión final `2.0.0`. No cambia la semántica de las acciones ni el resultado devuelto.
 
-**Qué hacer:** renombra las llamadas de extensión `ExecSelf*` a `Tap*` y `TryExecSelf*` a `TryTap*`. Si el código invoca métodos de forma estática, actualiza el contenedor. Para código 1.x, el tipo `MlResultActionsExecSelf` no tiene puente y debe cambiarse a `MlResultTapExtensions`; el contenedor `MlResultExecSelfExtensions` se conserva como puente solo para código que ya usaba el nombre intermedio de 2.0.0.
+**Qué hacer:** renombra las llamadas de extensión `ExecSelf*` a `Tap*` y `TryExecSelf*` a `TryTap*`. Si el código invoca métodos de forma estática, actualiza el contenedor a `MlResultTapExtensions`; elimina las referencias a `MlResultActionsExecSelf` y `MlResultExecSelfExtensions`.
 
-**Cómo detectarlo:** busca `\b(?:Try)?ExecSelf\w*\s*\(` y referencias a `MlResultActionsExecSelf` o `MlResultExecSelfExtensions`, incluidas cadenas de reflexión y `using static`. Renombra también las coincidencias que compilan mediante el puente: con `TreatWarningsAsErrors` el `CS0618` puede impedir el build.
+**Cómo detectarlo:** busca `\b(?:Try)?ExecSelf\w*\s*\(` y referencias a `MlResultActionsExecSelf` o `MlResultExecSelfExtensions`, incluidas cadenas de reflexión y `using static`. Migra cada coincidencia antes de compilar el consumidor.
 
-**Compatibilidad:** los métodos antiguos y el contenedor intermedio siguen disponibles con `[Obsolete]`, por lo que conservan las llamadas binarias ya compiladas contra ese contenedor. El compilador emite `CS0618`; migra antes de activar warnings-as-errors. El nombre del contenedor 1.x `MlResultActionsExecSelf` no se conserva.
+**Compatibilidad:** no hay puentes ni aliases de esos nombres en `2.0.0`; las llamadas antiguas producen errores de compilación.
 
 ## Fase 4 — Compilar y resolver iterativamente
 
@@ -2494,28 +2507,27 @@ La familia completa pasa a usar `Tap*` y `TryTap*`, con `MlResultTapExtensions` 
 5. **No silencies errores** con `#pragma warning disable`, `dynamic`, casts forzados ni `!`. Si no sabes cómo
    migrar algo, déjalo marcado con `// TODO: OOFP 2.0 — revisar` y repórtalo.
 
-### 4.1 Avisos de los puentes `[Obsolete]`
+### 4.1 Comprobar que no quedan referencias heredadas
 
-La 2.0.0 conserva un buen número de **puentes `[Obsolete]`** para que el código 1.x compile con avisos.
-Si el build termina con `0 errores` pero con **`CS0618`** (*"'X' is obsolete"*), significa que **aún quedan
-llamadas al nombre antiguo**.
+La versión final `2.0.0` no distribuye puentes `[Obsolete]` ni aliases de compatibilidad; las
+referencias antiguas deben migrarse antes de completar la actualización.
 
-> ⚠️ **Los puentes del ciclo de vida ya no existen.** Los 9 puentes `[Obsolete]` del eje
-> `Transient`/`Scoped`/`Singleton` (`AddTransientOOFPRepos`, `AddScopedOOFPRepos`,
-> `AddSingletonOOFPRepos` y los 6 `Add{Transient|Scoped|Singleton}CrudServices[Duplex]FpWithoutRepositories`)
-> se han **retirado**, no marcado como obsoletos: esas llamadas dan **`CS0103`/`CS1061`**, no `CS0618`.
-> `ResolveRepoFp` y `GetRepository` también desaparecen; migra a inyección de dependencias (punto **69**).
+Un `CS0618` no es una señal de que exista un puente de OOFP: comprueba el símbolo y su ensamblado,
+y no suprimas el aviso globalmente. La migración de OOFP no admite un modo gradual basado en aliases.
+
+> Los métodos del ciclo de vida y `ResolveRepoFp`/`GetRepository` también se retiraron; migra a
+> inyección de dependencias según el punto **69**.
+
 ```powershell
-dotnet build --nologo /p:WarningLevel=4
+    dotnet build --nologo /p:WarningLevel=4
 ```
 
-**Resuélvelos todos**: los puentes están marcados *"Will be removed in 3.0.0"* y
-`[EditorBrowsable(Never)]`, así que no aparecen en IntelliSense. Dejarlos es deuda técnica que romperá en la 3.0.0.
+**Resuelve todos los errores** (`CS0246`, `CS0117`, `CS0103`, `CS1061` y equivalentes): sustitúyelos
+por la API vigente, no por aliases recreados.
 
-> 💡 Si el usuario quiere una migración **gradual**, puede quedarse aquí: con los paquetes nuevos y los
-> namespaces corregidos, los puentes permiten compilar. Pregúntale si prefiere
-> **(a)** migración completa a nombres 2.0.0 o **(b)** mínima (solo paquetes + namespaces, aceptando `CS0618`).
-> **Recomienda (a).**
+> 💡 Para detectar las referencias heredadas, aplica el barrido del punto **96** en la Fase 5 antes
+de cerrar la migración. No elimines atributos `[Obsolete]` propios del consumidor ni de terceros
+que no pertenezcan a `MoralesLarios.OOFP`.
 
 ---
 
@@ -2687,6 +2699,13 @@ dotnet build --nologo /p:WarningLevel=4
    ```
    ⚠️ Busca **solo** esa forma cualificada. `_` a secas es el patrón de descarte de C# y produciría
    cientos de falsos positivos (`.Bind(_ => ...)`, `out _`): esos **no** se tocan.
+   Y, para el punto 96 (retirada completa de puentes en la versión final 2.0.0), busca además:
+   ```
+   \[.*Obsolete(?:Attribute)?\b|\*\.Obsolete\.cs
+   ```
+   Inspecciona cada coincidencia y elimina solo las referencias a aliases de `MoralesLarios.OOFP`,
+   usando el nombre vigente. No recrees puentes ni ficheros `*.Obsolete.cs`; conserva los atributos
+   `[Obsolete]` propios del consumidor o de dependencias ajenas.
    Y, para los puntos 62 a 66 (**ciclo de vida `Scoped` único**), busca estos patrones:
    ```
    AddOofpRepositoriesTransient|AddOofpRepositoriesSingleton|AddOofpRepositoriesScoped
@@ -2880,7 +2899,8 @@ Entrega al usuario, **en español**, un informe con:
 3. **Cambios de nomenclatura aplicados**: número total y los 10 más frecuentes.
 4. **Cambios semánticos revisados** (sección 3.2): qué se encontró y qué se hizo en cada caso.
 5. **Cambios de comportamiento revisados** (sección 3.3): tabla con los puntos 17, 27, 28, 29, 31, 32, 34, 35,
-    36, 37, —si migras a la 2.1.1— 38, 39, 40, 41, 42 y 43 y —si migras a la 2.2.0— 44, 45, 46, 47, 48 y 49, y los puntos 62, 63 y 64 del ciclo de vida, además de los puntos **73, 74, 75, 76, 77, 78, 79, 80, 81, 82 y 83** de EFCore/Http/ValueObjects y los puntos **94** (aditivo) y **95** (`ExecSelf` → `Tap`) de Core, indicando, para cada uno, si **afecta** al proyecto, qué se
+    36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 y 49, y los puntos 62, 63 y 64 del ciclo de vida, además de los puntos **73, 74, 75, 76, 77, 78, 79, 80, 81, 82 y 83** de EFCore/Http/ValueObjects y los puntos **94** (aditivo), **95** (`ExecSelf` → `Tap`) de Core y **96** (retirada completa de puentes en 2.0.0), indicando, para cada uno, si **afecta** al proyecto, qué se
+
     cambió y **qué debe validar el usuario** (en especial: URL emitidas, cabecera `Location`, `type` de
     `ProblemDetails`, resultados paginados y el texto de los mensajes de error por defecto). Para el
    punto **40**, enumera **explícitamente** las cuatro verificaciones silenciosas del punto 4 de la
@@ -2913,8 +2933,8 @@ Entrega al usuario, **en español**, un informe con:
    migrar. Para el punto **58**, indica cuántas llamadas a `LogCompletedResult` sobre una
    `Task<MlResult<T>>` se han encontrado y renombrado a `LogCompletedResultAsync`, cuántas
    coincidencias se han **descartado** por operar sobre un `MlResult<T>` sincrónico, y confirma que
-   no queda ningún `CS0618` de ese puente; deja escrito que es la **única ruptura de la 2.3.0** y que
-   el puente desaparece en la 3.0.0. Para el punto **59**, haz constar que es **documental** y que no
+   no queda ningún uso del nombre antiguo; deja escrito que la sobrecarga anterior no está disponible
+       en la versión final `2.0.0`. Para el punto **59**, haz constar que es **documental** y que no
    hay nada que migrar, y, si se ha aprovechado el barrido opcional, cuántos `Tap`/`Match` cuyo
    único contenido era una llamada a `_logger.Log*` se han sustituido por la familia
    `LogMlResult*Template` y cuántos se han **descartado** por hacer algo más que registrar; deja
@@ -3005,10 +3025,11 @@ posterior. Consulta la sección 3.3 para el detalle de cada punto.
 | 2.0.0 (Core) | 88 | `Fail` añade un error predeterminado cuando no hay errores y `MlErrorDetails.ToString()` deja de devolver vacío. |
 | 2.0.0 (Core) | 89 | Nuevo overload aditivo de `TryGetMetadata` que diferencia clave nula/ausente, valor nulo y tipo incorrecto. |
 | 2.0.0 (Http) | 90 | `ReadErrorDescriptionAsync` deja de incluir el cuerpo remoto por defecto; activa `IncludeResponseBodyInErrors` si es necesario. |
-| 2.0.0 (Http) | 91 | Los overloads y `InternalAddPagInfoAsync` sobre `HttpClient` quedan `[Obsolete]`; migra a `HttpRequestMessage`/`BuildPagedRequest`. |
+| 2.0.0 (Http) | 91 | Retira los overloads y `InternalAddPagInfoAsync` sobre `HttpClient`; migra a `HttpRequestMessage`/`BuildPagedRequest`. |
 | 2.0.0 (Http/Controllers) | 92 | Los clientes codifican IDs por segmento; las claves compuestas usan `MlCompositeKey.Separator`, se parten antes de decodificar cada componente y cambian las URLs con caracteres reservados. |
 | 2.0.0 (Core) | 94 | Adición de 172 variantes `Async` para validaciones `EnsureFp`; las tareas completadas delegan en las validaciones síncronas y no requieren migración. |
-| 2.0.0 (Core) | 95 | Renombra `ExecSelf*`/`TryExecSelf*` a `Tap*`/`TryTap*`; los nombres y el contenedor intermedio anteriores generan `CS0618` hasta 3.0.0. |
+| 2.0.0 (Core) | 95 | Renombra `ExecSelf*`/`TryExecSelf*` a `Tap*`/`TryTap*`; los nombres y el contenedor intermedio anteriores se retiraron sin puente. |
+| 2.0.0 (Compatibilidad) | 96 | Retira todos los puentes `[Obsolete]`, ficheros `*.Obsolete.cs` y aliases; migra las referencias antiguas antes de compilar. |
 | 2.1.1 | 38, 39, 40, 41, 42, 43 | Normalización de `Constants`, mensajes corregidos, `EnsureFpMessages` público, `ErrorMessage` retirado, **saneamiento del contenedor de metadatos de `MlErrorDetails`**, `TryGetValue` / `TryGetErrors` (aditivo) y **troceado de la clase `Extensions`**, además de la retirada de `MlResult._` en favor de `Discard` |
 | 2.3.0 | 53, 54, 55, 56, 57, 58, 59 | **242 firmas nuevas aditivas** y la **anotación `[StringSyntax]` de los 241 parámetros de plantilla** (punto 57, con `CA2254 = 0` medido en una sonda con analizadores estrictos): la familia `LogMlResult*Template`, que acepta una **plantilla de mensaje** y sus argumentos y los entrega a `ILogger.Log` **sin interpolar**, de modo que los marcadores viajan como **campos estructurados** en lugar de diluirse en la cadena (35 firmas), y su extensión a la **rama de fallo** en las cuatro familias `IfFail*` (172 firmas), con el tipo nuevo `MlResultLogErrorFields`, que **fija como contrato** los nombres de campo `ErrorMessage`, `ErrorCount` y `ExceptionType`. ✅ **Sin rupturas**: el sufijo `Template` deja el conjunto de nombres disjunto del anterior y no se ha modificado ninguna firma previa. Además, el **cruce del eje `EventId` con la plantilla** (35 firmas), que deja sin efecto la nota de la 2.2.0 según la cual los ejes no se combinaban: ahora `EventId` × plantilla **sí**, `ILogger<TCategory>` **no**. ⚠️ Y **una sola ruptura**, el punto 58: la sobrecarga `async` de `LogCompletedResult` que recibe una `Task<MlResult<T>>` recupera el sufijo `Async` que la épica 4 de la 2.2.0 le dejó a medias, con puente `[Obsolete]` hasta la 3.0.0 (`CS0618`). Y, para cerrar la versión, el punto 59: el `README.md` de `MoralesLarios.OOFP.Logging` **retira las seis afirmaciones** que decían que no había registro estructurado y documenta el raíl de plantillas de extremo a extremo; es documental, no hay nada que migrar, pero **invalida la mejor práctica 9 de la 2.2.0**, que mandaba bajarse a `ILogger` en un `ExecSelf`/`Match` para publicar campos |
 | 2.2.0 | 44, 45, 46, 47, 48, 49, 50, 51, 52 | Corrección de la **llamada cruzada** de `LogMlResultIfFailWithExceptionAsync` sobre `Task<MlResult<T>>` (esa sobrecarga **no registraba nada**), **normalización de la nomenclatura pública** de `MoralesLarios.OOFP.Logging` (`validBuilMessage` → `validBuildMessage`, `faildMessage` → `failBuildMessage`, `MyMethodFinalLog[Async]` → `LogActionResult[Async]`, clase `Extensions` → `MlResultLogActionExtensions`) y **unificación en inglés** del idioma de los mensajes que emite la librería. Además, **evaluación perezosa** del constructor de mensaje (`IsEnabled` antes de construir) y **56 firmas nuevas aditivas**: 35 con `EventId` y 21 con `ILogger<TCategory>`. ⚠️ **Tres rupturas silenciosas (44, 49 y 50)** |

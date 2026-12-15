@@ -15,25 +15,6 @@ namespace MoralesLarios.OOFP.Core.Tests.Unit.Types.Errors;
 public class ModeloDeErrorTests
 {
     [Fact]
-    public void ErrorMessage_EstaMarcadoObsoleto()
-    {
-#pragma warning disable CS0618 // el propósito del test es inspeccionar el tipo obsoleto
-        var tipo = typeof(ErrorMessage);
-#pragma warning restore CS0618
-
-        var obsoleto = tipo.GetCustomAttribute<ObsoleteAttribute>();
-
-        obsoleto.Should().NotBeNull();
-        obsoleto!.Message.Should().Be("Use MlError instead. Will be removed in 3.0.0.");
-        obsoleto.IsError.Should().BeFalse();
-
-        var navegable = tipo.GetCustomAttribute<EditorBrowsableAttribute>();
-
-        navegable.Should().NotBeNull();
-        navegable!.State.Should().Be(EditorBrowsableState.Never);
-    }
-
-    [Fact]
     public void ModeloDeError_TiposPublicos_SonLosEsperados()
     {
         var esperados = new[]

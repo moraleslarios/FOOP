@@ -4,6 +4,8 @@
 > **Objetivo** · dejar cerrada una **única** versión `2.0.0` antes de publicar el primer paquete
 > **Regla de versionado** · ⛔ **ninguna versión se sube sin preguntar antes al propietario**
 
+> **Estado final de compatibilidad** · La entrega `2.0.0` no distribuye puentes `[Obsolete]` ni aliases de compatibilidad. Las menciones a puentes en las épicas y planes de esta carpeta describen decisiones o propuestas históricas de iteraciones no publicadas; para la API final, prevalece el punto 96 de [`oofp-upgrade-2.prompt.md`](../../Copilot/.github/prompts/oofp-upgrade-2.prompt.md).
+
 ---
 
 ## 1. Por qué existe esta carpeta

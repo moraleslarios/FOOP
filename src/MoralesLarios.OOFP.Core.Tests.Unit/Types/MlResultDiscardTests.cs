@@ -8,7 +8,7 @@ namespace MoralesLarios.OOFP.Core.Tests.Unit.Types;
 
 /// <summary>
 /// US-12 · `Discard` es la implementación canónica de «resultado válido sin valor relevante»
-/// y `_` queda únicamente como puente [Obsolete] que reenvía a `Discard`.
+/// y `Discard` es el miembro vigente.
 /// </summary>
 public class MlResultDiscardTests
 {
@@ -33,36 +33,6 @@ public class MlResultDiscardTests
 
         result.Should().NotBeNull();
         result.Should().BeOfType<MlResult>();
-    }
-
-
-
-    [Fact]
-    public void MlResult_Guion_DelegaEnDiscard()
-    {
-#pragma warning disable CS0618 // El puente se comprueba a propósito.
-        var guion = MlResult._;
-#pragma warning restore CS0618
-
-        var discard = MlResult.Discard;
-
-        guion.Should().Be(discard);
-    }
-
-
-
-    [Fact]
-    public void MlResult_Guion_EstaObsoleto()
-    {
-        var member = typeof(MlResult).GetProperty("_", BindingFlags.Public | BindingFlags.Static);
-
-        member.Should().NotBeNull();
-
-        var obsolete = member!.GetCustomAttribute<ObsoleteAttribute>();
-
-        obsolete.Should().NotBeNull();
-        obsolete!.Message.Should().Be("Renamed to Discard. Will be removed in 3.0.0.");
-        obsolete.IsError.Should().BeFalse();
     }
 
 

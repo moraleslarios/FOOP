@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Logging — Logging sin romper la cadena
+# MoralesLarios.OOFP.Logging — Logging sin romper la cadena
 
 Extensiones que permiten **registrar trazas en medio de un pipeline funcional** sin interrumpirlo. Cada método recibe un [`MlResult<T>`](../docs/core-types/MlResult.md), escribe en el `ILogger` y **devuelve el mismo `MlResult<T>` intacto**, de modo que la cadena continúa exactamente igual que si el log no existiera.
 
@@ -452,10 +452,9 @@ return await _repo.AddAsync(pedido)
 | `LogActionResult(logger, methodActionDesc)` | Versión síncrona |
 | `LogActionResultAsync(logger, methodActionDesc)` | Sobre `Task<MlResult<T>>` |
 
-> ⚠️ **Renombrado en la 2.2.0.** Antes esta familia vivía en `Extensions.cs` y se llamaba
-> `MyMethodFinalLog` / `MyMethodFinalLogAsync`. Los nombres antiguos siguen existiendo en
-> `MlResultLogActionExtensions.Obsolete.cs` marcados con `[Obsolete(error: false)]`, así que tu código
-> **sigue compilando con un aviso `CS0618`**, pero desaparecen en la 3.0.0. Consulta el
+> ⚠️ **Renombrado durante la planificación 2.2.0.** La familia pasó de `MyMethodFinalLog` /
+> `MyMethodFinalLogAsync` a `LogActionResult` / `LogActionResultAsync`. La versión final `2.0.0` no
+> distribuye los nombres anteriores como aliases: actualiza esas llamadas directamente. Consulta el
 > [prompt de migración](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md).
 
 > ⚠️ **Los mensajes están en inglés y son fijos**, por decisión de diseño: todo el texto que genera la
@@ -930,10 +929,9 @@ public static async Task<MlResult<T>> LogCompletedResult<T>(this Task<MlResult<T
 public static async Task<MlResult<T>> LogCompletedResultAsync<T>(this Task<MlResult<T>> sourceAsync, …)
 ```
 
-> ⚠️ **Ruptura (la única de la 2.3.0).** El nombre antiguo se conserva como puente
-> `[Obsolete(…, false)]` + `[EditorBrowsable(Never)]`, así que el código existente **sigue compilando
-> con un aviso `CS0618`**; el puente desaparece en la 3.0.0. **Solo** cambia de nombre la sobrecarga
-> cuyo receptor es una `Task<MlResult<T>>`: las tres sincrónicas conservan `LogCompletedResult`, de
+> ⚠️ **Cambio planificado como ruptura en la 2.3.0.** En la versión final `2.0.0`, la sobrecarga
+> antigua no se distribuye como puente; actualiza a `LogCompletedResultAsync`. **Solo** cambia de nombre
+> la sobrecarga cuyo receptor es una `Task<MlResult<T>>`: las tres sincrónicas conservan `LogCompletedResult`, de
 > modo que **no** sirve un buscar-y-reemplazar del token a secas. El compilador señala exactamente las
 > llamadas afectadas. Está registrada en el punto 58 del
 > [prompt de migración](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md) y en el
@@ -1308,7 +1306,7 @@ return await pipeline.LogGeneralErrorIfFailAsync(_logger);
 - Desde la 2.3.0: **registro estructurado con plantillas** ([familia 8](#familia-8--registro-estructurado-con-plantillas)) en la rama válida, en las cuatro condicionales de fallo y cruzado con `EventId`, más **`MlResultLogErrorFields`**, que fija los tres campos canónicos del fallo (`ErrorMessage`, `ErrorCount`, `ExceptionType`) como **contrato**.
 - Desde la 2.4.0: **ámbitos de registro** ([familia 9](#familia-9--ámbitos-de-registro-con-beginscope)) con `WithLogScope` y `TryWithLogScope`, síncronos y asíncronos, que envuelven un tramo recibido como función para no partir la cadena, cuelgan propiedades comunes de todas sus trazas y se cierran siempre en un `finally`. Son **16 firmas** y **no emiten traza propia**.
 - ⚠️ Límites importantes: las familias de **mensaje compuesto** siguen sin producir campos indexables (para eso está `…Template`), **no se pasa la `Exception` al logger** (ni stack trace), el ámbito **no cubre una tarea ya iniciada** ni genera **identificador de correlación** (aplazado a la 3.0.0), y las excepciones dentro de tus `Func` **no están protegidas** salvo que uses la variante `Try…`.
-- ⚠️ Lo que queda por limpiar en la 3.0.0: solo los puentes **`[Obsolete]`** — los de `MyMethodFinalLog` y `LogMlResultFinal` de la 2.2.0, más el de `LogCompletedResult` sin sufijo de la 2.3.0. Las dos erratas cosméticas (la sobrecarga `async` sin sufijo y la región mal etiquetada en el fichero de `Trace`) **ya están cerradas** desde la 2.3.0.
+- Los aliases heredados `MyMethodFinalLog`, `LogMlResultFinal` y `LogCompletedResult` sin sufijo no se incluyen en la versión final `2.0.0`; migra esas llamadas a los nombres vigentes. Las dos erratas cosméticas (la sobrecarga `async` sin sufijo y la región mal etiquetada en el fichero de `Trace`) quedaron resueltas durante la planificación.
 
 ---
 

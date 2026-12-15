@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.AspNetCore.Controllers — CRUD REST completo heredando de una sola clase
+# MoralesLarios.OOFP.AspNetCore.Controllers — CRUD REST completo heredando de una sola clase
 
 Este proyecto es la **última capa** de la pila FOOP para aplicaciones web. Su única responsabilidad es ofrecer **controladores base genéricos** de ASP.NET Core que ya traen implementado el CRUD HTTP completo: rutas, verbos, conversión de la clave primaria, delegación en el servicio y traducción de errores a `ProblemDetails`. Tú solo declaras la clase derivada y eliges los tipos.
 
@@ -131,8 +131,7 @@ MoralesLarios.OOFP.AspNetCore.Controllers/
 │   └── MlCompositeKeyCrudControllerBase.cs// 2 clases: PK compuesta, normal y duplex
 ├── Helpers/
 │   └── Extensions.cs                     // ConvertToType, ParseDateTimeInvariant, ParseKeyValues
-├── GlobalUsings.cs
-└── RegisterServices.cs                   // AddMlControllers() — no-op marcado [Obsolete]
+└── GlobalUsings.cs
 ```
 
 Cuatro clases base, un atributo y un puñado de utilidades de conversión. Todo el peso real está en `Application` y `AspNetCore.Results`.
@@ -543,20 +542,9 @@ public static string BuildKeyParseErrorMessage(this Exception ex, string ids)
 
 ## `RegisterServices`
 
-```csharp
-public static partial class RegisterServices
-{
-    [Obsolete("No-op: this library registers no services of its own. Remove the call. " +
-              "Will be removed in 3.0.0.")]
-    public static IServiceCollection AddMlControllers(this IServiceCollection services)
-        => services;   // ← no registra nada
-}
-```
-
-> ✅ **Cambio en 2.0.0.** `AddMlControllers()` nunca ha registrado nada: los controladores de esta
-> librería no necesitan servicios propios. Ahora está marcado como **`[Obsolete]`** para que el
-> compilador te avise, y **se eliminará en la 3.0.0**. **Borra la llamada de tu `Program.cs`.**
-> Lo que sí debes registrar es:
+La versión final `2.0.0` no expone `AddMlControllers()`: en 1.x era un no-op y no registraba
+servicios. **Elimina esa llamada** de `Program.cs`; registra únicamente los servicios de las capas
+que utilices, como:
 
 ```csharp
 // 1) DbContext
@@ -629,7 +617,7 @@ Con eso, cualquier controlador que herede de las clases base ya resuelve su `ICr
 - ❌ **Validación del DTO más allá de `NotNull`** → intégrala con [`Validation.DataAnnotations`](../MoralesLarios.OOFP.Validation.DataAnnotations/README.md) o [`Validation.FluentValidation`](../MoralesLarios.OOFP.Validation.FluentValidation/README.md).
 - ❌ **Versionado de API, HATEOAS, `ETag` ni `If-Match`.**
 - ❌ **Documentación OpenAPI automática** → declara `[ProducesResponseType]` tú mismo.
-- ❌ **Registro de dependencias** → `AddMlControllers()` no registra nada (está `[Obsolete]`); registra `EntityFrameworkCore` y `Application`.
+- ❌ **Registro de dependencias** → este proyecto no registra servicios; configura `EntityFrameworkCore` y `Application` según las necesidades de la aplicación.
 - ❌ **Endpoints por lotes** (`PATCH` parcial, `POST` masivo, borrado múltiple).
 
 ---
@@ -1027,13 +1015,13 @@ public override Task<IActionResult> PostAsync([FromBody] UserDto dto, Cancellati
 
 12. **No expones los mensajes de error tal cual** si tu API es pública: reescríbelos con `MapIfFail` para no filtrar textos internos en inglés defectuoso.
 
-13. **No llames a `AddMlControllers()`**: no registra nada y está marcado `[Obsolete]` (desaparece en la 3.0.0). Registra `AddOofpRepositories<,>` y `AddCrudServicesFpWithoutRepositories()`.
+13. **No llames a `AddMlControllers()`**: no forma parte de la API de `2.0.0`; elimina llamadas heredadas. Registra `AddOofpRepositories<,>` y `AddCrudServicesFpWithoutRepositories()` cuando correspondan.
 
 14. **Añade un endpoint paginado** en cuanto una tabla pueda crecer: `GetAllAsync` trae la tabla completa.
 
 15. **Prefiere las variantes con `{id}`/`{ids}`** frente a las que reciben el DTO por el cuerpo en `PUT`/`DELETE`: son más REST y no dependen de que la infraestructura respete el cuerpo de un `DELETE`.
 
-16. **Código muerto.** `MlCompositeKeyCrudControllerBase.cs` conserva unas veinte líneas comentadas con una versión anterior de `ParseKeyValues` y sus helpers. `RegisterServices.AddMlControllers` no registra nada (✅ marcado `[Obsolete]` en la 2.0.0; se elimina en la 3.0.0).
+16. **Código muerto.** `MlCompositeKeyCrudControllerBase.cs` conserva unas veinte líneas comentadas con una versión anterior de `ParseKeyValues` y sus helpers. `AddMlControllers()` se retiró al preparar la versión final `2.0.0` porque nunca registraba servicios.
 
 ---
 
@@ -1044,7 +1032,7 @@ public override Task<IActionResult> PostAsync([FromBody] UserDto dto, Cancellati
 - **Todas las acciones son `virtual`:** puedes quedarte con las que valen y sobreescribir las que no, o añadir endpoints propios.
 - **El controlador no decide códigos de estado.** Los toma del detalle `"ProblemsDetails"` que el servicio adjunta con `MlProblemDetails.*`; el único código que decide por su cuenta es el `404` del `GET` con `id` no convertible.
 - **La conversión de la PK es el punto delicado:** `ConvertToType` depende de la cultura del hilo para `DateTime`, y `ParseKeyValues` exige `IConvertible` más un constructor sin parámetros.
-- **Hay que conocer tres asperezas del código:** el `Location` literal del `201` y el `500` (en lugar de `404`/`400`) de `PUT`/`DELETE` con `id` inválido. ✅ La tercera —que `AddMlControllers()` no registra nada— ya avisa sola: en la 2.0.0 está marcado `[Obsolete]`.
+- **Hay que conocer dos asperezas del código:** el `Location` literal del `201` y el `500` (en lugar de `404`/`400`) de `PUT`/`DELETE` con `id` inválido. `AddMlControllers()` se retiró en `2.0.0` porque era un no-op.
 - **Falta todo lo transversal:** paginación, filtrado, autorización, caché, versionado y `[ProducesResponseType]`. Se añaden en la clase derivada.
 - **Regla práctica:** empieza heredando; en el momento en que necesites tocar más de dos acciones, es más limpio escribir el controlador a mano usando directamente `ICrudServiceFp<,>` y las extensiones de `AspNetCore.Results`.
 

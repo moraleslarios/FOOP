@@ -1,5 +1,5 @@
 // Tests de la epica 04: nomenclatura y firmas publicas.
-// Cubren MlResultLogActionExtensions (nombre nuevo), los puentes [Obsolete] de la clase Extensions
+// Cubren MlResultLogActionExtensions y su API vigente.
 // y el idioma ingles de los mensajes que construye la libreria.
 
 using MoralesLarios.OOFP.Logging;
@@ -86,31 +86,5 @@ public class MlResultLogActionExtensionsTests
     }
 
 
-#pragma warning disable CS0618 // se comprueba a proposito el puente obsoleto
-    [Fact]
-    public void El_puente_obsoleto_MyMethodFinalLog_delega_en_LogActionResult()
-    {
-        var spyPuente = new LoggerSpy();
-        var spyNuevo  = new LoggerSpy();
-
-        Extensions.MyMethodFinalLog(42.ToMlResultValid(), spyPuente, Accion);
-        42.ToMlResultValid().LogActionResult(spyNuevo, Accion);
-
-        spyPuente.Messages.Should().BeEquivalentTo(spyNuevo.Messages);
-    }
-
-
-    [Fact]
-    public async Task El_puente_obsoleto_MyMethodFinalLogAsync_delega_en_LogActionResultAsync()
-    {
-        var spyPuente = new LoggerSpy();
-        var spyNuevo  = new LoggerSpy();
-
-        await Extensions.MyMethodFinalLogAsync(Task.FromResult(42.ToMlResultValid()), spyPuente, Accion);
-        await Task.FromResult(42.ToMlResultValid()).LogActionResultAsync(spyNuevo, Accion);
-
-        spyPuente.Messages.Should().BeEquivalentTo(spyNuevo.Messages);
-    }
-#pragma warning restore CS0618
 
 }

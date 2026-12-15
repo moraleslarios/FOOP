@@ -472,29 +472,6 @@ public class HttpApiInvoker(IHttpClientFactory                _httpClientFactory
 
 
     /// <summary>
-    /// Ejecuta <c>InternalAddPagInfo</c>. Versión asíncrona.
-    /// </summary>
-    /// <param name="logger">Registrador al que se envian las trazas.</param>
-    /// <param name="client">Cliente utilizado para la llamada.</param>
-    /// <param name="pageNumber">Número de pagina solicitada, comenzando en uno.</param>
-    /// <param name="pageSize">Número de elementos por pagina.</param>
-    /// <returns>Tarea que produce el resultado válido con el valor obtenido, o resultado fallido con los detalles del error.</returns>
-    [global::System.Obsolete("Use BuildPagedRequest to scope pagination headers to one HttpRequestMessage. Will be removed in 3.0.0.", false), global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-    protected virtual Task<MlResult<HttpClient>> InternalAddPagInfoAsync(ILogger<HttpApiInvoker> logger,
-                                                                         HttpClient                        client,
-                                                                         IntNonNegative                    pageNumber,
-                                                                         IntNonNegative                    pageSize)
-        => logger.LogMlResultInformationAsync($"Añadiendo información a las cabeceras del httpClient: PageNumber {pageNumber}, PageSize {pageSize}")
-                                .BindAsync(_ => EnsureFp.NotNull(client, "client cannot be null")
-                                    .TryTapIfValid(_ =>
-                                    {
-                                        client.DefaultRequestHeaders.Add(global::MoralesLarios.OOFP.Shared.Web.MlPaginationHeaders.PageNumber, ((int)pageNumber).ToString());
-                                        client.DefaultRequestHeaders.Add(global::MoralesLarios.OOFP.Shared.Web.MlPaginationHeaders.PageSize, ((int)pageSize).ToString());
-                                    })
-                                    .Map(_ => client));
-
-
-    /// <summary>
     /// Punto 29: las cabeceras de paginacion se escriben en el <see cref="HttpRequestMessage"/> de
     /// esta llamada concreta, nunca en <c>HttpClient.DefaultRequestHeaders</c>. El cliente procede
     /// de <see cref="IHttpClientFactory"/> y se reutiliza entre peticiones: mutar sus cabeceras por

@@ -477,29 +477,6 @@ public class MlResultLogExtensionsMatrixTests
             string.Join(" | ", incumplen));
     }
 
-    /// <summary>
-    /// Comprueba que el puente del nombre sin sufijo sigue existiendo y sigue marcado como
-    /// obsoleto, para que el consumidor de la 2.2.0 reciba un <c>CS0618</c> y no un error de
-    /// compilacion.
-    /// </summary>
-    [Fact]
-    public void ElPuenteDeLogCompletedResultAsincrono_SigueMarcadoComoObsoleto()
-    {
-        var puente = FirmasPublicas().Where(x => x.Name == "LogCompletedResult")
-                                     .SingleOrDefault(x => RecibeTask(x));
-
-        puente.Should().NotBeNull("el puente sin sufijo Async debe seguir existiendo hasta la 3.0.0");
-
-        puente!.GetCustomAttribute<ObsoleteAttribute>()
-               .Should().NotBeNull("el puente debe estar marcado como obsoleto");
-
-        puente!.GetCustomAttribute<ObsoleteAttribute>()!.IsError
-               .Should().BeFalse("el aviso debe ser CS0618, no un error de compilacion");
-
-        FirmasPublicas().Where(x => x.Name == "LogCompletedResultAsync")
-                        .Any(x => RecibeTask(x))
-                        .Should().BeTrue("el nombre nuevo con sufijo Async debe existir");
-    }
     #endregion
 
 

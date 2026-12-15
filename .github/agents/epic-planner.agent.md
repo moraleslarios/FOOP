@@ -71,7 +71,7 @@ Redacta cada historia como un issue autocontenido que pueda asignarse a un tramo
 - **Criterios de aceptación**: checklist `- [ ]`, observables, específicos y verificables; no criterios subjetivos como «mejorar calidad».
 - **Pruebas**: escenarios de éxito, error y límites relevantes; incluye regresiones para cambios de comportamiento. No prescribas un framework distinto del existente.
 - **Dependencias**: US/épicas bloqueantes y motivo; marca expresamente `Sin dependencias` cuando aplique.
-- **Compatibilidad/migración**: `Aditiva`, `Ruptura de comportamiento` o `Ruptura de compilación`; detalla consumidores afectados, puente `[Obsolete]`/alternativa y puntos requeridos del prompt de migración. Si no rompe, dilo.
+- **Compatibilidad/migración**: `Aditiva`, `Ruptura de comportamiento` o `Ruptura de compilación`; detalla consumidores afectados, alternativa vigente y puntos requeridos del prompt de migración. No presupongas que debe existir un puente `[Obsolete]`: la versión `2.0.0` retira los aliases antiguos. Si no rompe, dilo.
 - **Metadatos propuestos**: proyecto/área, prioridad, tamaño XS/S/M/L/XL con confianza y supuesto, tramo recomendado y etiquetas sugeridas si son evidentes. No inventes labels que contradigan las convenciones del repositorio.
 
 Los criterios deben cubrir el comportamiento público, pruebas, documentación XML/README y migración cuando corresponda. Cada US debe poder cerrarse de forma objetiva y no depender de una decisión abierta no resuelta; si depende, crea una US previa de decisión solo cuando esa decisión sea trabajo planificable, y en otro caso deja la historia bloqueada explícitamente.
@@ -81,7 +81,7 @@ Los criterios deben cubrir el comportamiento público, pruebas, documentación X
 - Clasifica cada cambio como aditivo, de comportamiento (compila igual, pero cambia ejecución/resultado) o rupturista (el consumidor deja de compilar). Marca específicamente los cambios silenciosos, por ejemplo cambios en orden/resultado de paginación, persistencia, excepciones, mensajes o materialización.
 - Para toda ruptura de una biblioteca pública, incluye una tarea/criterio en la épica para actualizar en el mismo cambio los seis sitios aplicables de `oofp-upgrade-2.prompt.md` (tabla §3.3, detalle `#### N`, barrido Fase 5, informe Fase 6, apéndice de versiones y anexo de renombrados si corresponde). El plan no sustituye ese registro.
 - Los números de ruptura son globales y no deben inventarse. Si hacen falta números nuevos y no se ha consultado el prompt, registra «número por asignar al implementar» y enlaza el prompt; nunca asignes ni reutilices uno por anticipado.
-- Incluye los puentes `[Obsolete]` y el plan de retirada en criterios de aceptación cuando el contrato lo requiera. Señala las decisiones del propietario que bloquean la elección.
+- Incluye un puente `[Obsolete]` solo si existe una decisión explícita del propietario para mantener compatibilidad; en la versión `2.0.0` no se distribuyen esos puentes. En otro caso, define la retirada y la migración directa como criterios de aceptación.
 - No cambies la versión objetivo por tu cuenta. Si una épica parece cruzar la política congelada de `2.0.0`, marca la decisión pendiente.
 
 ## Índices y organización

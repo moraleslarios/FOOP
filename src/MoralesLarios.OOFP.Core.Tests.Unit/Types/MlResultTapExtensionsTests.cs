@@ -8,25 +8,6 @@ using MoralesLarios.OOFP.Types.Errors;
 namespace MoralesLarios.OOFP.Core.Tests.Unit.Types;
 public class MlResultTapExtensionsTests
 {
-#pragma warning disable CS0618
-    [Fact]
-    public void ExecSelf_legacyBridge_forwardsToTap()
-    {
-        MlResult<int> source = 3;
-        var actionCount = 0;
-
-        MlResult<int> result = MlResultExecSelfExtensions.ExecSelf(source, () => actionCount++);
-
-        result.Should().BeSameAs(source);
-        actionCount.Should().Be(1);
-    }
-#pragma warning restore CS0618
-
-
-
-
-
-
 
 
     #region TapIfFailWithValue

@@ -9,7 +9,9 @@
 | --- | --- |
 | **Antes** | Identificador en la versión 1.x |
 | **Después** | Identificador en la 2.0.0 |
-| **🔗** | `sí` = existe puente `[Obsolete]` (compila con aviso `CS0618`). `NO` = **rompe la compilación** |
+| **🔗** | `sí` = el plan histórico preveía un puente; `NO` = **rompe la compilación**. Ningún puente se distribuye en la versión final `2.0.0`. |
+
+> Los marcadores `sí` describen el plan de migración previo, no un alias disponible: migra directamente cada nombre antiguo al nuevo.
 
 Sufijo `[Async]` ⇒ aplica también a la variante asíncrona (p. ej. `Combine` → `CombineAll` y
 `CombineAsync` → `CombineAllAsync`). **Reemplaza siempre primero la variante `…Async`.**
@@ -49,8 +51,8 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 
 > El tipo del consumidor 1.x `MlResultActionsExecSelf` no tiene puente: actualiza también el
 > contenedor si se invocaban métodos estáticos. El contenedor intermedio `MlResultExecSelfExtensions`
-> y sus métodos se conservan con `[Obsolete]`/`[EditorBrowsable(Never)]` hasta 3.0.0; la compilación
-> emite `CS0618`. Para aplicar reemplazos de texto, cambia primero `TryExecSelf` por `TryTap` y
+> tampoco se distribuye en la versión final `2.0.0`. Para aplicar reemplazos de texto, cambia primero
+> `TryExecSelf` por `TryTap` y
 > después `ExecSelf` por `Tap`; así se incluyen las variantes `Async`, `If*`, `Fail*` y `WithValue`.
 
 ### 1.2 Propiedades y constantes de `MlResult<T>` / `MlErrorDetails`
@@ -67,9 +69,9 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 
 ### 1.2.a Constantes de `Constants` normalizadas en la **2.1.1**
 
-> ⚠️ Estos renombrados pertenecen a la **2.1.1**, no a la 2.0.0. Los puentes `[Obsolete]`
-> se eliminan en la **3.0.0**. Ver el punto **38** de la sección 3.3 del prompt: además del
-> nombre, **dos de ellos cambian de valor** y el compilador **no** lo detecta.
+> ⚠️ Estos renombrados pertenecían a la planificación **2.1.1**, que se integró en la versión final
+> **2.0.0**. Los nombres anteriores no tienen puentes en el paquete publicado. Ver el punto **38** de
+> la sección 3.3 del prompt: además del nombre, **dos de ellos cambian de valor** y el compilador **no** lo detecta.
 
 | Antes (2.0.0) | Después (2.1.1) | 🔗 |
 | --- | --- | --- |
@@ -83,8 +85,8 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 ### 1.2.b Métodos de extensión reubicados en la **2.1.1**
 
 > ⚠️ Estos **no son renombrados**: el método conserva su nombre y su firma, y **cambia de clase
-> contenedora**. Los puentes `[Obsolete]` se eliminan en la **3.0.0**. Ver el punto **42** de la
-> sección 3.3 del prompt.
+> contenedora**. La clase contenedora antigua no se distribuye en la versión final `2.0.0`. Ver el
+> punto **42** de la sección 3.3 del prompt.
 >
 > ✅ **Si los invocas en forma de extensión (`valor.ToNullable()`), no tienes que cambiar nada**: el
 > espacio de nombres `MoralesLarios.OOFP.Helpers.Extensions` **no cambia** y la resolución de
@@ -102,8 +104,8 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 ### 1.2.c Tipos retirados en la **2.1.1**
 
 > ⚠️ `ErrorMessage` **no es un renombrado mecánico**: es un tipo que desaparece y cuyo cometido
-> asume `MlError`. El puente `[Obsolete]` se elimina en la **3.0.0**. Ver el punto **39** de la
-> sección 3.3 del prompt.
+> asume `MlError`. No hay un puente en la versión final `2.0.0`. Ver el punto **39** de la sección
+> 3.3 del prompt.
 >
 > 🔎 **Cuidado con los falsos positivos**: `ErrorMessage` es también el nombre de **propiedades** y de
 > **parámetros** que **no** cambian (`.ErrorMessage`, `string errorMessage`). Busca siempre con
@@ -117,9 +119,9 @@ Los métodos con prefijo `Try…` siguen la misma regla: `TryBoolToResult` → `
 
 ### 1.2.d Miembros retirados en la **2.1.1**
 
-> ⚠️ `MlResult._` y `MlResult.Discard` devuelven **el mismo valor**: solo se invierte cuál es la
-> implementación y cuál el alias. El puente `[Obsolete]` se elimina en la **3.0.0**. Ver el punto
-> **43** de la sección 3.3 del prompt.
+> ⚠️ `MlResult._` y `MlResult.Discard` devolvían **el mismo valor**: solo se invirtió cuál era la
+> implementación y cuál el alias. `MlResult._` no tiene puente en la versión final `2.0.0`. Ver el
+> punto **43** de la sección 3.3 del prompt.
 >
 > 🔎 **`_` es un token AMBIGUO**: es el patrón de descarte de C# (`.Bind(_ => ...)`, `.Map(_ => ...)`,
 > `out _`, `_ => default`). **Nunca** busques `_` a secas. Usa el patrón cualificado
@@ -469,9 +471,9 @@ retiraron; adapta las tres interfaces públicas a los contratos funcionales y su
 | --- | --- | ---: | --- |
 | `validBuilMessage` *(parámetro)* | `validBuildMessage` | 107 | **no** · es un parámetro |
 | `faildMessage` *(parámetro)* | `failBuildMessage` | 84 | **no** · es un parámetro |
-| `MyMethodFinalLog` | `LogActionResult` | 1 método | sí · `[Obsolete]` hasta la 3.0.0 |
-| `MyMethodFinalLogAsync` | `LogActionResultAsync` | 1 método | sí · `[Obsolete]` hasta la 3.0.0 |
-| `Extensions` *(clase estática)* | `MlResultLogActionExtensions` | 1 tipo | sí · `[Obsolete]` hasta la 3.0.0 |
+| `MyMethodFinalLog` | `LogActionResult` | 1 método | sí · puente histórico no distribuido |
+| `MyMethodFinalLogAsync` | `LogActionResultAsync` | 1 método | sí · puente histórico no distribuido |
+| `Extensions` *(clase estática)* | `MlResultLogActionExtensions` | 1 tipo | sí · puente histórico no distribuido |
 
 > ⚠️ `failMessage` — el parámetro `string` con el mensaje **fijo** del caso fallido — **no se toca**.
 > Los dos nombres finales del convenio son `validBuildMessage` para `Func<T, string>` y
@@ -491,7 +493,7 @@ retiraron; adapta las tres interfaces públicas a los contratos funcionales y su
 
 | Antes | Después | Ocurrencias | 🔗 |
 | --- | --- | ---: | --- |
-| `LogCompletedResult` *(la sobrecarga sobre `Task<MlResult<T>>` con `ILogger` + dos `string`)* | `LogCompletedResultAsync` | 1 método | sí · `[Obsolete]` hasta la 3.0.0 |
+| `LogCompletedResult` *(la sobrecarga sobre `Task<MlResult<T>>` con `ILogger` + dos `string`)* | `LogCompletedResultAsync` | 1 método | sí · puente histórico no distribuido |
 
 > ⚠️ **Renombrado parcial: NO es un buscar-y-reemplazar ciego.** De las cinco sobrecargas de
 > `LogCompletedResult`, solo cambia de nombre **la que recibe una `Task<MlResult<T>>`** y dos `string`.
@@ -499,8 +501,8 @@ retiraron; adapta las tres interfaces públicas a los contratos funcionales y su
 > `LogCompletedResultAsync` no se toca. Si reemplazas todas las apariciones del token, romperás las
 > llamadas sincrónicas.
 >
-> 🔎 **Cómo detectarlo.** Compila: el puente `[Obsolete]` emite **`CS0618`** exactamente en las
-> llamadas afectadas y en ninguna otra. Si prefieres buscar a mano, el patrón es
+> 🔎 **Cómo detectarlo.** Busca la llamada a `LogCompletedResult` cuyo receptor sea
+> `Task<MlResult<T>>`; la versión final no incluye un puente para esa sobrecarga. Si prefieres buscar a mano, el patrón es
 > `LogCompletedResult\s*\(` y hay que quedarse **solo** con las coincidencias cuyo receptor sea una
 > tarea: una llamada `*Async` sin `await` delante, o un `.LogCompletedResult(` encadenado detrás de
 > otro `*Async`.
@@ -660,12 +662,15 @@ ellos se han **renombrado**. Reemplaza la ruta completa, no solo la carpeta:
 
 ## 16. Resumen de riesgo
 
+> **Versión final 2.0.0:** no se distribuyen puentes `[Obsolete]`, ficheros `*.Obsolete.cs` ni aliases de compatibilidad. Los nombres antiguos del registro deben migrarse a su sustituto vigente; no deben mantenerse como compatibilidad.
+
+
 | Categoría | Nº aprox. | Efecto si no se migra |
 | --- | --- | --- |
 | Paquetes renombrados | 14 | `NU1101` / `CS0246` — no restaura |
 | Namespaces renombrados | 13 + 4 internos | `CS0234` / `CS0246` |
 | Renombrados **sin puente** | **231** | **Error de compilación** |
-| Renombrados **con puente** | **187** | Aviso `CS0618` — se eliminan en 3.0.0 |
+| Renombrados **con puente previsto históricamente** | **187** | No existe alias en la versión final; el uso del nombre antiguo rompe la compilación |
 | Cambios semánticos | 9 bloques | **Compila pero se comporta distinto** ⚠️ |
 | Textos / mensajes | 8 | Tests de aserción sobre cadenas |
 

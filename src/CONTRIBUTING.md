@@ -157,26 +157,17 @@ Mail            m = Mail.CreateFromString("a@b.com"); // lanza si no es válido
 
 ## Cambios que rompen compatibilidad
 
-Cualquier renombrado o cambio de firma de un miembro **público** requiere un puente:
-
-```csharp
-// Fichero: MiTipo.Obsolete.cs
-[global::System.Obsolete("Renamed to NuevoNombre. Will be removed in 3.0.0.", false),
- global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static MlResult<T> NombreAntiguo(...) => NuevoNombre(...);
-```
+La versión `2.0.0` es una versión mayor y **no distribuye puentes de compatibilidad `[Obsolete]`**. Los nombres, tipos y miembros heredados que se retiraron no deben reaparecer como alias: el consumidor debe migrar directamente a la API vigente.
 
 Reglas:
 
-1. El puente vive en un fichero `*.Obsolete.cs` separado, junto al tipo original.
-2. El mensaje está **en inglés** y nombra el sustituto y la versión de retirada.
-3. `EditorBrowsableState.Never` para que no aparezca en IntelliSense.
-4. Se registra el cambio como una fila nueva en
+1. No se crean ficheros `*.Obsolete.cs` ni se añaden miembros `[Obsolete]` para conservar API retirada.
+2. El reemplazo vigente se documenta con XML `<summary>` y, si aplica, ejemplos de migración.
+3. Se registra el cambio como una fila nueva en
    [`Cambios Realizados/_registro.csv`](./docs_next/Cambios%20Realizados/_registro.csv).
-5. Los puentes se eliminan en la siguiente versión **mayor**.
+4. La versión mayor debe actualizar el prompt de migración y el anexo de renombrados.
 
-> Cuando el cambio afecta a un **tipo** (no a un miembro), no siempre es posible un puente.
-> En ese caso se documenta como ruptura y se refleja en la tabla de contratos del entregable.
+> Las rupturas que no admitan un reemplazo mecánico se documentan explícitamente con la acción requerida al consumidor; no se ocultan tras un puente.
 
 ### El prompt de migración 1.x → 2.x (obligatorio)
 
@@ -238,7 +229,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\generar-cambios-re
 refactor(core)!: renombrar MlErrorsDetails a MlErrorDetails
 
 El plural en un tipo que no es una colección era una pista falsa.
-Se añaden puentes [Obsolete] en MlErrorDetails.Obsolete.cs.
+La versión 2.0.0 retira el nombre anterior sin distribuir un puente.
 ```
 
 - El `!` marca el cambio que rompe compatibilidad.
@@ -247,8 +238,8 @@ Se añaden puentes [Obsolete] en MlErrorDetails.Obsolete.cs.
   hasta la primera publicación. Revisar la transición a MinVer después, sin cambiar el esquema de
   versión de una publicación ya existente.
 - **SemVer**: los cambios que rompen compatibilidad suben la versión **mayor** y se registran en el
-  prompt de migración. Los renombrados con puente `[Obsolete]` suben la mayor (el consumidor recibe
-  `CS0618`); la retirada de los puentes también.
+  prompt de migración. En la `2.0.0` final los nombres antiguos retirados ya no tienen puente, por lo
+  que el consumidor debe migrar directamente y resolver los errores de compilación.
 
 ---
 
@@ -293,8 +284,8 @@ Antes de una PR, comprueba también que no se repiten directivas `global using`:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-duplicate-global-usings.ps1
 ```
 
-La lista blanca C# está limitada a rutas y cantidades verificadas de puentes `[Obsolete]`, pruebas
-que comprueban nombres antiguos y comentarios que usan correctamente la palabra «diferente».
+La lista blanca C# refleja únicamente excepciones verificadas del análisis de nomenclatura; no debe
+contener archivos de puentes eliminados ni pruebas que exijan su disponibilidad.
 
 > Los `.ps1` del repositorio se escriben en **ASCII puro**: PowerShell 5.1 interpreta un fichero
 > UTF-8 sin BOM como Windows-1252 y corrompe los acentos. Los caracteres no ASCII se construyen

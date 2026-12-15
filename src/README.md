@@ -1,4 +1,4 @@
-﻿# MoralesLarios.FOOP — Código fuente de la solución
+# MoralesLarios.FOOP — Código fuente de la solución
 
 Esta carpeta contiene **todos los proyectos** de la solución `MoralesLarios.OOFP.sln`: el núcleo
 funcional, las librerías satélite que lo extienden y los proyectos de pruebas que lo verifican.
@@ -247,12 +247,11 @@ dotnet test .\MoralesLarios.OOFP.Core.Tests.Unit\MoralesLarios.OOFP.Core.Tests.U
 
 La versión **2.0.0** es, sobre todo, una **versión de nomenclatura**: se renombraron la solución,
 los proyectos, las carpetas, los tipos, los métodos y las propiedades para que toda la superficie
-pública siga un único juego de convenciones. Son **888 cambios**, repartidos en catorce fases, con
-puentes `[Obsolete]` en todo lo que se podía mantener compatible.
+pública siga un único juego de convenciones. Son **888 cambios**, repartidos en catorce fases. Los puentes `[Obsolete]` de compatibilidad fueron retirados en la 3.0.0.
 
 | Documento | Contenido |
 |---|---|
-| [📋 **Renombrados de la v2.0.0**](./docs_next/Cambios%20Realizados/Renombrados-v2.0.0.md) | El registro completo: una tabla por nivel con el nombre **antes** y **después**, si tiene puente `[Obsolete]`, la guía de migración rápida, los cambios de contrato y lo que se dejó deliberadamente fuera. |
+| [📋 **Renombrados de la v2.0.0**](./docs_next/Cambios%20Realizados/Renombrados-v2.0.0.md) | El registro completo: una tabla por nivel con el nombre **antes** y **después**, la guía de migración rápida, los cambios de contrato y lo que se dejó deliberadamente fuera. |
 | [📐 **CONTRIBUTING.md**](./CONTRIBUTING.md) | La guía de estilo que salió de ese trabajo: sufijos con significado fijo, prefijos prohibidos, parámetros de tipo genérico, booleanos, factorías, diseño de API pública y política de cambios que rompen compatibilidad. |
 | [🧾 `_registro.csv`](./docs_next/Cambios%20Realizados/_registro.csv) | La fuente de datos en bruto del documento anterior, por si quieres filtrar o procesar los cambios con tus propias herramientas. |
 
@@ -273,7 +272,7 @@ profesionalizar la biblioteca. Ninguno de ellos modifica código: son inventario
 | [🔴🟠 Mejoras de prioridad crítica y alta](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Mejoras-Prioridad-Critica-y-Alta.md) | Puntos 1-37: bugs que producen resultados incorrectos, seguridad, inyección de dependencias, culturas y contratos rotos. |
 | [🟡 Mejoras de prioridad media](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Mejoras-Prioridad-Media.md) | Puntos 38-63: rendimiento y acceso a datos, diseño de API y coherencia funcional. |
 | [🟢 Mejoras de prioridad baja](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Mejoras-Prioridad-Baja.md) | Puntos 64-89: código muerto, erratas en identificadores públicos, mensajes al usuario y documentación. |
-| [🔤 Consejos de nomenclatura](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Consejos-Nomenclatura.md) | Propuesta de renombrado en 10 niveles (solución, proyectos, carpetas, tipos, métodos y propiedades), con tablas «nombre actual → nombre propuesto» y una estrategia de migración con `[Obsolete]`. |
+| [🔤 Consejos de nomenclatura](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Consejos-Nomenclatura.md) | Propuesta de renombrado en 10 niveles (solución, proyectos, carpetas, tipos, métodos y propiedades), con tablas «nombre actual → nombre propuesto» y una estrategia de migración sin APIs obsoletas. |
 | [🏗️ Profesionalización (1/2): ingeniería y calidad](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Profesionalizacion-Ingenieria-y-Calidad.md) | Higiene del repositorio, `Directory.Build.props`, gestión centralizada de paquetes, analizadores, nulabilidad, estrategia de pruebas, metadatos NuGet, SemVer, CI/CD y seguridad de la cadena de suministro. |
 | [🎨 Profesionalización (2/2): diseño de API y producto](./docs_next/Next_Versions/2.0.0/Realizados/Temas%20Pendientes/Profesionalizacion-Diseno-API-y-Producto.md) | Superficie pública, asincronía y cancelación, modelo de errores tipado, i18n, rendimiento de `MlResult<T>`, arquitectura por capas, observabilidad, documentación como producto, comunidad y hoja de ruta en 4 fases. |
 

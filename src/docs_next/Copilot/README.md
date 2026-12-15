@@ -21,11 +21,11 @@ Copilot/
 
 | Fichero | Para qué sirve |
 | --- | --- |
-| `oofp-upgrade-2.prompt.md` | Procedimiento de migración en 7 fases (paquetes NuGet → namespaces → API → compilación → verificación → informe). |
-| `oofp-upgrade-2.renames.md` | Tablas de datos: los **888 cambios** de nomenclatura, agrupados por paquete, con indicación de si rompen la compilación o solo generan aviso `CS0618`. |
+| `oofp-upgrade-2.prompt.md` | Procedimiento de migración en 7 fases desde 1.x a la versión final 2.0.0 (paquetes NuGet → namespaces → API → compilación → verificación → informe). |
+| `oofp-upgrade-2.renames.md` | Tablas de datos de los **888 cambios** de nomenclatura, agrupados por paquete; los puentes mencionados como «sí» son parte del plan histórico y no se distribuyen en la API final 2.0.0. |
 
 > El prompt **referencia** el anexo con un enlace relativo, así que **los dos ficheros deben copiarse juntos
-> y en la misma carpeta**.
+> y en la misma carpeta**. El consumidor debe migrar directamente a la API vigente: la versión final 2.0.0 no conserva aliases `[Obsolete]`.
 
 ---
 
@@ -120,19 +120,18 @@ te entregará un informe final.
 
 ---
 
-## 🐢 Migración gradual (alternativa)
+## 🧭 Migración obligatoria
 
-Si no puedes dedicar el tiempo a una migración completa, la versión 2.0.0 mantiene **187 puentes
-`[Obsolete]`** que permiten que la mayoría del código 1.x siga compilando con avisos `CS0618`.
+La versión 3.0.0 elimina los puentes `[Obsolete]` que existieron durante la migración desde 1.x y 2.x.
+No están disponibles como API de compatibilidad y las referencias antiguas producen errores de compilación.
 
-Para esa ruta, dile al agente:
+Para migrar desde 1.x, dile al agente:
 
 ```
-/oofp-upgrade-2  — hazme solo la migración mínima: paquetes y namespaces, acepto los avisos CS0618
+/oofp-upgrade-2 — migra paquetes, namespaces y nombres a la superficie vigente
 ```
 
-> ⚠️ Los puentes están marcados *"Will be removed in 3.0.0"*. La migración gradual es un aplazamiento,
-> no una solución.
+> ⚠️ Completa la migración antes de actualizar a 3.0.0. Los nombres antiguos ya no forman parte de la API.
 
 ---
 

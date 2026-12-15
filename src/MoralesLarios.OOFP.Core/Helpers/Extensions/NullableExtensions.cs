@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2023 Juan Francisco Morales Larios
+// Copyright (c) 2023 Juan Francisco Morales Larios
 // moraleslarios@gmail.com
 // Licensed under the Apache License, Version 2.0
 
@@ -18,7 +18,7 @@ namespace MoralesLarios.OOFP.Helpers.Extensions;
 /// importado, no en una clase concreta.
 /// <para>
 /// Sólo la invocación en forma <b>estática</b> (<c>Extensions.ToNullable(valor)</c>) queda
-/// afectada; para ella se conservan puentes <c>[Obsolete]</c> en
+/// afectada; la migración debe usar las APIs vigentes descritas en el prompt de 3.0.0.
 /// <c>Helpers/Extensions/Extensions.Obsolete.cs</c>, que desaparecerán en la versión 3.0.0.
 /// </para>
 /// </remarks>
