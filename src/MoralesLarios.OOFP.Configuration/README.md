@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Configuration — Configuración como `MlResult<T>`
+# MoralesLarios.OOFP.Configuration — Configuración como `MlResult<T>`
 
 Proyecto **muy pequeño y muy concreto**: una única abstracción, [`IMlConfigurationReader`](#imlconfigurationreader), que envuelve `IConfiguration` para que **leer una clave de configuración devuelva un `MlResult<T>` en lugar de un `null` silencioso**.
 
@@ -473,7 +473,7 @@ public MlResult<ConfigProxy> LeerConfigProxy()
               .Map (user => new ConfigProxy(usar, url, user))));
 ```
 
-> 💡 Este anidamiento es la forma clásica; con `MlResult` también puedes usar `Fusion`/`Join` del núcleo para acumular **todos** los errores en lugar de parar en el primero. Ver [`MlResultExtensions`](../docs/loops/Collections.md).
+> 💡 Este anidamiento es la forma clásica; con `MlResult` también puedes usar `Fusion`/`Join` del núcleo para acumular **todos** los errores en lugar de parar en el primero. Ver [`MlResultExtensions`](../../docs/reference/core/loops/Collections.md).
 
 ### Ejemplo 3 — Validación al arrancar (patrón recomendado)
 
@@ -618,9 +618,9 @@ foreach (var item in items) { /* usa urlResult.Value */ }
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -632,9 +632,9 @@ foreach (var item in items) { /* usa urlResult.Value */ }
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — mensajes y detalles del error](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — validaciones de guarda](../docs/EnsureFp/EnsureFp.md)
-- [`Map` y `MapEnsure` — transformación y comprobación](../docs/Map/1_Map.md)
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`TryMap` — capturar excepciones en el raíl](../docs/Map/1_Map.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — mensajes y detalles del error](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — validaciones de guarda](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Map` y `MapEnsure` — transformación y comprobación](../../docs/reference/core/Map/1_Map.md)
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`TryMap` — capturar excepciones en el raíl](../../docs/reference/core/Map/1_Map.md)

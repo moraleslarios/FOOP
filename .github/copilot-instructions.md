@@ -18,7 +18,7 @@ estados y todos los enlaces relativos, y ejecuta el verificador de anclajes Mark
 
 ## 🎯 EL PROMPT DE MIGRACIÓN ES EL ENTREGABLE MÁS IMPORTANTE DE ESTE REPOSITORIO
 
-`src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md` (y su anexo
+`.github/prompts/oofp-upgrade-2.prompt.md` (y su anexo
 `oofp-upgrade-2.renames.md`) existe para que **un agente pueda migrar cualquier proyecto que use la
 versión 1.x a la 2.x SIN INCIDENCIAS**: sin errores de compilación que el prompt no haya previsto, sin
 cambios de comportamiento que el prompt no haya avisado, sin intervención manual inesperada.
@@ -42,7 +42,7 @@ cambios de comportamiento que el prompt no haya avisado, sin intervención manua
 
 ### Qué hay que rellenar — SIEMPRE LOS SEIS SITIOS
 
-En `src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md`: tabla §3.3, subsección `#### N` de
+En `.github/prompts/oofp-upgrade-2.prompt.md`: tabla §3.3, subsección `#### N` de
 detalle, barrido de búsqueda de la Fase 5 (punto 4), lista del informe de la Fase 6 (punto 5) y tabla del
 apéndice de versiones; y en `oofp-upgrade-2.renames.md` si hay cualquier renombrado. **Los seis sitios, no
 solo la tabla.** No des por terminada ninguna historia de usuario ni ninguna épica sin haberlo hecho.
@@ -74,7 +74,7 @@ refactor(core)!: trocear la clase Extensions en cuatro clases con nombre propio 
 ```
 
 **Antes de CADA `git commit`** hay que verificar que
-`src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md` está actualizado y que las rupturas de ese
+`.github/prompts/oofp-upgrade-2.prompt.md` está actualizado y que las rupturas de ese
 commit están bien registradas en los **6 sitios**, para que los upgrades desde versiones antiguas sigan
 siendo fáciles de aplicar. Mensajes con acentos o multilínea: **siempre `git commit -F`** desde un
 fichero UTF-8 sin BOM, nunca `-m`. **Nunca `git push` sin confirmación del usuario.**

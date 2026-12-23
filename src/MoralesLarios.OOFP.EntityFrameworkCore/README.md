@@ -1,6 +1,6 @@
 # MoralesLarios.OOFP.EntityFrameworkCore — Repositorios sobre EF Core en el raíl funcional
 
-Capa de repositorios genéricos sobre **Entity Framework Core 8** que convierte el acceso a datos en operaciones que devuelven [`MlResult<T>`](../docs/core-types/MlResult.md): con captura de excepciones y el "no encontrado" tratado como un `Fail` con mensaje propio.
+Capa de repositorios genéricos sobre **Entity Framework Core 8** que convierte el acceso a datos en operaciones que devuelven [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md): con captura de excepciones y el "no encontrado" tratado como un `Fail` con mensaje propio.
 
 Expone nueve interfaces funcionales por entidad, todas sobre el mismo `DbContext` del ámbito. `IEfOrderedReadRepository<T>` añade la consulta limitada de último elemento.
 
@@ -909,9 +909,9 @@ var resultado = await repoVinos.UnitOfWork.TryExecuteInTransactionAsync(async to
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -925,11 +925,11 @@ var resultado = await repoVinos.UnitOfWork.TryExecuteInTransactionAsync(async to
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — mensajes y detalles del error](../docs/core-types/MlResultErrors.md)
-- [`TryMap` y `TryBind` — capturar excepciones en el raíl](../docs/Map/1_Map.md) 🔑 la base del proyecto
-- [`EnsureFp` — validaciones de guarda](../docs/EnsureFp/EnsureFp.md) 🔑 `NotNull`, `NotEmpty`
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Map` — transformación con cortocircuito](../docs/Map/1_Map.md)
-- [`Match` — resolver el `MlResult` en un valor](../docs/Match/1_Match.md)
-- [Métodos asíncronos en el raíl](../docs/1_Intro.md#sufijos-de-asincronía)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — mensajes y detalles del error](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`TryMap` y `TryBind` — capturar excepciones en el raíl](../../docs/reference/core/Map/1_Map.md) 🔑 la base del proyecto
+- [`EnsureFp` — validaciones de guarda](../../docs/reference/core/EnsureFp/EnsureFp.md) 🔑 `NotNull`, `NotEmpty`
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` — transformación con cortocircuito](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — resolver el `MlResult` en un valor](../../docs/reference/core/Match/1_Match.md)
+- [Métodos asíncronos en el raíl](../../docs/reference/core/1_Intro.md#sufijos-de-asincronía)

@@ -1,6 +1,6 @@
 # MoralesLarios.OOFP.Validation — el contrato de los objetos auto-validables
 
-Proyecto **mínimo y deliberadamente vacío de implementación**: contiene un único tipo, `IMlSelfValidatable<T>`, que define el contrato común *"este objeto sabe validarse a sí mismo y devuelve un [`MlResult<T>`](../docs/core-types/MlResult.md)"*.
+Proyecto **mínimo y deliberadamente vacío de implementación**: contiene un único tipo, `IMlSelfValidatable<T>`, que define el contrato común *"este objeto sabe validarse a sí mismo y devuelve un [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md)"*.
 
 Su valor no está en el código que trae (son cuatro líneas), sino en **unificar la forma de validar en toda la solución**: da igual si por debajo usas `if`s a mano, DataAnnotations o FluentValidation — desde fuera, todo objeto validable se comporta igual y encadena igual.
 
@@ -243,7 +243,7 @@ public override MlResult<Registro> Validate()
 
 > ⚠️ **`BindMulti` ejecuta *todos* los delegados**, incluso si el primero falla. Asegúrate de que ninguno pueda lanzar sobre un dato nulo: si `Clave` puede ser `null`, `r.Clave.Length` explota. En esos casos combina: `BindMulti` para las reglas independientes y `Bind` para las dependientes.
 
-Más detalle en la documentación de [`Bind` y `BindMulti`](../docs/Bind/3_Bind.md).
+Más detalle en la documentación de [`Bind` y `BindMulti`](../../docs/reference/core/Bind/3_Bind.md).
 
 ---
 
@@ -384,7 +384,7 @@ public class Pedido : IMlSelfValidatable<Pedido>
 }
 ```
 
-> 💡 [`Traverse`](../docs/loops/Collections.md) recorre la colección, valida cada elemento y **fusiona todos los errores** en un único `MlErrorDetails`: el usuario ve de golpe qué líneas están mal.
+> 💡 [`Traverse`](../../docs/reference/core/loops/Collections.md) recorre la colección, valida cada elemento y **fusiona todos los errores** en un único `MlErrorDetails`: el usuario ve de golpe qué líneas están mal.
 
 ### Ejemplo 4 — Añadir contexto al error para diagnóstico
 
@@ -511,9 +511,9 @@ EnsureFp.NotNull(Clave, "Clave obligatoria")
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -525,10 +525,10 @@ EnsureFp.NotNull(Clave, "Clave obligatoria")
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores y detalles](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../docs/EnsureFp/EnsureFp.md)
-- [`Bind` y `BindMulti` — cortocircuito y acumulación](../docs/Bind/3_Bind.md)
-- [`Map` — transformar el valor válido](../docs/Map/1_Map.md)
-- [`Match` — convertir el resultado en respuesta](../docs/Match/1_Match.md)
-- [`Traverse` — validar colecciones enteras](../docs/loops/Collections.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores y detalles](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Bind` y `BindMulti` — cortocircuito y acumulación](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` — transformar el valor válido](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — convertir el resultado en respuesta](../../docs/reference/core/Match/1_Match.md)
+- [`Traverse` — validar colecciones enteras](../../docs/reference/core/loops/Collections.md)

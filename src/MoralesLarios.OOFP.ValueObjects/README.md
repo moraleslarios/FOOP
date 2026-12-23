@@ -66,7 +66,7 @@ RegistrarUsuario(email, nombre, edad);   // ❌ error de compilación
 
 | Dependencia | Para qué |
 |---|---|
-| [`MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) (núcleo) | `MlResult<T>`, `MlErrorDetails`, [`EnsureFp`](../docs/EnsureFp/EnsureFp.md), `Bind`, `Map` |
+| [`MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) (núcleo) | `MlResult<T>`, `MlErrorDetails`, [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md), `Bind`, `Map` |
 | `System.Text.RegularExpressions` | Usado por `RegexValue` y sus derivados |
 
 ```csharp
@@ -279,7 +279,7 @@ public static MlResult<Mail> FromString(string value, MlErrorDetails errorsDetai
                      .Map (_ => new Mail(value));
 ```
 
-> 💡 Fíjate en el `Bind` del segundo caso: si el texto viene vacío, **el error es "cannot be null or empty"**, no "is not a valid mail". El cortocircuito de [`Bind`](../docs/Bind/3_Bind.md) hace que el mensaje sea siempre el de la primera regla incumplida, que es el más informativo.
+> 💡 Fíjate en el `Bind` del segundo caso: si el texto viene vacío, **el error es "cannot be null or empty"**, no "is not a valid mail". El cortocircuito de [`Bind`](../../docs/reference/core/Bind/3_Bind.md) hace que el mensaje sea siempre el de la primera regla incumplida, que es el más informativo.
 
 ---
 
@@ -650,9 +650,9 @@ Esta librería es la base de [`ValueObjects.FileSystem`](../MoralesLarios.OOFP.V
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -664,9 +664,9 @@ Esta librería es la base de [`ValueObjects.FileSystem`](../MoralesLarios.OOFP.V
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores y detalles](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — el motor de validación que usan todos los `From…`](../docs/EnsureFp/EnsureFp.md)
-- [`Bind` — encadenar validaciones dependientes](../docs/Bind/3_Bind.md)
-- [`Map` — construir el objeto final](../docs/Map/1_Map.md)
-- [`Match` — salir del mundo `MlResult`](../docs/Match/1_Match.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores y detalles](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — el motor de validación que usan todos los `From…`](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Bind` — encadenar validaciones dependientes](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` — construir el objeto final](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — salir del mundo `MlResult`](../../docs/reference/core/Match/1_Match.md)

@@ -6,7 +6,7 @@
 
 ## 🎯 Prompt de migración 1.x → 2.x (OBLIGATORIO)
 
-El prompt [`oofp-upgrade-2.prompt.md`](../src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md) debe poder
+El prompt [`oofp-upgrade-2.prompt.md`](prompts/oofp-upgrade-2.prompt.md) debe poder
 migrar **cualquier** proyecto 1.x a la 2.x **sin incidencias**. Solo funciona si se actualiza con **cada** cambio
 que rompa compatibilidad. Marca una opción:
 
@@ -20,7 +20,7 @@ que rompa compatibilidad. Marca una opción:
   - [ ] Barrido de búsqueda de la Fase 5 (punto 4).
   - [ ] Lista del informe final de la Fase 6 (punto 5).
   - [ ] Tabla del apéndice «Versiones posteriores a la 2.0.0».
-  - [ ] Anexo [`oofp-upgrade-2.renames.md`](../src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.renames.md) si hay renombrados.
+  - [ ] Anexo [`oofp-upgrade-2.renames.md`](prompts/oofp-upgrade-2.renames.md) si hay renombrados.
 
 ### Cambios que no son míos o que vienen de antes
 

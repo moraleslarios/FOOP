@@ -840,9 +840,9 @@ return resultado.ToOkProblemDetailsResult();
 
 ### Navegación general
 
-- [📄 Índice de la solución](../README.md)
+- [📄 Índice de la solución](../../docs/architecture/solution-overview.md)
 - [📄 Biblioteca núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [📄 Introducción al enfoque FOOP](../docs/1_Intro.md)
+- [📄 Introducción al enfoque FOOP](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -856,10 +856,10 @@ return resultado.ToOkProblemDetailsResult();
 
 ### Documentación del núcleo útil aquí
 
-- [📄 `MlResult<T>`](../docs/core-types/MlResult.md) — el tipo que se traduce a `IActionResult`
-- [📄 Errores y `MlErrorDetails`](../docs/core-types/MlResultErrors.md) — estructura de `Errors` y `Details`
-- [📄 `Match`](../docs/Match/1_Match.md) — la base de toda la traducción de este proyecto
-- [📄 `Bind`](../docs/Bind/3_Bind.md) — encadenar reglas antes de responder
-- [📄 `Map`](../docs/Map/1_Map.md) — transformar la entidad en DTO antes de serializar
-- [📄 `EnsureFp`](../docs/EnsureFp/EnsureFp.md) — validaciones que cortan el raíl con un error clasificado
-- [📄 Métodos asíncronos en el raíl](../docs/1_Intro.md#sufijos-de-asincronía) — las sobrecargas `…Async` de este proyecto
+- [📄 `MlResult<T>`](../../docs/reference/core/core-types/MlResult.md) — el tipo que se traduce a `IActionResult`
+- [📄 Errores y `MlErrorDetails`](../../docs/reference/core/core-types/MlResultErrors.md) — estructura de `Errors` y `Details`
+- [📄 `Match`](../../docs/reference/core/Match/1_Match.md) — la base de toda la traducción de este proyecto
+- [📄 `Bind`](../../docs/reference/core/Bind/3_Bind.md) — encadenar reglas antes de responder
+- [📄 `Map`](../../docs/reference/core/Map/1_Map.md) — transformar la entidad en DTO antes de serializar
+- [📄 `EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) — validaciones que cortan el raíl con un error clasificado
+- [📄 Métodos asíncronos en el raíl](../../docs/reference/core/1_Intro.md#sufijos-de-asincronía) — las sobrecargas `…Async` de este proyecto

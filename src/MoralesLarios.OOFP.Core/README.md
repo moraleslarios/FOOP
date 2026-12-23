@@ -464,7 +464,7 @@ Además, todas las reglas síncronas tienen contrapartes `Async` con las mismas 
 Estas ejecutan la validación en el hilo actual y devuelven una tarea ya completada: sirven para
 continuar una cadena asíncrona, pero no realizan E/S ni aceptan cancelación. Las operaciones que
 esperan una fuente `Task<T>` o un predicado asíncrono se explican en
-[Variantes asíncronas](../docs/EnsureFp/8_EnsureFpAsync.md).
+[Variantes asíncronas](../../docs/reference/core/EnsureFp/8_EnsureFpAsync.md).
 
 Las variantes `…Arg` aprovechan `[CallerArgumentExpression]`, así que capturan la expresión escrita en la llamada:
 
@@ -528,7 +528,7 @@ var r = EnsureFp.All(dto,
 | `AllAsync` · `AllOrFirstAsync` · `AnyAsync` | aceptan reglas asíncronas y también sobrecargas síncronas que devuelven una tarea ya completada |
 
 `AllResultsAsync` ofrece la misma variante envolvente para resultados ya calculados. Consulta la
-[guía de agregación asíncrona](../docs/EnsureFp/2_EnsureFpAggregation.md#5-variantes-asíncronas)
+[guía de agregación asíncrona](../../docs/reference/core/EnsureFp/2_EnsureFpAggregation.md#5-variantes-asíncronas)
 para distinguir ambos usos.
 
 ### Reglas especializadas
@@ -578,7 +578,7 @@ Cada regla síncrona también dispone de su equivalente `…Async`, incluidas su
 `MlErrorDetails` y `…Arg`; por ejemplo, `MaxLengthAsync`, `CountAtLeastArgAsync` o
 `IsValidEmailAsync`. Estas sobrecargas envuelven el resultado síncrono en una tarea ya completada,
 no hacen E/S y no admiten `CancellationToken`. Para operaciones realmente asíncronas, usa las
-sobrecargas descritas en [la guía detallada](../docs/EnsureFp/8_EnsureFpAsync.md): aceptan tareas
+sobrecargas descritas en [la guía detallada](../../docs/reference/core/EnsureFp/8_EnsureFpAsync.md): aceptan tareas
 como fuente o predicados asíncronos.
 
 ### Mensajes y claves de detalle
@@ -608,7 +608,7 @@ Todos los mensajes automáticos se generan en `EnsureFpMessages`, de forma que e
 | `Nullable<T>` | `NotNullValue`, `NotNullValueThat` | necesitas validar y desenvolver un `T?` |
 | Asíncronas | `ThatAsync`, `TryThatAsync`, `NotNullAsync`, `MaxLengthAsync`… | la condición requiere E/S, o necesitas encajar una regla síncrona en una cadena asíncrona |
 
-📚 Documentación detallada de cada bloque en [`docs/EnsureFp/EnsureFp.md`](../docs/EnsureFp/EnsureFp.md) y sus nueve páginas de familia.
+📚 Documentación detallada de cada bloque en [`docs/EnsureFp/EnsureFp.md`](../../docs/reference/core/EnsureFp/EnsureFp.md) y sus nueve páginas de familia.
 
 ---
 
@@ -1984,7 +1984,7 @@ Hay **248** sobrecargas en esta situación en el núcleo. Todas lo declaran en s
 `<returns>` con el texto *«La tarea devuelta **ya está completada**: este método no realiza
 ninguna operación asíncrona»*, de modo que IntelliSense lo muestra directamente en el editor. El
 inventario completo, fichero a fichero, está en
-[`06-Rendimiento.md`](../docs_next/Mejoras/Core/06-Rendimiento.md).
+[`06-Rendimiento.md`](../../docs/engineering/audits/Core/06-Rendimiento.md).
 
 Para distinguirlas de un vistazo:
 
@@ -2000,27 +2000,27 @@ Para distinguirlas de un vistazo:
 
 ### Punto de entrada: el índice maestro
 
-📘 **[Introducción general y índice completo de la documentación](../docs/1_Intro.md)** —
+📘 **[Introducción general y índice completo de la documentación](../../docs/reference/core/1_Intro.md)** —
 filosofía, convención de nombres y el
-[mapa de los 57 documentos de `docs/`](../docs/1_Intro.md#índice-completo-de-la-documentación).
+[mapa de los 57 documentos de `docs/`](../../docs/reference/core/1_Intro.md#índice-completo-de-la-documentación).
 
 ### Referencia por archivo de código (`docs/core-types/`)
 
 | Documento | Contenido |
 |-----------|-----------|
-| [Índice de tipos](../docs/core-types/README.md) | Portada de la referencia por archivo |
-| [`MlResult`](../docs/core-types/MlResult.md) | El tipo raíz, fábricas y conversiones implícitas |
-| [Modelo de errores](../docs/core-types/MlResultErrors.md) | `MlError`, `MlErrorDetails`, `ErrorMessage` |
-| [`MlResultExtensions`](../docs/core-types/MlResultExtensions.md) | Enriquecer errores, transportar datos, acceso seguro |
-| [`MlResultBindExtensions`](../docs/core-types/MlResultBindExtensions.md) | Todas las sobrecargas de `Bind*` |
-| [`MlResultMapExtensions`](../docs/core-types/MlResultMapExtensions.md) | Todas las sobrecargas de `Map*` |
-| [`MlResultMatchExtensions`](../docs/core-types/MlResultMatchExtensions.md) | Todas las sobrecargas de `Match*` |
-| [`MlResultTapExtensions`](../docs/core-types/MlResultTapExtensions.md) | Todas las sobrecargas de `Tap*` |
-| [`MlResultSeveralExtensions`](../docs/core-types/MlResultSeveralExtensions.md) | `FailIfEmpty`, `FailIfNull`, `FailIfFalse`, `CombineAll`, `Do` |
-| [`MlResultErrorDetailsExtensions`](../docs/core-types/MlResultErrorDetailsExtensions.md) | Leer y fusionar el diccionario `Details` |
-| [`MlResultCollections`](../docs/core-types/MlResultCollections.md) | `Traverse*`, `TraverseSplit*`, `Fusion*` |
-| [`MlResultConversions`](../docs/core-types/MlResultConversions.md) | `ToMlResult*`, `TryToMlResult*`, boxing |
-| [`MlResultChangeReturnResult`](../docs/core-types/MlResultChangeReturnResult.md) | Cambiar el tipo de retorno conservando el estado |
+| [Índice de tipos](../../docs/reference/core/core-types/README.md) | Portada de la referencia por archivo |
+| [`MlResult`](../../docs/reference/core/core-types/MlResult.md) | El tipo raíz, fábricas y conversiones implícitas |
+| [Modelo de errores](../../docs/reference/core/core-types/MlResultErrors.md) | `MlError`, `MlErrorDetails`, `ErrorMessage` |
+| [`MlResultExtensions`](../../docs/reference/core/core-types/MlResultExtensions.md) | Enriquecer errores, transportar datos, acceso seguro |
+| [`MlResultBindExtensions`](../../docs/reference/core/core-types/MlResultBindExtensions.md) | Todas las sobrecargas de `Bind*` |
+| [`MlResultMapExtensions`](../../docs/reference/core/core-types/MlResultMapExtensions.md) | Todas las sobrecargas de `Map*` |
+| [`MlResultMatchExtensions`](../../docs/reference/core/core-types/MlResultMatchExtensions.md) | Todas las sobrecargas de `Match*` |
+| [`MlResultTapExtensions`](../../docs/reference/core/core-types/MlResultTapExtensions.md) | Todas las sobrecargas de `Tap*` |
+| [`MlResultSeveralExtensions`](../../docs/reference/core/core-types/MlResultSeveralExtensions.md) | `FailIfEmpty`, `FailIfNull`, `FailIfFalse`, `CombineAll`, `Do` |
+| [`MlResultErrorDetailsExtensions`](../../docs/reference/core/core-types/MlResultErrorDetailsExtensions.md) | Leer y fusionar el diccionario `Details` |
+| [`MlResultCollections`](../../docs/reference/core/core-types/MlResultCollections.md) | `Traverse*`, `TraverseSplit*`, `Fusion*` |
+| [`MlResultConversions`](../../docs/reference/core/core-types/MlResultConversions.md) | `ToMlResult*`, `TryToMlResult*`, boxing |
+| [`MlResultChangeReturnResult`](../../docs/reference/core/core-types/MlResultChangeReturnResult.md) | Cambiar el tipo de retorno conservando el estado |
 
 ### Decisiones de robustez del núcleo (G3)
 
@@ -2038,66 +2038,66 @@ El overload aditivo `TryGetMetadata<T>(key, out value, out failureReason)` disti
 
 **`Bind` — encadenar operaciones que devuelven `MlResult`**
 
-- [`3_Bind`](../docs/Bind/3_Bind.md) ⭐ · [`2_MlResultExtensions`](../docs/Bind/2_MlResultExtensions.md) ·
-  [`4_BindMulti`](../docs/Bind/4_BindMulti.md) · [`5_BindIf`](../docs/Bind/5_BindIf.md)
-- Recuperación: [`6_BindIfFail`](../docs/Bind/6_BindIfFail.md) ·
-  [`7_BindIfFailWithValue`](../docs/Bind/7_BindIfFailWithValue.md) ·
-  [`8_BindIfFailWithException`](../docs/Bind/8_BindIfFailWithException.md) ·
-  [`9_BindIfFailWithoutException`](../docs/Bind/9_BindIfFailWithoutException.md)
-- [`10_BindAlways`](../docs/Bind/10_BindAlways.md) ·
-  [`11_BindSaveValueInDetails…`](../docs/Bind/11_BindSaveValueInDetailsIfFailedFuncResultAsync.md)
+- [`3_Bind`](../../docs/reference/core/Bind/3_Bind.md) ⭐ · [`2_MlResultExtensions`](../../docs/reference/core/Bind/2_MlResultExtensions.md) ·
+  [`4_BindMulti`](../../docs/reference/core/Bind/4_BindMulti.md) · [`5_BindIf`](../../docs/reference/core/Bind/5_BindIf.md)
+- Recuperación: [`6_BindIfFail`](../../docs/reference/core/Bind/6_BindIfFail.md) ·
+  [`7_BindIfFailWithValue`](../../docs/reference/core/Bind/7_BindIfFailWithValue.md) ·
+  [`8_BindIfFailWithException`](../../docs/reference/core/Bind/8_BindIfFailWithException.md) ·
+  [`9_BindIfFailWithoutException`](../../docs/reference/core/Bind/9_BindIfFailWithoutException.md)
+- [`10_BindAlways`](../../docs/reference/core/Bind/10_BindAlways.md) ·
+  [`11_BindSaveValueInDetails…`](../../docs/reference/core/Bind/11_BindSaveValueInDetailsIfFailedFuncResultAsync.md)
 
 **`Map` — transformar el valor sin salir del carril**
 
-- [`1_Map`](../docs/Map/1_Map.md) ⭐ · [`2_MapEnsure`](../docs/Map/2_MapEnsure.md) ·
-  [`3_MapIf`](../docs/Map/3_MapIf.md)
-- Reserva ante fallo: [`4_MapIfFail`](../docs/Map/4_MapIfFail.md) ·
-  [`5_MapIfFailWithValue`](../docs/Map/5_MapIfFailWithValue.md) ·
-  [`6_MapIfFailWithException`](../docs/Map/6_MapIfFailWithException.md) ·
-  [`7_MapIfFailWithoutException`](../docs/Map/7_MapIfFailWithoutException.md)
-- [`8_MapAlways`](../docs/Map/8_MapAlways.md)
+- [`1_Map`](../../docs/reference/core/Map/1_Map.md) ⭐ · [`2_MapEnsure`](../../docs/reference/core/Map/2_MapEnsure.md) ·
+  [`3_MapIf`](../../docs/reference/core/Map/3_MapIf.md)
+- Reserva ante fallo: [`4_MapIfFail`](../../docs/reference/core/Map/4_MapIfFail.md) ·
+  [`5_MapIfFailWithValue`](../../docs/reference/core/Map/5_MapIfFailWithValue.md) ·
+  [`6_MapIfFailWithException`](../../docs/reference/core/Map/6_MapIfFailWithException.md) ·
+  [`7_MapIfFailWithoutException`](../../docs/reference/core/Map/7_MapIfFailWithoutException.md)
+- [`8_MapAlways`](../../docs/reference/core/Map/8_MapAlways.md)
 
 **`Match` — salir del carril**
 
-- [`1_Match`](../docs/Match/1_Match.md) ⭐ · [`2_MatchAll`](../docs/Match/2_MatchAll.md)
+- [`1_Match`](../../docs/reference/core/Match/1_Match.md) ⭐ · [`2_MatchAll`](../../docs/reference/core/Match/2_MatchAll.md)
 
 **`Tap` — efectos laterales sin alterar el resultado**
 
-- [`1_Tap`](../docs/Tap/1_Tap.md) ⭐ ·
-  [`2_TapIfValid`](../docs/Tap/2_TapIfValid.md) ·
-  [`3_TapIfFail`](../docs/Tap/3_TapIfFail.md)
-- [`4_TapIfFailWithValue`](../docs/Tap/4_TapIfFailWithValue.md) ·
-  [`5_TapIfFailWithException`](../docs/Tap/5_TapIfFailWithException.md) ·
-  [`6_TapIfFailWithoutException`](../docs/Tap/6_TapIfFailWithoutException.md)
+- [`1_Tap`](../../docs/reference/core/Tap/1_Tap.md) ⭐ ·
+  [`2_TapIfValid`](../../docs/reference/core/Tap/2_TapIfValid.md) ·
+  [`3_TapIfFail`](../../docs/reference/core/Tap/3_TapIfFail.md)
+- [`4_TapIfFailWithValue`](../../docs/reference/core/Tap/4_TapIfFailWithValue.md) ·
+  [`5_TapIfFailWithException`](../../docs/reference/core/Tap/5_TapIfFailWithException.md) ·
+  [`6_TapIfFailWithoutException`](../../docs/reference/core/Tap/6_TapIfFailWithoutException.md)
 
 **`Several` — puentes desde el mundo imperativo**
 
-- [`1_FailIfEmpty`](../docs/Several/1_FailIfEmpty.md) ·
-  [`2_FailIfNull`](../docs/Several/2_FailIfNull.md) ·
-  [`3_FailIfFalse`](../docs/Several/3_FailIfFalse.md) ·
-  [`4_Combine`](../docs/Several/4_CombineAll.md) ⚠️ (**no** acumula errores)
+- [`1_FailIfEmpty`](../../docs/reference/core/Several/1_FailIfEmpty.md) ·
+  [`2_FailIfNull`](../../docs/reference/core/Several/2_FailIfNull.md) ·
+  [`3_FailIfFalse`](../../docs/reference/core/Several/3_FailIfFalse.md) ·
+  [`4_Combine`](../../docs/reference/core/Several/4_CombineAll.md) ⚠️ (**no** acumula errores)
 
 **Utilidades y colecciones**
 
-- [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) ⭐ — índice de la familia de precondiciones funcionales
-  - [`1_EnsureFpCore`](../docs/EnsureFp/1_EnsureFpCore.md) — `That`, `TryThat`, guardas básicas y variantes `…Arg`
-  - [`2_EnsureFpAggregation`](../docs/EnsureFp/2_EnsureFpAggregation.md) — `All`, `AllResults`, `AllOrFirst`, `Any`
-  - [`3_EnsureFpStrings`](../docs/EnsureFp/3_EnsureFpStrings.md) — longitudes, patrones, prefijos, conjuntos permitidos
-  - [`4_EnsureFpNumbers`](../docs/EnsureFp/4_EnsureFpNumbers.md) — comparaciones, rangos y signo
-  - [`5_EnsureFpCollections`](../docs/EnsureFp/5_EnsureFpCollections.md) — cardinalidad, predicados, duplicados, nulos
-  - [`6_EnsureFpTypes`](../docs/EnsureFp/6_EnsureFpTypes.md) — `Guid`, enumerados, fechas, `Uri`, email y rutas
-  - [`7_EnsureFpNullables`](../docs/EnsureFp/7_EnsureFpNullables.md) — validar y desenvolver `Nullable<T>`
-  - [`8_EnsureFpAsync`](../docs/EnsureFp/8_EnsureFpAsync.md) — fuentes `Task<T>`, predicados asíncronos y `CancellationToken`
-  - [`9_EnsureFpMessages`](../docs/EnsureFp/9_EnsureFpMessages.md) — catálogo de mensajes y claves de detalle
-- [`Transformations`](../docs/Transformations/Transformations.md) — entrar al carril desde código que lanza
-- [`Extensions`](../docs/Extensions/Extensions.md) — `ToAsync`, `With`, `ToFuncTask`, `Constants`
-- [`Bucles`](../docs/loops/Collections.md) — proyecciones sobre colecciones
+- [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) ⭐ — índice de la familia de precondiciones funcionales
+  - [`1_EnsureFpCore`](../../docs/reference/core/EnsureFp/1_EnsureFpCore.md) — `That`, `TryThat`, guardas básicas y variantes `…Arg`
+  - [`2_EnsureFpAggregation`](../../docs/reference/core/EnsureFp/2_EnsureFpAggregation.md) — `All`, `AllResults`, `AllOrFirst`, `Any`
+  - [`3_EnsureFpStrings`](../../docs/reference/core/EnsureFp/3_EnsureFpStrings.md) — longitudes, patrones, prefijos, conjuntos permitidos
+  - [`4_EnsureFpNumbers`](../../docs/reference/core/EnsureFp/4_EnsureFpNumbers.md) — comparaciones, rangos y signo
+  - [`5_EnsureFpCollections`](../../docs/reference/core/EnsureFp/5_EnsureFpCollections.md) — cardinalidad, predicados, duplicados, nulos
+  - [`6_EnsureFpTypes`](../../docs/reference/core/EnsureFp/6_EnsureFpTypes.md) — `Guid`, enumerados, fechas, `Uri`, email y rutas
+  - [`7_EnsureFpNullables`](../../docs/reference/core/EnsureFp/7_EnsureFpNullables.md) — validar y desenvolver `Nullable<T>`
+  - [`8_EnsureFpAsync`](../../docs/reference/core/EnsureFp/8_EnsureFpAsync.md) — fuentes `Task<T>`, predicados asíncronos y `CancellationToken`
+  - [`9_EnsureFpMessages`](../../docs/reference/core/EnsureFp/9_EnsureFpMessages.md) — catálogo de mensajes y claves de detalle
+- [`Transformations`](../../docs/reference/core/Transformations/Transformations.md) — entrar al carril desde código que lanza
+- [`Extensions`](../../docs/reference/core/Extensions/Extensions.md) — `ToAsync`, `With`, `ToFuncTask`, `Constants`
+- [`Bucles`](../../docs/reference/core/loops/Collections.md) — proyecciones sobre colecciones
 
 ### Documentación de los proyectos del ecosistema
 
-- [README general de la solución](../README.md)
+- [README general de la solución](../../docs/architecture/solution-overview.md)
 - [MoralesLarios.OOFP.EntityFrameworkCore](../MoralesLarios.OOFP.EntityFrameworkCore/README.md)
-- [MoralesLarios.OOFP.EntityFrameworkCore.Sample](../MoralesLarios.OOFP.EntityFrameworkCore.Sample/README.md)
+- [MoralesLarios.OOFP.EntityFrameworkCore.Sample](../../samples/MoralesLarios.OOFP.EntityFrameworkCore.Sample/README.md)
 - [MoralesLarios.OOFP.Logging](../MoralesLarios.OOFP.Logging/README.md)
 - [MoralesLarios.OOFP.Http](../MoralesLarios.OOFP.Http/README.md)
 - [MoralesLarios.OOFP.FileSystem](../MoralesLarios.OOFP.FileSystem/README.md)
@@ -2136,11 +2136,11 @@ central cabe en una frase:
 
 | Pieza | Para qué sirve | Documentación |
 |-------|----------------|---------------|
-| `MlResult<T>` | Contenedor de éxito con valor o fallo con errores | [`MlResult.md`](../docs/core-types/MlResult.md) |
-| `MlErrorDetails` | Transporta los errores y el diccionario `Details` | [`MlResultErrors.md`](../docs/core-types/MlResultErrors.md) |
-| `EnsureFp` | Entrar al carril validando precondiciones: más de 90 reglas, agregación de errores y variantes asíncronas | [`EnsureFp.md`](../docs/EnsureFp/EnsureFp.md) |
-| `Bind` / `Map` | Avanzar por el carril (con y sin `MlResult` de vuelta) | [`3_Bind.md`](../docs/Bind/3_Bind.md) · [`1_Map.md`](../docs/Map/1_Map.md) |
-| `Match` | Salir del carril y materializar la respuesta | [`1_Match.md`](../docs/Match/1_Match.md) |
+| `MlResult<T>` | Contenedor de éxito con valor o fallo con errores | [`MlResult.md`](../../docs/reference/core/core-types/MlResult.md) |
+| `MlErrorDetails` | Transporta los errores y el diccionario `Details` | [`MlResultErrors.md`](../../docs/reference/core/core-types/MlResultErrors.md) |
+| `EnsureFp` | Entrar al carril validando precondiciones: más de 90 reglas, agregación de errores y variantes asíncronas | [`EnsureFp.md`](../../docs/reference/core/EnsureFp/EnsureFp.md) |
+| `Bind` / `Map` | Avanzar por el carril (con y sin `MlResult` de vuelta) | [`3_Bind.md`](../../docs/reference/core/Bind/3_Bind.md) · [`1_Map.md`](../../docs/reference/core/Map/1_Map.md) |
+| `Match` | Salir del carril y materializar la respuesta | [`1_Match.md`](../../docs/reference/core/Match/1_Match.md) |
 
 ### La convención de nombres, en una línea
 
@@ -2158,7 +2158,7 @@ central cabe en una frase:
 1. **No leas `Value` directamente**: usa `Match` (o `GetValueOrThrow()` sólo cuando ya has
    garantizado la validez).
 2. **`CombineAll` no acumula errores**: cortocircuita. Si necesitas acumular, usa
-   [`Traverse`](../docs/loops/Collections.md).
+   [`Traverse`](../../docs/reference/core/loops/Collections.md).
 3. **`MlErrorDetails` solo expone `Errors` y `Details`**: no existen `AllErrors`,
    `FirstErrorMessage` ni `HasException`.
 4. **`TraverseAsync` con delegado asíncrono es secuencial**: para paralelismo usa
@@ -2168,9 +2168,9 @@ central cabe en una frase:
 
 ### Por dónde seguir
 
-- 📘 [Introducción general con el índice completo de la documentación](../docs/1_Intro.md)
-- 📘 [Referencia archivo a archivo (`docs/core-types/`)](../docs/core-types/README.md)
-- 📘 [README general de la solución](../README.md)
+- 📘 [Introducción general con el índice completo de la documentación](../../docs/reference/core/1_Intro.md)
+- 📘 [Referencia archivo a archivo (`docs/core-types/`)](../../docs/reference/core/core-types/README.md)
+- 📘 [README general de la solución](../../docs/architecture/solution-overview.md)
 
 ---
 

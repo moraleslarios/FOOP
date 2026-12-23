@@ -1,6 +1,6 @@
 # MoralesLarios.OOFP.Application — Servicios CRUD genéricos con DTOs y ProblemDetails
 
-Capa de aplicación que se sitúa entre los repositorios de [`MoralesLarios.OOFP.EntityFrameworkCore`](../MoralesLarios.OOFP.EntityFrameworkCore/README.md) y los controladores web. Aporta tres cosas en un solo tipo genérico: **CRUD completo**, **mapeo automático entidad ⇄ DTO** con [Mapster](https://github.com/MapsterMapper/Mapster) y **trazado del inicio y del final** de cada operación, todo sobre el raíl de [`MlResult<T>`](../docs/core-types/MlResult.md).
+Capa de aplicación que se sitúa entre los repositorios de [`MoralesLarios.OOFP.EntityFrameworkCore`](../MoralesLarios.OOFP.EntityFrameworkCore/README.md) y los controladores web. Aporta tres cosas en un solo tipo genérico: **CRUD completo**, **mapeo automático entidad ⇄ DTO** con [Mapster](https://github.com/MapsterMapper/Mapster) y **trazado del inicio y del final** de cada operación, todo sobre el raíl de [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md).
 
 Incluye además `MlProblemDetails`, una fábrica de errores con la forma de **RFC 7807 (`ProblemDetails`)** para que la capa HTTP los convierta en respuestas sin trabajo adicional.
 
@@ -898,9 +898,9 @@ MlProblemDetails.NotFoundError(detail: "No existe",
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -915,10 +915,10 @@ MlProblemDetails.NotFoundError(detail: "No existe",
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — mensajes y detalles del error](../docs/core-types/MlResultErrors.md) 🔑 la base de `MlProblemDetails`
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Map` — transformación con cortocircuito](../docs/Map/1_Map.md)
-- [`TryMap` y `TryBind` — capturar excepciones en el raíl](../docs/Map/1_Map.md)
-- [`EnsureFp` — validaciones de guarda](../docs/EnsureFp/EnsureFp.md)
-- [Métodos asíncronos en el raíl](../docs/1_Intro.md#sufijos-de-asincronía) 🔑 todo el servicio es asíncrono
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — mensajes y detalles del error](../../docs/reference/core/core-types/MlResultErrors.md) 🔑 la base de `MlProblemDetails`
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` — transformación con cortocircuito](../../docs/reference/core/Map/1_Map.md)
+- [`TryMap` y `TryBind` — capturar excepciones en el raíl](../../docs/reference/core/Map/1_Map.md)
+- [`EnsureFp` — validaciones de guarda](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [Métodos asíncronos en el raíl](../../docs/reference/core/1_Intro.md#sufijos-de-asincronía) 🔑 todo el servicio es asíncrono

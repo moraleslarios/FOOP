@@ -37,30 +37,30 @@ jobs:
           global-json-file: global.json
 
       - name: Restaurar
-        run: dotnet restore src/MoralesLarios.OOFP.sln
+        run: dotnet restore MoralesLarios.OOFP.sln
 
       - name: Compilar (Release, sin incremental)
-        run: dotnet build src/MoralesLarios.OOFP.sln -c Release --no-incremental --no-restore -v q
+        run: dotnet build MoralesLarios.OOFP.sln -c Release --no-incremental --no-restore -v q
 
       - name: Compilar las herramientas MlDoc y MlRename
         run: |
-          dotnet build src/scripts/tools/MlDoc/MlDoc.csproj -c Release -v q
-          dotnet build src/scripts/tools/MlRename/MlRename.csproj -c Release -v q
+          dotnet build eng/tools/MlDoc/MlDoc.csproj -c Release -v q
+          dotnet build eng/tools/MlRename/MlRename.csproj -c Release -v q
 
       - name: Pruebas
-        run: dotnet test src/MoralesLarios.OOFP.sln -c Release --no-build --filter "Category!=RequiresLocalServer" --collect:"XPlat Code Coverage" --logger "trx;LogFileName=resultados.trx" --results-directory TestResults
+        run: dotnet test MoralesLarios.OOFP.sln -c Release --no-build --filter "Category!=RequiresLocalServer" --collect:"XPlat Code Coverage" --logger "trx;LogFileName=resultados.trx" --results-directory artifacts/test-results
 
       - name: Cobertura por biblioteca
         if: always()
         shell: pwsh
-        run: ./src/scripts/coverage-summary.ps1 -ReportsPath TestResults -BaselinePath src/scripts/coverage-baseline.json -FailOnDecrease
+        run: ./eng/scripts/coverage-summary.ps1 -ReportsPath artifacts/test-results -BaselinePath eng/scripts/coverage-baseline.json -FailOnDecrease
 
       - name: Subir resultados de las pruebas
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: resultados-${{ matrix.os }}
-          path: TestResults
+          path: artifacts/test-results
           if-no-files-found: ignore
 
   markdown:
@@ -72,21 +72,21 @@ jobs:
       - name: Enlaces rotos
         shell: powershell
         run: |
-          $salida = powershell -NoProfile -ExecutionPolicy Bypass -File src/scripts/check-md-links2.ps1
+          $salida = powershell -NoProfile -ExecutionPolicy Bypass -File eng/scripts/check-md-links2.ps1
           $salida | Select-Object -Last 20
           if (-not ($salida | Select-String -Pattern 'rotos = 0\s*$' -Quiet)) { exit 1 }
 
       - name: Anclas rotas
         shell: powershell
         run: |
-          $salida = powershell -NoProfile -ExecutionPolicy Bypass -File src/scripts/check-md-anchors4.ps1
+          $salida = powershell -NoProfile -ExecutionPolicy Bypass -File eng/scripts/check-md-anchors4.ps1
           $salida | Select-Object -Last 20
           if (-not ($salida | Select-String -Pattern 'rotos = 0\s*$' -Quiet)) { exit 1 }
 
       - name: Global usings duplicados
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File src/scripts/check-duplicate-global-usings.ps1
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File eng/scripts/check-duplicate-global-usings.ps1
 
       - name: Dependencias arquitectonicas
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File src/scripts/check-project-architecture.ps1
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File eng/scripts/check-project-architecture.ps1

@@ -1,6 +1,6 @@
 # MoralesLarios.OOFP.Logging — Logging sin romper la cadena
 
-Extensiones que permiten **registrar trazas en medio de un pipeline funcional** sin interrumpirlo. Cada método recibe un [`MlResult<T>`](../docs/core-types/MlResult.md), escribe en el `ILogger` y **devuelve el mismo `MlResult<T>` intacto**, de modo que la cadena continúa exactamente igual que si el log no existiera.
+Extensiones que permiten **registrar trazas en medio de un pipeline funcional** sin interrumpirlo. Cada método recibe un [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md), escribe en el `ILogger` y **devuelve el mismo `MlResult<T>` intacto**, de modo que la cadena continúa exactamente igual que si el log no existiera.
 
 Es el equivalente funcional del "punto de observación": no transforma, no valida, no decide. **Solo observa y pasa.**
 
@@ -286,7 +286,7 @@ Internamente son un `Match` que en la rama contraria devuelve `source` sin llama
 
 ## Familia 3 — Filtrado por contenido de `Details`
 
-Estas tres familias son las más específicas de la biblioteca: **deciden si registrar según lo que haya en [`MlErrorDetails.Metadata`](../docs/core-types/MlResultErrors.md)**.
+Estas tres familias son las más específicas de la biblioteca: **deciden si registrar según lo que haya en [`MlErrorDetails.Metadata`](../../docs/reference/core/core-types/MlResultErrors.md)**.
 
 ### `LogMlResultIfFailWithException` — solo si el fallo trae excepción
 
@@ -455,7 +455,7 @@ return await _repo.AddAsync(pedido)
 > ⚠️ **Renombrado durante la planificación 2.2.0.** La familia pasó de `MyMethodFinalLog` /
 > `MyMethodFinalLogAsync` a `LogActionResult` / `LogActionResultAsync`. La versión final `2.0.0` no
 > distribuye los nombres anteriores como aliases: actualiza esas llamadas directamente. Consulta el
-> [prompt de migración](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md).
+> [prompt de migración](../../.github/prompts/oofp-upgrade-2.prompt.md).
 
 > ⚠️ **Los mensajes están en inglés y son fijos**, por decisión de diseño: todo el texto que genera la
 > librería se emite en inglés. Si tu aplicación registra en español, usa `LogCompletedResult`
@@ -850,7 +850,7 @@ Y lo que ve el *sink* de **cada una** de esas dos trazas:
 ### Lo que cuesta, y por qué se abre siempre
 
 El ámbito **no consulta `IsEnabled`**, porque un ámbito no tiene nivel: se abre siempre. La medición de
-la US-45 de la [épica 9](../docs_next/Next_Versions/2.0.0/Realizados/Logging/Epica-09-Ambitos-de-Registro.md), con
+la US-45 de la [épica 9](../../docs/engineering/roadmap/2.0.0/Realizados/Logging/Epica-09-Ambitos-de-Registro.md), con
 el nivel **apagado** y 20.000 iteraciones, explica por qué:
 
 | Qué se mide | Bytes por llamada | Sobrecoste |
@@ -913,7 +913,7 @@ source.LogMlResult(_logger, LogLevel.Information,
 > ⚠️ **Ruptura.** Si invocabas con argumentos con nombre, hay que renombrar `validBuilMessage` →
 > `validBuildMessage` (107 ocurrencias en la librería) y `faildMessage` → `failBuildMessage` (84).
 > El compilador lo detecta: `CS1739`. Está registrada en el
-> [anexo de renombrados](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.renames.md).
+> [anexo de renombrados](../../.github/prompts/oofp-upgrade-2.renames.md).
 
 ### 2. La sobrecarga `async` sin sufijo se corrigió en la 2.3.0
 
@@ -934,8 +934,8 @@ public static async Task<MlResult<T>> LogCompletedResultAsync<T>(this Task<MlRes
 > la sobrecarga cuyo receptor es una `Task<MlResult<T>>`: las tres sincrónicas conservan `LogCompletedResult`, de
 > modo que **no** sirve un buscar-y-reemplazar del token a secas. El compilador señala exactamente las
 > llamadas afectadas. Está registrada en el punto 58 del
-> [prompt de migración](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md) y en el
-> [anexo de renombrados](../docs_next/Copilot/.github/prompts/oofp-upgrade-2.renames.md).
+> [prompt de migración](../../.github/prompts/oofp-upgrade-2.prompt.md) y en el
+> [anexo de renombrados](../../.github/prompts/oofp-upgrade-2.renames.md).
 
 ### 3. La región mal etiquetada del fichero de `Trace` se corrigió en la 2.3.0
 
@@ -1314,9 +1314,9 @@ return await pipeline.LogGeneralErrorIfFailAsync(_logger);
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -1328,9 +1328,9 @@ return await pipeline.LogGeneralErrorIfFailAsync(_logger);
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores, detalles, `GetException`, `GetMetadataValue`](../docs/core-types/MlResultErrors.md)
-- [`Match` — la base del log condicional](../docs/Match/1_Match.md)
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Tap` — efectos secundarios sin cambiar el resultado](../docs/Tap/1_Tap.md)
-- [`MergeErrorsIfExists` y bucles funcionales](../docs/loops/Collections.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores, detalles, `GetException`, `GetMetadataValue`](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`Match` — la base del log condicional](../../docs/reference/core/Match/1_Match.md)
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Tap` — efectos secundarios sin cambiar el resultado](../../docs/reference/core/Tap/1_Tap.md)
+- [`MergeErrorsIfExists` y bucles funcionales](../../docs/reference/core/loops/Collections.md)

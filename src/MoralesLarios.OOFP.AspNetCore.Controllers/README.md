@@ -1042,9 +1042,9 @@ public override Task<IActionResult> PostAsync([FromBody] UserDto dto, Cancellati
 
 ### Navegación general
 
-- 📄 [README de la solución](../README.md) — mapa completo de todos los proyectos.
+- 📄 [README de la solución](../../docs/architecture/solution-overview.md) — mapa completo de todos los proyectos.
 - 📄 [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) — el tipo `MlResult<T>` y su ecosistema.
-- 📄 [Introducción a la documentación funcional](../docs/1_Intro.md) — por dónde empezar si vienes de OOP.
+- 📄 [Introducción a la documentación funcional](../../docs/reference/core/1_Intro.md) — por dónde empezar si vienes de OOP.
 
 ### Proyectos relacionados
 
@@ -1057,10 +1057,10 @@ public override Task<IActionResult> PostAsync([FromBody] UserDto dto, Cancellati
 
 ### Documentación del núcleo útil aquí
 
-- 📄 [`MlResult<T>`](../docs/core-types/MlResult.md) — el tipo que atraviesa todas las capas.
-- 📄 [`MlErrorDetails`](../docs/core-types/MlResultErrors.md) — cómo se transportan los errores y sus detalles.
-- 📄 [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) — las guardas que usan los controladores (`NotNullAsync`).
-- 📄 [`Bind`](../docs/Bind/3_Bind.md) — encadenar operaciones que pueden fallar.
-- 📄 [`Map`](../docs/Map/1_Map.md) y [`TryMap`](../docs/Map/1_Map.md) — transformar el valor y capturar excepciones.
-- 📄 [`Match`](../docs/Match/1_Match.md) — salir del raíl para construir el `IActionResult`.
-- 📄 [Operaciones asíncronas](../docs/1_Intro.md#sufijos-de-asincronía) — la variante `*Async` de cada operador.
+- 📄 [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md) — el tipo que atraviesa todas las capas.
+- 📄 [`MlErrorDetails`](../../docs/reference/core/core-types/MlResultErrors.md) — cómo se transportan los errores y sus detalles.
+- 📄 [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) — las guardas que usan los controladores (`NotNullAsync`).
+- 📄 [`Bind`](../../docs/reference/core/Bind/3_Bind.md) — encadenar operaciones que pueden fallar.
+- 📄 [`Map`](../../docs/reference/core/Map/1_Map.md) y [`TryMap`](../../docs/reference/core/Map/1_Map.md) — transformar el valor y capturar excepciones.
+- 📄 [`Match`](../../docs/reference/core/Match/1_Match.md) — salir del raíl para construir el `IActionResult`.
+- 📄 [Operaciones asíncronas](../../docs/reference/core/1_Intro.md#sufijos-de-asincronía) — la variante `*Async` de cada operador.

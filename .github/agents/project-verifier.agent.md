@@ -22,7 +22,7 @@ redacción del documento siguen siendo responsabilidad tuya.
 ## Constraints
 
 - NUNCA modifiques código de producción, tests, `.csproj` ni ningún fichero fuera de
-  `src/docs_next/Mejoras/<Proyecto>/`. Eres un auditor de solo lectura sobre el código; solo
+  `docs/engineering/audits/<Proyecto>/`. Eres un auditor de solo lectura sobre el código; solo
   escribes documentación.
 - NUNCA generes documentos de tipo "Épica" ni "Historia de usuario" aislada: eso es trabajo del
   agente de planificación que consumirá tu documento. Tu salida son documentos de **análisis**.
@@ -33,12 +33,12 @@ redacción del documento siguen siendo responsabilidad tuya.
   ocurrencias, ficheros, etc. con herramientas de búsqueda/ejecución reales y cita cómo se obtuvo
   cada cifra. Si no puedes medir algo con precisión, dilo explícitamente en vez de inventar un número.
 - NUNCA inventes el formato del documento: debes replicar EXACTAMENTE la plantilla ya establecida
-  en `src/docs_next/Mejoras/Core/` y `src/docs_next/Mejoras/Logging/` (ver "Plantilla obligatoria"
+  en `docs/engineering/audits/Core/` y `docs/engineering/audits/Logging/` (ver "Plantilla obligatoria"
   más abajo). Si tienes dudas de formato, relee esos ficheros antes de escribir.
 - Identificadores de código, mensajes de error y comentarios XML: en inglés. El propio documento
   `.md` (títulos, prosa, tablas): en español, igual que el resto de `docs_next/`.
 - Toda referencia a un hallazgo debe llevar cita exacta `fichero:línea`.
-- Antes de escribir nada, comprueba si `src/docs_next/Mejoras/<Proyecto>/` ya existe. Si existe,
+- Antes de escribir nada, comprueba si `docs/engineering/audits/<Proyecto>/` ya existe. Si existe,
   **no la sobrescribas a ciegas**: respeta los puntos ya cerrados/resueltos y añade/actualiza solo lo
   que corresponda, igual que ya se hizo en `Mejoras/Core` (donde solo existen 2 de los 8 documentos
   temáticos porque solo esos 2 tenían hallazgos suficientes).
@@ -69,7 +69,7 @@ tus herramientas habituales (`read`, `search`, `execute`) sin bloquear el trabaj
 
 1. **Elegir el proyecto objetivo.** Si el usuario no especifica cuál, lista los proyectos de
    `src/*.csproj` (excluyendo `.Tests.*` y `.Sample`) y los que ya tienen carpeta en
-   `src/docs_next/Mejoras/`, y pregunta o propón el siguiente candidato sin analizar.
+   `docs/engineering/audits/`, y pregunta o propón el siguiente candidato sin analizar.
 
 2. **Explorar el proyecto en profundidad.**
    - Lee todos los ficheros `.cs` de producción del proyecto (no de test, salvo para entender el
@@ -83,7 +83,7 @@ tus herramientas habituales (`read`, `search`, `execute`) sin bloquear el trabaj
      precisión (líneas, ocurrencias, número de miembros públicos) cuando una cifra lo requiera.
 
 3. **Evaluar contra los estándares.**
-   - Coteja cada hallazgo contra `src/CONTRIBUTING.md` (nomenclatura, sufijos prohibidos/obligatorios,
+   - Coteja cada hallazgo contra `CONTRIBUTING.md` (nomenclatura, sufijos prohibidos/obligatorios,
      factorías `From…`/`CreateFrom…`, colecciones de solo lectura, async real hasta el borde,
      `MlResult`/`MlResult<T>` para operaciones que pueden fallar, reglas de ruptura de compatibilidad).
    - Evalúa también contra buenas prácticas modernas de .NET, seguridad (validación de entrada,
@@ -114,7 +114,7 @@ tus herramientas habituales (`read`, `search`, `execute`) sin bloquear el trabaj
 
 ## Plantilla obligatoria de salida
 
-Ubicación: `src/docs_next/Mejoras/<NombreDelProyecto>/` (nombre corto del proyecto, p. ej. `Core`,
+Ubicación: `docs/engineering/audits/<NombreDelProyecto>/` (nombre corto del proyecto, p. ej. `Core`,
 `Logging`, `Http`, `Application`, sin el prefijo `MoralesLarios.OOFP.`).
 
 ### `README.md` (índice del proyecto)

@@ -1,6 +1,6 @@
-﻿# MoralesLarios.OOFP.Validation.DataAnnotations — DataAnnotations sin excepciones
+# MoralesLarios.OOFP.Validation.DataAnnotations — DataAnnotations sin excepciones
 
-Puente entre los atributos clásicos de `System.ComponentModel.DataAnnotations` (`[Required]`, `[Range]`, `[EmailAddress]`, `[StringLength]`…) y el modelo funcional de la solución: en lugar de rellenar un `ModelState` o lanzar una `ValidationException`, **devuelve un [`MlResult<T>`](../docs/core-types/MlResult.md)** listo para encadenar.
+Puente entre los atributos clásicos de `System.ComponentModel.DataAnnotations` (`[Required]`, `[Range]`, `[EmailAddress]`, `[StringLength]`…) y el modelo funcional de la solución: en lugar de rellenar un `ModelState` o lanzar una `ValidationException`, **devuelve un [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md)** listo para encadenar.
 
 Permite reutilizar las anotaciones que ya tienen tus DTOs — sin reescribir reglas — y validarlas **fuera de ASP.NET Core**: en servicios, en trabajos en segundo plano, en importadores de ficheros o en tests.
 
@@ -225,7 +225,7 @@ resultado.Match(
 |---|---|---|
 | Firma | `MlResult<T>` | `MlResult<IEnumerable<T>>` |
 | Errores dentro de un objeto | Todos, acumulados | Todos, acumulados |
-| Errores entre objetos | — | Todos, fusionados con [`MergeErrorsIfExists`](../docs/loops/Collections.md) |
+| Errores entre objetos | — | Todos, fusionados con [`MergeErrorsIfExists`](../../docs/reference/core/loops/Collections.md) |
 | Vacío / `null` | `null` ⇒ `Fail` (solo en `DataAnnotationsValidator`) | `null` o vacío ⇒ `Fail` (solo en `DataAnnotationsValidator`) |
 
 `MergeErrorsIfExists` recorre la secuencia de `MlResult<T>`, y:
@@ -541,9 +541,9 @@ await EnsureFp.NotNull(dto, "DTO obligatorio").BindAsync(d => d.ValidateWithData
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -555,10 +555,10 @@ await EnsureFp.NotNull(dto, "DTO obligatorio").BindAsync(d => d.ValidateWithData
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores y detalles](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../docs/EnsureFp/EnsureFp.md)
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Map` — transformar el valor válido](../docs/Map/1_Map.md)
-- [`Match` — convertir el resultado en respuesta](../docs/Match/1_Match.md)
-- [`MergeErrorsIfExists` y bucles funcionales](../docs/loops/Collections.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores y detalles](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` — transformar el valor válido](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — convertir el resultado en respuesta](../../docs/reference/core/Match/1_Match.md)
+- [`MergeErrorsIfExists` y bucles funcionales](../../docs/reference/core/loops/Collections.md)

@@ -5,7 +5,7 @@ description: 'Recordatorio que se aplica al tocar código, proyectos o propiedad
 
 # Al tocar código: ¿rompe algo? Entonces actualiza el prompt de migración
 
-> 🎯 `src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md` debe permitir migrar un proyecto
+> 🎯 `.github/prompts/oofp-upgrade-2.prompt.md` debe permitir migrar un proyecto
 > 1.x a la 2.x **sin incidencias**. Solo lo consigue si se actualiza **cada vez** que algo rompe
 > compatibilidad, **lo haya hecho yo, otra persona o un commit antiguo**.
 

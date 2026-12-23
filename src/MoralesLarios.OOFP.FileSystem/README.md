@@ -1,6 +1,6 @@
-﻿# MoralesLarios.OOFP.FileSystem — Entrada/salida en el raíl funcional
+# MoralesLarios.OOFP.FileSystem — Entrada/salida en el raíl funcional
 
-El proyecto **más pequeño de toda la solución**: una interfaz con **tres métodos** que envuelven operaciones de `System.IO` para que **la ruta se valide antes de tocar el disco** y el resultado viaje como [`MlResult<T>`](../docs/core-types/MlResult.md).
+El proyecto **más pequeño de toda la solución**: una interfaz con **tres métodos** que envuelven operaciones de `System.IO` para que **la ruta se valide antes de tocar el disco** y el resultado viaje como [`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md).
 
 Su valor no está en la cantidad de operaciones que cubre —cubre muy pocas—, sino en el **patrón** que demuestra: validar la ruta con un [objeto de valor](../MoralesLarios.OOFP.ValueObjects.FileSystem/README.md) y solo entonces ejecutar la operación.
 
@@ -544,9 +544,9 @@ var texto = MlResult.TryMap(() => _io.ReadAllText(rutaProtegida), "Sin acceso al
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -558,10 +558,10 @@ var texto = MlResult.TryMap(() => _io.ReadAllText(rutaProtegida), "Sin acceso al
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — mensajes y detalles del error](../docs/core-types/MlResultErrors.md)
-- [`Map` — transformación con cortocircuito](../docs/Map/1_Map.md)
-- [`TryMap` — capturar excepciones en el raíl](../docs/Map/1_Map.md) 🔑 imprescindible aquí
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`EnsureFp` — validaciones de guarda](../docs/EnsureFp/EnsureFp.md)
-- [`MergeErrorsIfExists` — procesar colecciones acumulando errores](../docs/loops/Collections.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — mensajes y detalles del error](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`Map` — transformación con cortocircuito](../../docs/reference/core/Map/1_Map.md)
+- [`TryMap` — capturar excepciones en el raíl](../../docs/reference/core/Map/1_Map.md) 🔑 imprescindible aquí
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`EnsureFp` — validaciones de guarda](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`MergeErrorsIfExists` — procesar colecciones acumulando errores](../../docs/reference/core/loops/Collections.md)

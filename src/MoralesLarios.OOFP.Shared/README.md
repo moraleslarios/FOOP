@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.Shared
+# MoralesLarios.OOFP.Shared
 
 Proyecto **transversal de constantes compartidas** del ecosistema **MoralesLarios.FOOP**.
 
@@ -145,11 +145,11 @@ Pasos:
 
 ## Ver también
 
-- 📘 [README general de la solución](../README.md)
+- 📘 [README general de la solución](../../docs/architecture/solution-overview.md)
 - 📘 [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
 - 📘 [MoralesLarios.OOFP.Application](../MoralesLarios.OOFP.Application/README.md) — productor de la clave
 - 📘 [MoralesLarios.OOFP.AspNetCore.Results](../MoralesLarios.OOFP.AspNetCore.Results/README.md) — consumidor de la clave
-- 📘 [Modelo de errores: `MlErrorDetails` y su diccionario `Details`](../docs/core-types/MlResultErrors.md)
+- 📘 [Modelo de errores: `MlErrorDetails` y su diccionario `Details`](../../docs/reference/core/core-types/MlResultErrors.md)
 
 ---
 
@@ -294,7 +294,7 @@ var p4 = new PageRequest(3,  50_000);     // → PageNumber = 3,   PageSize = 10
 var p5 = new PageRequest(3,   1000);      // → PageNumber = 3,   PageSize = 1000  ← límite exacto, se respeta
 ```
 
-> 💡 **`MaxPageSize` es `private const` = 1000** y no es configurable. Si necesitas otro tope, envuelve el tipo en tu propia validación antes de construirlo (por ejemplo con [`EnsureFp`](../docs/EnsureFp/EnsureFp.md)).
+> 💡 **`MaxPageSize` es `private const` = 1000** y no es configurable. Si necesitas otro tope, envuelve el tipo en tu propia validación antes de construirlo (por ejemplo con [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md)).
 
 ### Cómo traducirlo a una consulta
 
@@ -613,9 +613,9 @@ La consumen principalmente [`EntityFrameworkCore`](../MoralesLarios.OOFP.EntityF
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -627,8 +627,8 @@ La consumen principalmente [`EntityFrameworkCore`](../MoralesLarios.OOFP.EntityF
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`EnsureFp` — validaciones previas](../docs/EnsureFp/EnsureFp.md)
-- [`Map` — transformar el valor](../docs/Map/1_Map.md)
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Match` — salir del mundo `MlResult`](../docs/Match/1_Match.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`EnsureFp` — validaciones previas](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Map` — transformar el valor](../../docs/reference/core/Map/1_Map.md)
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Match` — salir del mundo `MlResult`](../../docs/reference/core/Match/1_Match.md)

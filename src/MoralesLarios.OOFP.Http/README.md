@@ -816,7 +816,7 @@ Console.WriteLine(mensaje);
 
 > ⚠️ **Regla de oro:** `Value` y `ErrorsDetails` son `internal protected`. Desde código de aplicación
 > accede **siempre** con `Match(valid:…, fail:…)` o, si estás seguro de la validez, con
-> `GetValueOrThrow()`. Ver [`MlResult`](../docs/core-types/MlResult.md).
+> `GetValueOrThrow()`. Ver [`MlResult`](../../docs/reference/core/core-types/MlResult.md).
 
 ### Ejemplo 3 — Encadenar varias llamadas HTTP en una sola tubería
 
@@ -1030,13 +1030,13 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 
 | Quiero | Operador del núcleo | Documentación |
 |---|---|---|
-| Transformar el valor válido | `Map` / `MapAsync` | [`Map`](../docs/Map/1_Map.md) |
-| Encadenar otra operación que devuelve `MlResult` | `Bind` / `BindAsync` | [`Bind`](../docs/Bind/3_Bind.md) |
-| Transformar con código que puede lanzar | `TryMap` / `TryMapAsync` | [`Map`](../docs/Map/1_Map.md) |
-| Salir a un tipo concreto (`string`, `IActionResult`…) | `Match` / `MatchAsync` | [`Match`](../docs/Match/1_Match.md) |
-| Efecto lateral (log, métrica) sin romper la cadena | `TapIfValid` / `TapIfFail` | [`Tap`](../docs/Tap/2_TapIfValid.md) |
-| Validar antes de llamar | `EnsureFp.NotNull`, `EnsureFp.That` | [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) |
-| Recorrer una colección haciendo N llamadas | `Traverse*` / `MergeErrorsIfExists` | [`Bucles`](../docs/loops/Collections.md) |
+| Transformar el valor válido | `Map` / `MapAsync` | [`Map`](../../docs/reference/core/Map/1_Map.md) |
+| Encadenar otra operación que devuelve `MlResult` | `Bind` / `BindAsync` | [`Bind`](../../docs/reference/core/Bind/3_Bind.md) |
+| Transformar con código que puede lanzar | `TryMap` / `TryMapAsync` | [`Map`](../../docs/reference/core/Map/1_Map.md) |
+| Salir a un tipo concreto (`string`, `IActionResult`…) | `Match` / `MatchAsync` | [`Match`](../../docs/reference/core/Match/1_Match.md) |
+| Efecto lateral (log, métrica) sin romper la cadena | `TapIfValid` / `TapIfFail` | [`Tap`](../../docs/reference/core/Tap/2_TapIfValid.md) |
+| Validar antes de llamar | `EnsureFp.NotNull`, `EnsureFp.That` | [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) |
+| Recorrer una colección haciendo N llamadas | `Traverse*` / `MergeErrorsIfExists` | [`Bucles`](../../docs/reference/core/loops/Collections.md) |
 
 ---
 
@@ -1125,9 +1125,9 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 
 ### Navegación general
 
-- [README de la solución](../README.md) — mapa de todos los proyectos.
+- [README de la solución](../../docs/architecture/solution-overview.md) — mapa de todos los proyectos.
 - [Núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) — índice de la documentación completa.
-- [Introducción a la programación ferroviaria](../docs/1_Intro.md) — empieza aquí si es
+- [Introducción a la programación ferroviaria](../../docs/reference/core/1_Intro.md) — empieza aquí si es
   tu primer contacto con `MlResult`.
 
 ### Proyectos relacionados
@@ -1149,16 +1149,16 @@ compone; en la frontera (controlador, UI, cola) se traduce con `Match` o con las
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult`](../docs/core-types/MlResult.md) — el tipo que devuelven todos los métodos.
-- [`MlResult` y errores](../docs/core-types/MlResultErrors.md) — `MlError`,
+- [`MlResult`](../../docs/reference/core/core-types/MlResult.md) — el tipo que devuelven todos los métodos.
+- [`MlResult` y errores](../../docs/reference/core/core-types/MlResultErrors.md) — `MlError`,
   `MlErrorDetails`, `GetErrorsSummary()`, `GetException()`.
-- [`Bind`](../docs/Bind/3_Bind.md) — encadenar llamadas HTTP dependientes.
-- [`Map`](../docs/Map/1_Map.md) — transformar el DTO recibido.
-- [`Match`](../docs/Match/1_Match.md) — cerrar la tubería en la frontera.
-- [`TapIfValid`](../docs/Tap/2_TapIfValid.md) — logs y métricas sin
+- [`Bind`](../../docs/reference/core/Bind/3_Bind.md) — encadenar llamadas HTTP dependientes.
+- [`Map`](../../docs/reference/core/Map/1_Map.md) — transformar el DTO recibido.
+- [`Match`](../../docs/reference/core/Match/1_Match.md) — cerrar la tubería en la frontera.
+- [`TapIfValid`](../../docs/reference/core/Tap/2_TapIfValid.md) — logs y métricas sin
   romper la cadena.
-- [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) — validaciones previas a la llamada.
-- [Bucles y colecciones](../docs/loops/Collections.md) — N peticiones y fusión de errores.
+- [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) — validaciones previas a la llamada.
+- [Bucles y colecciones](../../docs/reference/core/loops/Collections.md) — N peticiones y fusión de errores.
 
 > ⚠️ **Sobre `MlErrorDetails`** — solo expone `Errors` y `Details`. **No existen** `AllErrors`,
 > `FirstErrorMessage`, `Exception`, `HasValue` ni `HasException`. Usa `GetErrorMessages()`,

@@ -1,6 +1,6 @@
 # MoralesLarios.OOFP.Validation.FluentValidation — FluentValidation en el raíl funcional
 
-Puente entre [FluentValidation](https://docs.fluentvalidation.net/) y el modelo funcional de la solución: ejecuta un `AbstractValidator<T>` y traduce su `ValidationResult` a un **[`MlResult<T>`](../docs/core-types/MlResult.md)** encadenable.
+Puente entre [FluentValidation](https://docs.fluentvalidation.net/) y el modelo funcional de la solución: ejecuta un `AbstractValidator<T>` y traduce su `ValidationResult` a un **[`MlResult<T>`](../../docs/reference/core/core-types/MlResult.md)** encadenable.
 
 Es el proyecto adecuado cuando las reglas son demasiado ricas para los atributos de DataAnnotations: condicionales (`When`), reglas por colección (`RuleForEach`), validadores anidados (`SetValidator`), mensajes con interpolación o severidades. Todo eso se escribe en el validador de FluentValidation **como siempre**, y aquí solo se convierte el resultado.
 
@@ -386,7 +386,7 @@ RuleFor(x => x.Email).NotEmpty().WithMessage("El campo {PropertyName} es obligat
 
 ### Ejemplo 3 — Validar una colección acumulando todos los errores
 
-Las extensiones solo trabajan con un objeto. Para una colección, combina con [`MergeErrorsIfExists`](../docs/loops/Collections.md):
+Las extensiones solo trabajan con un objeto. Para una colección, combina con [`MergeErrorsIfExists`](../../docs/reference/core/loops/Collections.md):
 
 ```csharp
 public static MlResult<IEnumerable<FilaCsv>> ValidarFichero(List<FilaCsv> filas)
@@ -583,9 +583,9 @@ public async Task<MlResult<PedidoDto>> Validar(PedidoDto dto)
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -597,10 +597,10 @@ public async Task<MlResult<PedidoDto>> Validar(PedidoDto dto)
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores y detalles](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../docs/EnsureFp/EnsureFp.md)
-- [`Bind` — encadenar operaciones que pueden fallar](../docs/Bind/3_Bind.md)
-- [`Map` y `TryMap` — transformar el valor válido](../docs/Map/1_Map.md)
-- [`Match` — convertir el resultado en respuesta](../docs/Match/1_Match.md)
-- [`MergeErrorsIfExists` y bucles funcionales](../docs/loops/Collections.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores y detalles](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — comprobaciones que devuelven `MlResult`](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Bind` — encadenar operaciones que pueden fallar](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` y `TryMap` — transformar el valor válido](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — convertir el resultado en respuesta](../../docs/reference/core/Match/1_Match.md)
+- [`MergeErrorsIfExists` y bucles funcionales](../../docs/reference/core/loops/Collections.md)

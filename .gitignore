@@ -64,5 +64,11 @@ paket-files/
 # Logs
 *.log
 
+# Artefactos locales y salidas de CI
+artifacts/
+TestResults/
+.codegraph/
+.coverage/
+
 # Archivos de publicación
 publish/

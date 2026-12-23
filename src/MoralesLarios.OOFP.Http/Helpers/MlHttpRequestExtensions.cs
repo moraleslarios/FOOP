@@ -11,6 +11,13 @@ namespace MoralesLarios.OOFP.Http.Helpers;
 /// </summary>
 public static partial class MlHttpRequestExtensions
 {
+    /// <summary>
+    /// Añade una cabecera a la petición después de validar sus datos.
+    /// </summary>
+    /// <param name="request">Petición que recibe la cabecera.</param>
+    /// <param name="headerKey">Nombre de la cabecera.</param>
+    /// <param name="headerValue">Valor de la cabecera.</param>
+    /// <returns>La petición con la cabecera añadida, o un resultado fallido con los detalles del error.</returns>
     public static MlResult<HttpRequestMessage> AddHeader(this HttpRequestMessage request, MemberName headerKey, NotEmptyString headerValue)
     {
         var result =                                      EnsureFp.NotNull(request, $"{nameof(headerKey)} cannot be null if we want to set information in the header. ")

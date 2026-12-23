@@ -17,7 +17,7 @@ description: 'Regla obligatoria del repositorio MoralesLarios.OOFP: el prompt de
 ## 1. Por qué existe esta regla
 
 El fichero
-[`src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md`](../../src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md)
+[`.github/prompts/oofp-upgrade-2.prompt.md`](../prompts/oofp-upgrade-2.prompt.md)
 es el **único artefacto** que permite a un proyecto de terceros migrar de una versión de
 `MoralesLarios.OOFP` a la siguiente. Es el contrato con el consumidor.
 
@@ -60,7 +60,7 @@ Por **cada** ruptura nueva, en `oofp-upgrade-2.prompt.md`:
 Y, además:
 
 6. **Anexo de renombrados**
-   [`oofp-upgrade-2.renames.md`](../../src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.renames.md) ·
+   [`oofp-upgrade-2.renames.md`](../prompts/oofp-upgrade-2.renames.md) ·
    obligatorio **siempre que haya un renombrado**: tabla `antiguo → nuevo` en la sección del paquete
    correspondiente, en **formato apto para buscar y reemplazar**, con una nota si el nombre es ambiguo
    (`Value`, `Name`, `Key`, `Empty`, `Do`, `Combine`, `OrderBy`…).
@@ -108,7 +108,7 @@ Por tanto:
 
 ## 7. Documento de la épica
 
-El registro en el prompt **no sustituye** al documento de la épica en `src/docs_next/Next_Versions/<versión>/`:
+El registro en el prompt **no sustituye** al documento de la épica en `docs/engineering/roadmap/<versión>/`:
 
 - la épica explica **el diseño y la decisión** (criterios de aceptación, decisiones abiertas `D-NN`);
 - el prompt explica **la migración** del consumidor.
@@ -163,7 +163,7 @@ integres, resuelvas conflictos o continúes** trabajo de otra persona:
 4. En un **conflicto de fusión** sobre `oofp-upgrade-2.prompt.md` o su anexo: conserva **las dos** series de
    puntos y **no reutilices ni reordenes números** (§5). Tras resolver, ejecuta el *script* y verifica el
    recuento de líneas (§6).
-5. Aunque el contribuyente no use Copilot, estas reglas le aplican: están en `src/CONTRIBUTING.md`, en la
+5. Aunque el contribuyente no use Copilot, estas reglas le aplican: están en `CONTRIBUTING.md`, en la
    plantilla de PR (`.github/pull_request_template.md`) y en la integración continua
    (`.github/workflows/prompt-migracion.yml`), que **falla** si un commit marca ruptura sin tocar el prompt.
 

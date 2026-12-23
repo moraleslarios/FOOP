@@ -1,4 +1,4 @@
-﻿# MoralesLarios.OOFP.ValueObjects.FileSystem — rutas de ficheros y directorios como tipos
+# MoralesLarios.OOFP.ValueObjects.FileSystem — rutas de ficheros y directorios como tipos
 
 Extensión de [`MoralesLarios.OOFP.ValueObjects`](../MoralesLarios.OOFP.ValueObjects/README.md) especializada en el sistema de archivos. Contiene cuatro value objects que responden a dos preguntas distintas:
 
@@ -70,7 +70,7 @@ ExistingFilePath.FromPath(rutaDelUsuario, "El fichero de configuración indicado
 | Dependencia | Para qué |
 |---|---|
 | [`MoralesLarios.OOFP.ValueObjects`](../MoralesLarios.OOFP.ValueObjects/README.md) | Clases base `RegexValue` y `NotEmptyString` |
-| [`MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) (transitiva) | `MlResult<T>`, `MlErrorDetails`, [`EnsureFp`](../docs/EnsureFp/EnsureFp.md) |
+| [`MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md) (transitiva) | `MlResult<T>`, `MlErrorDetails`, [`EnsureFp`](../../docs/reference/core/EnsureFp/EnsureFp.md) |
 | `System.IO` | `File.Exists`, `Directory.Exists` |
 
 ```csharp
@@ -436,7 +436,7 @@ public static MlResult<ExistingFilePath> AbrirFichero(string ruta)
 // "C:\datos\falta.txt" → "la ruta es correcta, pero el fichero no existe…"
 ```
 
-> 💡 El cortocircuito de [`Bind`](../docs/Bind/3_Bind.md) hace el trabajo: si el formato falla, nunca se consulta el disco.
+> 💡 El cortocircuito de [`Bind`](../../docs/reference/core/Bind/3_Bind.md) hace el trabajo: si el formato falla, nunca se consulta el disco.
 
 ### Ejemplo 4 — Filtrar una lista de rutas y quedarse solo con las existentes
 
@@ -519,9 +519,9 @@ var f = ExistingFilePath.FromPath(Request.Form["ruta"], "El fichero indicado no 
 
 ### Navegación general
 
-- [README de la solución completa](../README.md)
+- [README de la solución completa](../../docs/architecture/solution-overview.md)
 - [README del núcleo `MoralesLarios.OOFP`](../MoralesLarios.OOFP.Core/README.md)
-- [Introducción general al núcleo funcional](../docs/1_Intro.md)
+- [Introducción general al núcleo funcional](../../docs/reference/core/1_Intro.md)
 
 ### Proyectos relacionados
 
@@ -532,9 +532,9 @@ var f = ExistingFilePath.FromPath(Request.Form["ruta"], "El fichero indicado no 
 
 ### Documentación del núcleo útil aquí
 
-- [`MlResult<T>` — el contenedor de éxito/error](../docs/core-types/MlResult.md)
-- [`MlErrorDetails` — errores y detalles](../docs/core-types/MlResultErrors.md)
-- [`EnsureFp` — el motor de validación de los `From…`](../docs/EnsureFp/EnsureFp.md)
-- [`Bind` — encadenar formato + existencia](../docs/Bind/3_Bind.md)
-- [`Map` y `TryMap` — transformar protegiendo la E/S](../docs/Map/1_Map.md)
-- [`Match` — salir del mundo `MlResult`](../docs/Match/1_Match.md)
+- [`MlResult<T>` — el contenedor de éxito/error](../../docs/reference/core/core-types/MlResult.md)
+- [`MlErrorDetails` — errores y detalles](../../docs/reference/core/core-types/MlResultErrors.md)
+- [`EnsureFp` — el motor de validación de los `From…`](../../docs/reference/core/EnsureFp/EnsureFp.md)
+- [`Bind` — encadenar formato + existencia](../../docs/reference/core/Bind/3_Bind.md)
+- [`Map` y `TryMap` — transformar protegiendo la E/S](../../docs/reference/core/Map/1_Map.md)
+- [`Match` — salir del mundo `MlResult`](../../docs/reference/core/Match/1_Match.md)

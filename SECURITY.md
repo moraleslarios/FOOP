@@ -5,7 +5,7 @@
 | Versión | Soporte |
 |---|---|
 | 2.0.x | Correcciones de seguridad |
-| 1.x | Sin soporte: migra con [`oofp-upgrade-2.prompt.md`](src/docs_next/Copilot/.github/prompts/oofp-upgrade-2.prompt.md) |
+| 1.x | Sin soporte: migra con [`oofp-upgrade-2.prompt.md`](.github/prompts/oofp-upgrade-2.prompt.md) |
 
 ## Cómo informar de una vulnerabilidad
 
@@ -24,4 +24,4 @@ Se acusará recibo del informe y se publicará la corrección junto con un aviso
 Las bibliotecas no almacenan ni transmiten secretos por sí mismas. Aun así, `Http` y `Configuration`
 trabajan con direcciones, cabeceras y cadenas de conexión: **no incluyas credenciales reales en un
 informe público ni en una prueba** (ver *Secretos y configuración local* en
-[`src/CONTRIBUTING.md`](src/CONTRIBUTING.md)).
+[`CONTRIBUTING.md`](CONTRIBUTING.md)).
