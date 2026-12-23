@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup Label="Globals">
     <SccProjectName></SccProjectName>
@@ -8,16 +8,15 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-	<Version>1.0.11</Version>
+	<Version>1.0.12</Version>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="mapster" Version="7.4.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.6" />
-  </ItemGroup>
+    <PackageReference Include="mapster" Version="10.0.16" />
+</ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\MoralesLarios.OOFP.EFCore\MoralesLarios.OOFP.EFCore.csproj" />

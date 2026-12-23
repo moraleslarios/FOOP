@@ -54,7 +54,13 @@ public static class RegisterServices
 
 
         services.AddTransient<IGenClientFp<TDto>>(sp => ActivatorUtilities.CreateInstance<GenClientFp<TDto>>(sp, httpClientFactoryKey));
-        services.AddTransient<TService          >(sp => ActivatorUtilities.CreateInstance<TImplementation  >(sp, httpClientFactoryKey));
+        var implementationRequiresHttpClientFactoryKey = typeof(TImplementation).GetConstructors()
+                                                                                  .SelectMany(constructor => constructor.GetParameters())
+                                                                                  .Any(parameter => parameter.ParameterType == typeof(Key));
+
+        services.AddTransient<TService>(sp => implementationRequiresHttpClientFactoryKey
+            ? ActivatorUtilities.CreateInstance<TImplementation>(sp, httpClientFactoryKey)
+            : ActivatorUtilities.CreateInstance<TImplementation>(sp));
 
         return services;
     }
